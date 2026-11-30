@@ -9,6 +9,6 @@ subprocess.run([sys.executable,'-I',os.path.join(d,'build_course.py'),os.path.jo
 p=os.path.join(out,'index.html');s=open(p,encoding='utf8').read()
 txt=urllib.parse.quote('مرحباً، جربت النسخة التجريبية وعايز أشترك في كورس الفلسفة والمنطق - أولى ثانوي')
 cta=('<div id="ctaFull" style="max-width:560px;margin:14px auto 28px;padding:16px 18px;border-radius:20px;border:2px dashed rgba(16,185,129,.6);background:rgba(16,185,129,.10);text-align:center;direction:rtl;line-height:1.7">'
- '<div style="font-size:20px;font-weight:800">🎁 دي نسخة تجريبية مجانية</div><div style="font-size:16px;margin-top:4px">النسخة الكاملة فيها الفصول الأربعة + مراجعة نهائية قبل الامتحان.<br>للاشتراك كلمنا على واتساب: <b dir="ltr">01018023848</b>'
- '<br><a href="https://wa.me/201018023848?text='+txt+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#16a34a;color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 0 #166534">💬 اشترك عبر واتساب</a></div></div>\n')
+ '<div style="font-size:20px;font-weight:800">🎁 دي نسخة تجريبية مجانية</div><div style="font-size:16px;margin-top:4px">النسخة الكاملة فيها الفصول الأربعة + مراجعة نهائية قبل الامتحان.<br>للاشتراك كلمنا على واتساب: <b dir="ltr">01033878557</b>'
+ '<br><a href="https://wa.me/201033878557?text='+txt+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#16a34a;color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 0 #166534">💬 اشترك عبر واتساب</a></div></div>\n')
 i=s.rindex('</body>');open(p,'w',encoding='utf8').write(s[:i]+cta+s[i:]);print('demo ready in',out)
