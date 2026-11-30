@@ -1,6 +1,6 @@
 #!/usr/bin/env python3 -I
 """python3 -I test.py GAME_HTML [SHOTS_DIR]  -> prints a SHORT pass/fail summary (generators, rewards flow, overflow)"""
-import asyncio,sys,os
+import asyncio,sys,os,pathlib
 from playwright.async_api import async_playwright
 HTML=os.path.abspath(sys.argv[1]);SH=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots';os.makedirs(SH,exist_ok=True)
 GEN='''()=>{
@@ -23,11 +23,15 @@ async def ok0(pg):
     for _ in range(4):
         if await pg.locator('#popOk').is_visible(): await pg.click('#popOk')
 async def main():
+    chrome='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else r'C:\Program Files\Google\Chrome\Application\chrome.exe'
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await p.chromium.launch(executable_path=chrome,args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':380,'height':820});errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)));await pg.route('**/fonts.*/**',lambda r:r.abort())
-        await pg.goto('file://'+HTML)
+        await pg.goto(pathlib.Path(HTML).as_uri())
+        if await pg.locator('#cpGate').count() and await pg.locator('#cpGate').is_visible():
+            await pg.fill('#cpName','سلمى')
+            await pg.click('#cpGate button[data-g="%s"]'%('m' if HTML.endswith('_m.html') else 'f'))
         g=await pg.evaluate(GEN);print('GENERATORS: %d questions, problems: %s'%(g['n'],g['bad'] or 'none'))
         hasTL=await pg.evaluate('!!(window.__T.LESSON.M&&document.getElementById("tl"))')
         if hasTL:

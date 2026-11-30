@@ -55,3 +55,13 @@ Do not name a lesson constant `CH` (engine2 uses it). See `lesson_ahmed_chem.js`
 
 ### Celebrations + combo (fx.js, automatic for every lesson)
 Correct answer: "+1" and a small spark burst at the tap. Combo milestones (3, 5, 10, 15, 20, 30...): a toast "🔥 COMBO x5 · On fire!", bursts at 5, fireworks from 10. The 🔥 streak pill glows hotter at 3/5/10. A wrong answer after a combo of 3+ shows "💨 Combo lost" and the pill fizzles. Fireworks also for the crown, the collector and the explorer stickers. Arabic or English texts follow `U.lang`; everything respects prefers-reduced-motion.
+
+## Course mode
+Publish a multi-lesson course for any student with a shared profile, gendered Arabic text, a course hub (`index.html`), and an anti-leak email watermark.
+
+- **Gender markers**: write `{{girl-text|boy-text}}` anywhere in a lesson JS file or narration JSON script (e.g. `'{{افتحي|افتح}} الخريطة'`). Non-course builds resolve markers using `ar_f` (girl) vs anything else (boy).
+- **Commands**:
+  - `python3 -I build.py LESSON_JS OUT_DIR [AUDIO_DIR] --course` — builds `OUT_DIR/<lesson-id>_f.html` (`ui:'ar_f'`) and `OUT_DIR/<lesson-id>_m.html` (`ui:'ar_m'`), or a single `OUT_DIR/<lesson-id>.html` for `ui:'en'`. Injects `course.js` (first-run `course_profile` card, gender redirect, header `🏠 الدروس` button, watermark).
+  - `python3 -I build.py --split-script SCRIPT.json OUT_DIR` — writes `OUT_DIR/script_f.json` and `OUT_DIR/script_m.json`.
+  - `python3 -I build_course.py course.json OUT_DIR` — builds `OUT_DIR/index.html` with unit/lesson cards, `earned / 12` progress bars, profile editor (`تغيير الاسم`), light/dark mode, and watermark.
+- **Email watermark (course builds + hub only)**: at runtime, queries Cloudflare Access `/cdn-cgi/access/get-identity` (`credentials:'include'`, 3 s timeout) and caches `email` in `localStorage['course_profile']`. Falls back to cached `course_profile.email` when offline; if neither exists, no watermark is shown. Renders a diagonal fixed overlay (`<name> · <email>`, re-applied via `MutationObserver`) plus `🔒 نسخة خاصة بـ <email>` at the bottom of each question box and the hub page.
