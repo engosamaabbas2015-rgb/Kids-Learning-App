@@ -20,5 +20,10 @@ python3 -I build_course.py course.json <scratch>/course_site            # after 
 ```
 All units' lessons must be in `<scratch>/course_site` before publishing. Publish `index.html` as the page with every `phil_uN_f/m.html` in `files`, to the existing course artifact (ask Osama for its link; never create a second one). Commit lesson + script + course.json and push.
 
+## Live sites (Cloudflare account subdomain `fahem`)
+- Paid course: `falsafa.fahem.workers.dev` behind Access policy `fahem-students` (One-time PIN). New student = add email to that policy.
+- Free demo: `falsafa-tagroba.fahem.workers.dev`, no Access. Rebuild with `python3 -I make_demo.py <scratch>/course_site <out>`.
+- Osama uploads folders himself (drag and drop in Workers & Pages); send him a zip of the folder.
+
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
