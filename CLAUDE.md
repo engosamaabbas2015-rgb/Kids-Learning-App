@@ -31,5 +31,8 @@ All units' lessons must be in `<scratch>/course_site` before publishing. Publish
 - Free demo: `falsafa-tagroba.fahem.workers.dev`, no Access. Rebuild with `python3 -I make_demo.py <scratch>/course_site <out>`.
 - Osama uploads folders himself (drag and drop in Workers & Pages); send him a zip of the folder.
 
+## Selling any course (decided, applies to every product, e.g. Lara's German too)
+No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by Cloudflare Access with an allowed-email policy + One-time PIN; a free demo worker without Access; WhatsApp signup (01033878557) and manual payment (InstaPay / Vodafone Cash), then Osama adds the student's email to the policy.
+
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
