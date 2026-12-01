@@ -3,11 +3,12 @@
 Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/` (read its README.md, do not read engine files unless needed).
 
 ## Two kinds of work
-1. **Personal lesson for one child**: `lesson_<child>.js`, normal build. Pick the child from the subject/grade, do not ask:
-   - **Ahmed**, Grade 8 (2nd prep), boy, teen style: **German** (`lesson_ahmed_de.js`, taught in German → English UI), math (`lesson_ahmed.js`), science (`lesson_ahmed_chem.js`, English).
-   - **Salma**, Grade 10 (1st secondary), girl, teen style: personal philosophy/logic lessons (`lesson_salma*.js`).
+1. **Personal lesson for one child**: `lesson_<child>.js`, normal build. If Osama did not name the child, ASK in one question (the same subject can belong to several children):
+   - **Lara**, Grade 4 (primary), girl: German (beginner, e.g. "Lektion 1-4: Ich und du"), colourful kid style.
    - **Maryam**, Grade 6, girl, colourful style: social studies (`lesson_maryam.js`).
-   Ask only if the subject fits two children and the material does not show the grade.
+   - **Ahmed**, Grade 8 (2nd prep), boy, teen style: German (`lesson_ahmed_de.js`), math (`lesson_ahmed.js`), science (`lesson_ahmed_chem.js`).
+   - **Salma**, Grade 10 (1st secondary), girl, teen style: personal philosophy/logic lessons (`lesson_salma*.js`).
+   Put the likely child first in the options, guessed from the material's level (beginner German = Lara, not Ahmed).
    Philosophy & logic material without a child's name = the sellable course (2).
 2. **The sellable course (default from now on)**: Philosophy & Logic, Grade 10, term 1, for ANY student.
    - Template: `lesson-engine/lesson_phil_u1.js` (chapter 1, done). Copy its structure for the next chapters.
