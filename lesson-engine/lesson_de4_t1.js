@@ -257,7 +257,7 @@ function hearLab(){
 }
 // ---------- free demo (DEMO_BUILD) ----------
 const DEMO=typeof DEMO_BUILD!=='undefined';
-const WA_NUM='01033878557';
+const WA_NUM='01003243639';
 const WA_TXT='https://wa.me/2'+WA_NUM+'?text='+encodeURIComponent('مرحباً، جربت النسخة التجريبية وعايز أشترك في كورس الألماني - رابعة ابتدائي');
 const LOCK='<div class="lockbox">🔒 <b>In the full version</b><br>Lektion 3 + 4, all practice levels and the final review.<br>النسخة الكاملة: 149 جنيه للترم الأول + المراجعة النهائية<br>للاشتراك: واتساب <b dir="ltr">'+WA_NUM+'</b><br><a href="'+WA_TXT+'" target="_blank" rel="noopener">💬 اشترك عبر واتساب</a></div>';
 if(DEMO){[2,3].forEach(i=>{delete AUDIO['b'+i];BR[i].story='🔒 This branch is in the full version.';BR[i].L=[['🔒',LOCK]];});}

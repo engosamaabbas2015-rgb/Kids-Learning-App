@@ -3,14 +3,15 @@
 Free demo site + hub + WhatsApp signup box. Upload OUT_DIR to Cloudflare WITHOUT Access.
 No config = Philosophy (chapter 1, both genders, course_demo.json).
 DEMO_CONFIG = {"demo_json", "copy":[files from COURSE_SITE_DIR], "demo_lessons":[lesson js rebuilt with DEMO_BUILD=true + AUDIO_DIR],
-               "wa_text", "cta_body"} (e.g. demo_de4.json for German grade 4)."""
+               "wa_text", "cta_body", "wa_num"} (e.g. demo_de4.json for German grade 4)."""
 import sys,os,json,shutil,subprocess,urllib.parse,tempfile
 src,out=sys.argv[1],sys.argv[2];d=os.path.dirname(os.path.abspath(__file__))
-WA='01033878557'   # WhatsApp signup number for every product (CLAUDE.md)
 cfg={'demo_json':'course_demo.json','copy':['phil_u1_f.html','phil_u1_m.html'],'demo_lessons':[],
      'wa_text':'مرحباً، جربت النسخة التجريبية وعايز أشترك في كورس الفلسفة والمنطق - أولى ثانوي',
-     'cta_body':'النسخة الكاملة فيها الفصول الأربعة + مراجعة نهائية قبل الامتحان.'}
+     'cta_body':'النسخة الكاملة فيها الفصول الأربعة + مراجعة نهائية قبل الامتحان.',
+     'wa_num':'01033878557'}   # WhatsApp signup number: per product (CLAUDE.md)
 if len(sys.argv)>3:cfg.update(json.load(open(sys.argv[3],encoding='utf8')))
+WA=cfg['wa_num']
 os.makedirs(out,exist_ok=True)
 for f in cfg.get('copy',[]):shutil.copy(os.path.join(src,f),out)
 for lj in cfg.get('demo_lessons',[]):

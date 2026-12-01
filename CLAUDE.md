@@ -32,7 +32,7 @@ All units' lessons must be in `<scratch>/course_site` before publishing. Publish
 - Philosophy sites were uploaded by Osama (drag and drop). Now Claude can deploy with `lesson-engine/deploy_worker.py` (see the Cloudflare token section).
 
 ## Selling any course (decided, applies to every product, e.g. Lara's German too)
-No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by Cloudflare Access with an allowed-email policy + One-time PIN; a free demo worker without Access; WhatsApp signup (01033878557) and manual payment (InstaPay / Vodafone Cash), then Osama adds the student's email to the policy.
+No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by Cloudflare Access with an allowed-email policy + One-time PIN; a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (InstaPay / Vodafone Cash), then Osama adds the student's email to the policy.
 
 ## Product 2: German Grade 4, term 1 (sellable, English UI, single file per lesson)
 - Lesson: `lesson-engine/lesson_de4_t1.js` (generic copy of `lesson_lara_de.js`, Lektion 1-4, no child name). Hub: `course_de4.json`; demo hub: `course_de4_demo.json`; demo config: `demo_de4.json` (`DEMO_BUILD` locks Lektion 3-4 + practice sections 2-3).
