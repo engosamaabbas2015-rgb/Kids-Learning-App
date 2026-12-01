@@ -129,22 +129,22 @@ const LEARN=`<style>
 .bins{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.bin h4{margin:2px 0}
 </style>
 <h2>💻 ICT · Term 1 Revision</h2>
-<div class="row" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hi <b id="nm">Champ</b>! I am <b>Ollie</b>. Let’s revise ICT together: data, staying safe online and using ICT in a good way. 🚀</div></div>
+<div class="row" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hi <b id="nm">Champ</b>! I am <b>Ollie</b>. Let’s revise ICT together: data, staying safe online and using ICT in a good way. 🚀 ${playBtn('intro','🔊 Listen to Ollie')}</div></div>
 <div class="lab"><h3>🔮 1) Guess first!</h3><p style="margin:2px 0">No hearts, no stress. Just guess!</p><div id="pre"></div></div>
-<div class="card" style="--c:#a5b4fc"><h3>📊 1) Data</h3>
+<div class="card" style="--c:#a5b4fc"><h3>📊 1) Data ${playBtn('d','🔊 Listen')}</h3>
 <div class="flow"><span>📚 Collect</span><span>➡️</span><span>🔍 Analyze</span><span>➡️</span><span>📈 Graph</span></div>
 <ul><li>Sources: books, records, surveys, experiments <span class="ar">كتب، سجلات، استطلاعات، تجارب</span></li>
 <li>Always use <b>trusted sources</b> ✅ <span class="ar">مصادر موثوقة</span></li>
 <li>Analyze = review the findings and explain them. Look for <b>trends</b> (recurring patterns) <span class="ar">الاتجاهات = الأنماط المتكررة</span></li>
 <li><b>Excel</b> makes tables and graphs. A <b>bar graph</b> compares things easily 📊</li></ul></div>
-<div class="card" style="--c:#6ee7b7"><h3>🛡️ 2) Stay safe online</h3>
+<div class="card" style="--c:#6ee7b7"><h3>🛡️ 2) Stay safe online ${playBtn('s','🔊 Listen')}</h3>
 <ul><li>Communicate with computers, phones, tablets: email, instant messages, forums</li>
 <li><b>Personal information</b>: name, address, phone, school, birthday 🔒 <span class="ar">لا تشاركها</span></li>
 <li>Be kind. <b>Block</b> unkind people 🚫 and <b>ignore spam</b> 📩</li>
 <li>Don’t click links you are unsure of. Unsafe site? <b>Don’t panic → Leave → Tell</b> 👨‍👩‍👧</li>
 <li>Check your <b>privacy settings</b>: only friends and family see your info</li>
 <li><b>Download</b> only from trusted sites. Files may have <b>viruses</b> 🦠</li></ul></div>
-<div class="card" style="--c:#fcd34d"><h3>🤝 3) Use ICT in a good way</h3>
+<div class="card" style="--c:#fcd34d"><h3>🤝 3) Use ICT in a good way ${playBtn('g','🔊 Listen')}</h3>
 <ul><li>Think before you post. Is it appropriate? Could it hurt anyone?</li>
 <li><b>Tag</b> = mention a friend. Ask them first! 🏷️</li>
 <li><b>Credit the sources</b> in posts and PowerPoint 📖 <span class="ar">اذكر المصدر</span></li>
@@ -153,6 +153,7 @@ const LEARN=`<style>
 <div class="lab"><h3>🎨 2) Safe or Unsafe?</h3><p style="margin:2px 0">Tap a card, then tap its box.</p><div id="sort"></div></div>
 <div class="prog" id="labsProg"></div>`;
 function learnInit(){
+  wirePlay($('learn'));
   const sn=()=>{const e=$('nm');if(e&&e.textContent!==LESSON.child)e.textContent=LESSON.child;};sn();setInterval(sn,400);
   preTest('pre',PRE,{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:',done:'✅ Guessing done! Now read the cards.'});
   sortLab('sort',{bins:['✅ Safe','❌ Unsafe'],items:CHG},{left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a card first 👆',done:'🎨 All sorted! You are a safe surfer!'});
