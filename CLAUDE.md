@@ -29,7 +29,7 @@ All units' lessons must be in `<scratch>/course_site` before publishing. Publish
 ## Live sites (Cloudflare account subdomain `fahem`)
 - Paid course: `falsafa.fahem.workers.dev` behind Access policy `fahem-students` (One-time PIN). New student = add email to that policy.
 - Free demo: `falsafa-tagroba.fahem.workers.dev`, no Access. Rebuild with `python3 -I make_demo.py <scratch>/course_site <out>`.
-- Osama uploads folders himself (drag and drop in Workers & Pages); send him a zip of the folder.
+- Philosophy sites were uploaded by Osama (drag and drop). Now Claude can deploy with `lesson-engine/deploy_worker.py` (see the Cloudflare token section).
 
 ## Selling any course (decided, applies to every product, e.g. Lara's German too)
 No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by Cloudflare Access with an allowed-email policy + One-time PIN; a free demo worker without Access; WhatsApp signup (01033878557) and manual payment (InstaPay / Vodafone Cash), then Osama adds the student's email to the policy.
@@ -39,7 +39,11 @@ No admin pages, codes, Resend or payment gateways for now. Each product = one Cl
 - Price 149 EGP (term 1 + final review). Final review lesson = next to build (unit already in `course_de4.json`).
 - Audio: `script_de4_t1.json` (intro + b0-b3, Gemini Laomedeia) + German clips h0-h25 (ElevenLabs voice Jessica, `eleven_multilingual_v2`). Keep the audio dir in scratch; rebuilds need it.
 - Build: `python3 -I build.py lesson_de4_t1.js <scratch>/site_de4 <audio> --course` · `python3 -I build_course.py course_de4.json <scratch>/site_de4` · `python3 -I make_demo.py <scratch>/site_de4 <scratch>/demo_de4 demo_de4.json <audio>`
-- Sites: paid `almani.fahem.workers.dev` (Access policy `almani-students`, One-time PIN), demo `almani-tagroba.fahem.workers.dev` (no Access). The connected Cloudflare token is read-only for Workers and Access: Osama creates the Access app and uploads the zips himself. Create the Access app BEFORE uploading the paid site.
+- Sites (live since 2026-12-01): paid `almani.fahem.workers.dev` (Access app `almani`, policy `almani-students`, One-time PIN), demo `almani-tagroba.fahem.workers.dev` (no Access).
+- Deploy yourself: `python3 -I deploy_worker.py almani <scratch>/site_de4` and `python3 -I deploy_worker.py almani-tagroba <scratch>/demo_de4`. New student = add the email to policy `almani-students` (API: PUT accounts/<id>/access/policies/<policy id>).
+
+## Cloudflare token (api.cloudflare.com, proxy-injected)
+Token "Claude fahem": Workers Scripts Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site before its Access app exists.
 
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
