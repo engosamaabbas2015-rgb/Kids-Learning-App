@@ -241,7 +241,7 @@ const LESSON={ui:'en',child:'Ahmed',key:'ahmed_de_nov_g8_v1',
  .chain div{text-align:center}.tip{font-size:14px;margin-top:6px;color:#7c2d12;font-weight:700}
  </style>
  <h2>The November revision map 🧠</h2>
- <div class="bubble" style="margin:8px 0">This is everything in your <b>November revision</b>: Wiederholung + Lektion 22. The whole lesson is on <b>one map</b>: the big idea is in the middle and there are <b>5 branches</b>. <b>Tap a branch</b> to open its rules, a memory chain and a trick.</div>
+ <div class="bubble" style="margin:8px 0">This is everything in your <b>November revision</b>: Wiederholung + Lektion 22. The whole lesson is on <b>one map</b>: the big idea is in the middle and there are <b>5 branches</b>. <b>Tap a branch</b> to open its rules, a memory chain and a trick. ${playBtn('intro','🔊 Briefing')}</div>
  <div class="mm"><svg id="mmap" viewBox="0 0 360 360" role="img" aria-label="Mind map of German sentence structure"></svg></div>
  <div class="mmbar"><span id="mmCount" style="font-weight:800;color:#7f1d1d"></span><button id="recall">🧠 Recall mode: hide details</button></div>
  <div id="bp"></div>`,
@@ -302,15 +302,15 @@ function learnInit(){
     sel=i;const b=BR[i];
     if(!S.explored.includes(i)){S.explored.push(i);save();hud();}
     svg.querySelectorAll('g.nd').forEach((g,k)=>{const r=g.querySelector('rect');r.setAttribute('stroke-width',k===i?7:4);r.setAttribute('fill',k===i?BR[k].c+'55':BR[k].l);});
-    $('bp').innerHTML=`<div class="bp" style="border-color:${b.c};--bc:${b.c}"><h3 style="color:${b.d}">${b.e} ${i+1}) ${b.t}</h3>`
+    $('bp').innerHTML=`<div class="bp" style="border-color:${b.c};--bc:${b.c}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="color:${b.d};margin:0">${b.e} ${i+1}) ${b.t}</h3>${playBtn('b'+i,'🔊 Listen')}</div>`
       +b.L.map(l=>`<div class="leaf ${recall?'hid':''}"><span class="ic">${l[0]}</span><span class="tx">${l[1]}</span></div>`).join('')
       +`<div class="chain">${b.chain.map((c,k)=>(k?'<i>▶</i>':'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div><div class="tip">💡 ${b.tip}</div></div>`;
-    $('bp').querySelectorAll('.leaf').forEach(l=>l.onclick=()=>l.classList.remove('hid'));
+    $('bp').querySelectorAll('.leaf').forEach(l=>l.onclick=()=>l.classList.remove('hid'));wirePlay($('bp'));
     marks();
     if(nOpen()>=BR.length)award('explorer');
   }
   svg.querySelectorAll('g.nd').forEach(g=>{g.onclick=()=>show(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')show(+g.dataset.i);};});
   $('recall').onclick=()=>{recall=!recall;$('recall').classList.toggle('on',recall);$('recall').textContent=recall?'👀 Show details':'🧠 Recall mode: hide details';if(sel>=0)show(sel);};
-  $('bp').innerHTML='<div class="bubble" style="margin:8px 0">👆 Tap a branch on the map to start.</div>';marks();
+  $('bp').innerHTML='<div class="bubble" style="margin:8px 0">👆 Tap a branch on the map to start.</div>';marks();wirePlay($('learn')||document);
 }
 
