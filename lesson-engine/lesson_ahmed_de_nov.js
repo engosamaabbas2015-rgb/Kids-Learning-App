@@ -225,6 +225,8 @@ const LESSON={ui:'en',child:'Ahmed',key:'ahmed_de_nov_g8_v1',
        {h:'🛠️ Modalverben and Steigerung',short:'Modal & Steigerung',intro:'Modal verb 2nd, <b>infinitive at the end</b>. Compare with <b>so … wie</b>, <b>-er … als</b>, <b>am … -sten</b>.'}],
  stk:[['🎯','First Hit'],['🔤','Pronoun Pro'],['🏃','Verb Machine'],['🌍','Country Expert'],['❓','Fragen Boss'],['🛠️','Modal Master'],['📈','Steigerung Star'],['🗺️','Map Explorer'],['🔥','On Fire'],['⚡','Lightning'],['👑','Nov Revision King'],['🏆','Legend']],
  learnHTML:`<style>
+ .leaf{transition:all .25s}.leaf.now{background:#fef08a!important;box-shadow:0 0 0 3px #f59e0b;transform:scale(1.015)}
+ .chain.now{box-shadow:0 0 0 4px #f59e0b;background:#fde68a}
  .mm{background:linear-gradient(180deg,#fff7ed,#fef2f2);border-radius:22px;padding:6px;border:3px solid #fecaca}
  .mm svg{width:100%;display:block;touch-action:manipulation}
  .mm g.nd{cursor:pointer}.mm g.nd rect{transition:all .2s}.mm g.nd:active rect{transform:scale(.96)}
@@ -298,14 +300,29 @@ function learnInit(){
   svg.innerHTML=`<defs><radialGradient id="cg" cx="35%" cy="30%"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs>`+nodes;
   function marks(){svg.querySelectorAll('g.nd').forEach((g,k)=>{g.querySelector('.ck').textContent=S.explored.includes(k)?'✅':'';});
     $('mmCount').textContent=nOpen()>=BR.length?'🗺️ You opened all 5 branches!':'Branches opened: '+nOpen()+' of '+BR.length;}
+  const sq={aud:null,btn:null};
+  function stopSeq(){if(sq.aud){sq.aud.onended=null;sq.aud.pause();sq.aud=null;}
+    document.querySelectorAll('.leaf.now,.chain.now').forEach(e=>e.classList.remove('now'));
+    if(sq.btn){sq.btn.classList.remove('on');sq.btn.textContent=sq.btn.dataset.l;sq.btn=null;}}
+  function playSeq(i,btn){const same=sq.btn===btn;stopSeq();if(same)return;
+    try{if(_aud){_aud.pause();if(_audBtn){_audBtn.classList.remove('on');_audBtn.textContent=_audBtn.dataset.l;}_aud=null;_audBtn=null;}}catch(e){}
+    const n=BR[i].L.length,keys=BR[i].L.map((_,j)=>'b'+i+'_'+j).concat('b'+i+'_c');
+    sq.btn=btn;btn.classList.add('on');btn.textContent='⏸ Stop';let k=0;
+    const next=()=>{if(sq.btn!==btn)return;if(k>=keys.length){stopSeq();return;}
+      document.querySelectorAll('.leaf.now,.chain.now').forEach(e=>e.classList.remove('now'));
+      const el=k<n?$('bp').querySelectorAll('.leaf')[k]:$('bp').querySelector('.chain');
+      if(el){el.classList.add('now');el.classList.remove('hid');el.scrollIntoView({block:'center',behavior:'smooth'});}
+      const key=keys[k++];if(!AUDIO[key]){next();return;}
+      const a=new Audio(AUDIO[key]);sq.aud=a;a.onended=()=>setTimeout(next,400);a.play().catch(()=>stopSeq());};
+    next();}
   function show(i){
-    sel=i;const b=BR[i];
+    stopSeq();sel=i;const b=BR[i];
     if(!S.explored.includes(i)){S.explored.push(i);save();hud();}
     svg.querySelectorAll('g.nd').forEach((g,k)=>{const r=g.querySelector('rect');r.setAttribute('stroke-width',k===i?7:4);r.setAttribute('fill',k===i?BR[k].c+'55':BR[k].l);});
-    $('bp').innerHTML=`<div class="bp" style="border-color:${b.c};--bc:${b.c}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="color:${b.d};margin:0">${b.e} ${i+1}) ${b.t}</h3>${playBtn('b'+i,'🔊 Listen')}</div>`
+    $('bp').innerHTML=`<div class="bp" style="border-color:${b.c};--bc:${b.c}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="color:${b.d};margin:0">${b.e} ${i+1}) ${b.t}</h3>${AUDIO['b'+i+'_0']?'<button class="play" data-seq="'+i+'" data-l="🔊 Listen">🔊 Listen</button>':''}</div>`
       +b.L.map(l=>`<div class="leaf ${recall?'hid':''}"><span class="ic">${l[0]}</span><span class="tx">${l[1]}</span></div>`).join('')
       +`<div class="chain">${b.chain.map((c,k)=>(k?'<i>▶</i>':'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div><div class="tip">💡 ${b.tip}</div></div>`;
-    $('bp').querySelectorAll('.leaf').forEach(l=>l.onclick=()=>l.classList.remove('hid'));wirePlay($('bp'));
+    $('bp').querySelectorAll('.leaf').forEach(l=>l.onclick=()=>l.classList.remove('hid'));wirePlay($('bp'));$('bp').querySelectorAll('.play[data-seq]').forEach(b=>b.onclick=()=>playSeq(+b.dataset.seq,b));
     marks();
     if(nOpen()>=BR.length)award('explorer');
   }
