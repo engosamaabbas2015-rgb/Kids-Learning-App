@@ -20,12 +20,16 @@ Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/`
 
 ## Course workflow (do not ask Osama which format: it is always the lesson game)
 ```
-TTS_ENGINE=gemini python3 -I tts.py script_phil_uN.json <scratch>/audio_uN   # check engines.json: all 'gemini'
-python3 -I build.py lesson_phil_uN.js <scratch>/course_site <scratch>/audio_uN --course
-python3 test.py <scratch>/course_site/phil_uN_f.html <scratch>/shots   # and _m.html; needs: pip install playwright
-python3 -I build_course.py course.json <scratch>/course_site            # after adding the lesson to course.json
+cd lesson-engine
+TTS_ENGINE=gemini python3 -I tts.py script_phil_uN.json voice/phil_uN     # audio is COMMITTED in voice/<id>/; check engines.json: all 'gemini'
+python3 -I build.py lesson_phil_uN.js <scratch>/check voice/phil_uN --course && python3 test.py <scratch>/check/phil_uN_f.html <scratch>/shots   # and _m
+# add the lesson to course.json, then rebuild EVERYTHING from the repo:
+python3 -I build_all.py <scratch>/site      # -> site/falsafa/ (+hub), site/falsafa-tagroba/ (demo), and both .zip
 ```
-All units' lessons must be in `<scratch>/course_site` before publishing. Publish `index.html` as the page with every `phil_uN_f/m.html` in `files`, to the existing course artifact (ask Osama for its link; never create a second one). Commit lesson + script + course.json and push.
+Publish `<scratch>/site/falsafa/index.html` with every `phil_uN_f/m.html` in `files` to the existing course artifact
+https://claude.ai/artifact/BCQrSkSHxuqDfTeUd6mCj1 (pass it as `url`; read it first if this session has not; never create a second one).
+Send Osama `site/falsafa.zip` (and `site/falsafa-tagroba.zip` if chapter 1 changed) for Cloudflare.
+Commit lesson + script + voice/phil_uN + course.json and push to your branch AND to the default branch `claude/vigilant-thompson-4qgj0r` (fast-forward), so the next session sees it.
 
 ## Live sites (Cloudflare account subdomain `fahem`)
 - Paid course: `falsafa.fahem.workers.dev` behind Access policy `fahem-students` (One-time PIN). New student = add email to that policy.
