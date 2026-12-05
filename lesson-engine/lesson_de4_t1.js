@@ -1,6 +1,7 @@
 // SELLABLE COURSE: German, Grade 4 primary, term 1, Lektion 1-4 (Ich und du, Meine Freunde, Meine Schulsachen, Meine Schule). Any student: no child's name.
 // Built from lesson_lara_de.js. Age 9-10: owl guide (Ollie), bright colours, stickers. English UI. Questions are original (not copied from the book).
-// DEMO_BUILD (prepended by make_demo for the free site): Lektion 1-2 open; Lektion 3-4 map branches and the 2nd/3rd practice sections are locked.
+// DEMO_BUILD (prepended by make_demo for the free site): Lektion 1-2 fully playable (Learn branches 1-2, Ich & Freunde, Zahlen, hello/questions/numbers listening); Lektion 3-4 locked (branches 3-4, der/das/die sort, Schule section).
+const DEMO=typeof DEMO_BUILD!=='undefined';
 // Grammar kept to what the book teaches: no accusative traps (only das/die nouns after "haben"), "nicht" at the end with mögen.
 const U1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const sen=(t,end)=>U1(t.join(' '))+end;
@@ -237,7 +238,8 @@ const CHG=SCH.slice(0,12).map(w=>[w[4]+' '+w[0],{der:0,das:1,die:2}[w[1]],w[1]+'
 const HEAR=[['Hallo!','Guten Morgen!','Guten Abend!','Tschüs!','Auf Wiedersehen!','Bis später!'],['Wie heißt du?','Woher kommst du?','Wo wohnst du?','Wie alt bist du?'],
  ['die Schere','die Tasche','der Bleistift','der Buntstift','das Lineal','das Heft'],['zwei','drei','sechs','sieben','elf','zwölf'],
  ['Ich mag Musik.','Ich mag Mathe.','Mein Lieblingsfach ist Kunst.','Mein Lieblingsfach ist Sport.']];
-const HK=[];HEAR.forEach((g,gi)=>g.forEach(t=>HK.push([t,gi])));
+let HK=[];HEAR.forEach((g,gi)=>g.forEach(t=>HK.push([t,gi,HK.length])));   // [text, group, audio index h<n>]
+if(DEMO)HK=HK.filter(x=>[0,1,3].includes(x[1]));   // demo: Lektion 1-2 clips only (hello, questions, numbers)
 function hearLab(){
   const box=$('hear'),R=6;let i=0,ok=0,order=shuffle(HK.map((_,k)=>k)).slice(0,R);
   if(!Object.keys(AUDIO).some(k=>k[0]=='h')){box.innerHTML='<div class="fb hint">🔇 No sound in this version.</div>';return;}
@@ -246,7 +248,7 @@ function hearLab(){
       if(ok>=4)labDone('hear');$('hearAgain').onclick=()=>{i=0;ok=0;order=shuffle(HK.map((_,k)=>k)).slice(0,R);draw();};return;}
     const k=order[i],it=HK[k],opts=shuffle([it[0]].concat(others(HEAR[it[1]],it[0],3)));
     box.innerHTML=`<div class="prog">🎧 ${i+1} of ${R}</div><div class="row" style="justify-content:center"><button class="big g" id="hearPlay">🔊 Listen</button></div><div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div><div class="fb"></div>`;
-    const play=()=>{const a=new Audio(AUDIO['h'+k]);a.play().catch(()=>{});};
+    const play=()=>{const a=new Audio(AUDIO['h'+it[2]]);a.play().catch(()=>{});};
     $('hearPlay').onclick=play;play();let done=false;
     box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const r=b.textContent===it[0];if(r)ok++;
       b.classList.add(r?'right':'wrong');box.querySelectorAll('.opts button').forEach(x=>{if(x.textContent===it[0])x.classList.add('right');});
@@ -256,7 +258,6 @@ function hearLab(){
   draw();
 }
 // ---------- free demo (DEMO_BUILD) ----------
-const DEMO=typeof DEMO_BUILD!=='undefined';
 const WA_NUM='01003243639';
 const WA_TXT='https://wa.me/2'+WA_NUM+'?text='+encodeURIComponent('مرحباً، جربت النسخة التجريبية وعايز أشترك في كورس الألماني - رابعة ابتدائي');
 const LOCK='<div class="lockbox">🔒 <b>In the full version</b><br>Lektion 3 + 4, all practice levels and the final review.<br>النسخة الكاملة: 149 جنيه للترم الأول + المراجعة النهائية<br>للاشتراك: واتساب <b dir="ltr">'+WA_NUM+'</b><br><a href="'+WA_TXT+'" target="_blank" rel="noopener">💬 اشترك عبر واتساب</a></div>';
@@ -264,7 +265,7 @@ if(DEMO){[2,3].forEach(i=>{delete AUDIO['b'+i];BR[i].story='🔒 This branch is 
 function demoLock(){
   const st=document.createElement('style');st.textContent='.lockbox{background:#f0fdf4;color:#14532d;border:3px dashed #16a34a;border-radius:18px;padding:14px;text-align:center;font-weight:700;line-height:1.7}.lockbox a{display:inline-block;margin-top:8px;padding:9px 20px;border-radius:999px;background:#16a34a;color:#fff;text-decoration:none;font-weight:800}';
   document.head.appendChild(st);
-  ['pB','pC'].forEach(id=>{const b=$(id);if(b)b.outerHTML='<div id="'+id+'">'+LOCK+'</div>';});
+  ['pC'].forEach(id=>{const b=$(id);if(b)b.outerHTML='<div id="'+id+'">'+LOCK+'</div>';});
 }
 const LABN={pre:'🔮 Guess',map:'🗺️ Map',hear:'🎧 Listen',sort:'🎨 der·das·die'};
 function labsProgress(){const el=$('labsProg');if(el)el.textContent='Your trip: '+Object.keys(LABN).map(k=>(labIsDone(k)?'✅ ':'⬜ ')+LABN[k]).join(' · ');}
@@ -289,14 +290,14 @@ const LEARN=`<style>
 .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bin h4{margin:2px 0}
 </style>
 <h2>🦉 Your trip to Germany 🇩🇪</h2>
-<div class="row" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hallo <span id="hiName"></span>! I am <b>Ollie</b>. Let’s learn your 4 German lessons together: hello, friends, school things and school! ${playBtn('intro','🔊 Listen to Ollie')}</div></div>
+<div class="row" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hallo <span id="hiName"></span>! I am <b>Ollie</b>. <span id="hiSub">Let’s learn your 4 German lessons together: hello, friends, school things and school!</span> ${playBtn('intro','🔊 Listen to Ollie')}</div></div>
 <div class="lab"><h3>🔮 1) Guess first!</h3><p style="margin:2px 0">No hearts, no stress. Just guess!</p><div id="pre"></div></div>
 <h3>🗺️ 2) The map: tap each branch</h3>
 <div class="mm"><svg id="mmap" viewBox="0 0 360 370" role="img" aria-label="Mind map of German lessons 1 to 4"></svg></div>
 <div class="mmbar"><span id="mmCount" style="font-weight:800;color:#92400e"></span><button id="recall">🧠 Hide details</button></div>
 <div id="bp"></div>
 <div class="lab"><h3>🎧 3) Hören: listen and tap</h3><p style="margin:2px 0">Press 🔊, listen, then tap what you heard.</p><div id="hear"></div></div>
-<div class="lab"><h3>🎨 4) der · das · die</h3><p style="margin:2px 0">Tap a word card, then tap its box. 🔵 der · 🟢 das · 🔴 die</p><div id="sort"></div></div>
+<div class="lab" id="sortLab"><h3>🎨 4) der · das · die</h3><p style="margin:2px 0">Tap a word card, then tap its box. 🔵 der · 🟢 das · 🔴 die</p><div id="sort"></div></div>
 <div class="prog" id="labsProg"></div>`;
 function learnInit(){
   if($('hiName'))$('hiName').textContent=LESSON.child;
@@ -306,7 +307,8 @@ function learnInit(){
   mindMap({BR,center:{e:'🇩🇪',l1:'Deutsch',l2:'Lektion 1-4',c1:'#fbbf24',c2:'#dc2626'},ids:{svg:'mmap',bp:'bp',count:'mmCount',recall:'recall'},
     txt:{all:'🗺️ All 4 branches opened!',count:(n,t)=>`Branches opened: ${n} of ${t}`,tap:'👆 Tap a branch on the map. Tap 🔊 to hear Ollie.',recall:'🧠 Hide details',show:'👀 Show details',listen:'🔊 Listen'}});
   hearLab();
-  sortLab('sort',{bins:['🔵 der','🟢 das','🔴 die'],items:CHG},{left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a word card first 👆',done:'🎨 All sorted! You know der, das and die!'});
+  if(DEMO){$('hiSub').textContent='Lektion 1 and 2 are free here: hello, me and you, friends, hobbies and numbers!';$('sortLab').innerHTML='<h3>🎨 4) der · das · die</h3>'+LOCK;}
+  else sortLab('sort',{bins:['🔵 der','🟢 das','🔴 die'],items:CHG},{left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a word card first 👆',done:'🎨 All sorted! You know der, das and die!'});
   labsProgress();
 }
 const LESSON={ui:'en',child:'Champ',key:'de4_t1_v1',finite:8,
@@ -319,3 +321,20 @@ const LESSON={ui:'en',child:'Champ',key:'de4_t1_v1',finite:8,
        {h:'🏫 Meine Schule',short:'Schule',intro:'School subjects, <b>Wie findest du ...?</b>, <b>mögen</b> (ich mag, du magst ...) and <b>kein · keine</b>.'}],
  stk:[['🎯','First Star'],['👋','Hallo Hero'],['🗣️','Chat Champ'],['✏️','Pencil Pro'],['🎒','Backpack Boss'],['🏫','School Star'],['🎨','Lieblingsfach Fan'],['🦉','Owl Explorer'],['🔥','On Fire'],['⚡','Lightning'],['👑','Deutsch Crown'],['🏆','Superstar']],
  learnHTML:LEARN,banks:[A,B,C],pool:POOL};
+
+// ---------- demo: Lektion 1-2 fully playable, Lektion 3-4 locked ----------
+if(DEMO){
+  B.E=[gNumW,gNumD];B.H=[gMath,gNumD,gNumW];B.X=[gMath,gNumW];
+  Object.assign(LESSON,{key:'de4_t1_demo_v1',title:'🇩🇪 German Adventure: Lektion 1-2 (free demo)',labs:['pre','map','hear'],
+   mX:'Finish the guessing game, open the map branches and the listening game',
+   tabs:['🦉 Learn','👋 Ich & Freunde','🔢 Zahlen','🔒 Schule'],
+   pool:POOL.slice(0,6).concat([
+    ['Wie heißt du?','Ich heiße Sara.',['Ich komme aus Ägypten.','Das ist Tom.','Ich bin zehn.']],
+    ['Tschüs! means...','Bye!',['Hello!','Thank you!','Good morning!']],
+    ['Ich ___ gern. (singen)','singe',['singst','singt','singen']],
+    ['drei plus vier ist ...','sieben',['sechs','acht','zwölf']],
+    ['Wer ist das?','Das ist Tim.',['Ich wohne in Kairo.','Danke, gut!','Ich male gern.']],
+    ['Mein Freund ist <b>sportlich</b>. He is...','sporty',['funny','clever','kind']]])});
+  LESSON.secs[1]={h:'🔢 Die Zahlen (Lektion 2)',short:'Zahlen',intro:'Numbers 0-12, plus and minus. <b>drei plus vier ist sieben</b>.'};
+  LESSON.secs[2]={h:'🔒 Meine Schule (Lektion 4)',short:'Schule',intro:'This part is in the full version.'};
+}
