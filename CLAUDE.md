@@ -13,13 +13,14 @@ Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/`
 2. **The sellable course (default from now on)**: Philosophy & Logic, Grade 10, term 1, for ANY student.
    - Template: `lesson-engine/lesson_phil_u1.js` (chapter 1, done). Copy its structure for the next chapters.
    - Generic student: never a child's name. Every word addressed to the student uses `{{girl|boy}}` markers, e.g. `{{افتحي|افتح}}`.
-   - Modern Standard Arabic everywhere. Narration script gender-neutral MSA (`script_phil_uN.json`), voice: `TTS_ENGINE=edge` + `ar-SA-ZariyahNeural`.
+   - Modern Standard Arabic everywhere. Narration script gender-neutral MSA (`script_phil_uN.json`).
+   - Voice order (tts.py default `TTS_ENGINE=auto`): ElevenLabs (voice 'Guest' 7GZ6jcrlHgUPw1VmtAgv; free tier ~10k chars/month, library voices need a paid plan, free tier is non-commercial) -> Gemini (Laomedeia) -> Edge (ar-SA-ZariyahNeural). Keep all clips of one lesson from the same engine (check `engines.json`).
    - Source = the ministry book text (Osama attaches the chapter's .txt; text has PDF glyph errors like األ=الأ, ري=ير, عيل=على). Use its terms and definitions, but write ORIGINAL explanations, examples and questions. Never copy book exercises, images or long passages. Never use any teacher's videos, names or materials.
    - Chapters: 1 التفكير الإنساني (p7-26, done) · 2 الفلسفة وطبيعة الموقف الفلسفي (p27-52) · 3 مبادئ المنطق: الحدود والقضايا (p54-87) · 4 الاستدلال (p88-109). One chapter = one lesson game, one session.
 
 ## Course workflow (do not ask Osama which format: it is always the lesson game)
 ```
-SSL_CERT_FILE=/root/.ccr/ca-bundle.crt TTS_ENGINE=edge python3 -I tts.py script_phil_uN.json <scratch>/audio_uN ar-SA-ZariyahNeural
+SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 -I tts.py script_phil_uN.json <scratch>/audio_uN
 python3 -I build.py lesson_phil_uN.js <scratch>/course_site <scratch>/audio_uN --course
 python3 test.py <scratch>/course_site/phil_uN_f.html <scratch>/shots   # and _m.html; needs: pip install playwright
 python3 -I build_course.py course.json <scratch>/course_site            # after adding the lesson to course.json
