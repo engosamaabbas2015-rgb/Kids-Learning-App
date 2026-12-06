@@ -35,7 +35,7 @@ Send Osama `site/falsafa.zip` (and `site/falsafa-tagroba.zip` if chapter 1 chang
 Commit lesson + script + voice/phil_uN + course.json and push to your branch AND to the default branch `claude/vigilant-thompson-4qgj0r` (fast-forward), so the next session sees it.
 
 ## On-demand product "فاهم" (Osama's decision, Dec 2026)
-- Any grade (G1 primary to G3 secondary), any subject, Arabic/English/German. Price: 149 EGP per term per student.
+- Any grade (G1 primary to G3 secondary), any subject, Arabic/English/German. Price: 149 EGP per SUBJECT per term per student. Full term delivered within 24 hours of payment.
 - Flow: parent sends grade (+subject) + student email on WhatsApp -> free trial = ONE lesson as an open HTML (no Access) -> parent pays (InstaPay / Vodafone Cash, reference number only) -> Osama sends the term's book text (.txt) -> build the full term (template + free Edge voice) -> add the email to the product's Access policy.
 - Parents never send photos; Osama supplies the text. Edge voices by language: Arabic `ar-EG-SalmaNeural` (MSA text), English `en-US-AnaNeural`, German `de-DE-KatjaNeural`.
 - Marketing: no claims of ready content for a grade before it is built, no grade-improvement promises, no student names, ads aimed at parents.
