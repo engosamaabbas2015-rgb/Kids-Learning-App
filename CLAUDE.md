@@ -2,6 +2,9 @@
 
 Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/` (read its README.md, do not read engine files unless needed).
 
+## Voice for ALL lessons (personal, course, on-demand)
+Free Edge TTS with MSA text, voice `ar-EG-SalmaNeural` (see the course section for the command). Never feed Egyptian dialect to Edge.
+
 ## Two kinds of work
 1. **Personal lesson for one child**: `lesson_<child>.js`, normal build. If Osama did not name the child, ASK in one question (the same subject can belong to several children):
    - **Lara**, Grade 4 (primary), girl: German (beginner, e.g. "Lektion 1-4: Ich und du"), colourful kid style.
@@ -13,15 +16,15 @@ Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/`
 2. **The sellable course (default from now on)**: Philosophy & Logic, Grade 10, term 1, for ANY student.
    - Template: `lesson-engine/lesson_phil_u1.js` (chapter 1, done). Copy its structure for the next chapters.
    - Generic student: never a child's name. Every word addressed to the student uses `{{girl|boy}}` markers, e.g. `{{افتحي|افتح}}`.
-   - On-screen text: Modern Standard Arabic. Narration (`script_phil_uN.json`): EGYPTIAN dialect (Osama's decision), gender-neutral (plural: افتحوا، خمّنوا), short (~250 chars per clip) to save ElevenLabs characters. Never feed Egyptian text to Edge.
-   - Voice for chapters 2-4: **Gemini only** (Osama's decision): `TTS_ENGINE=gemini` (voice Laomedeia, Egyptian). If the daily quota stops it, rerun the same command later (finished clips are kept); never fall back to ElevenLabs or Edge inside one lesson. Chapter 1 was voiced by ElevenLabs ('Guest'); regenerate it with Gemini only if Osama asks for one voice across the course.
+   - On-screen text: Modern Standard Arabic. Narration (`script_phil_uN.json`): simple MSA (Edge mispronounces Egyptian), gender-neutral plural (افتحوا، خمّنوا), short (~250 chars per clip).
+   - Voice (Osama's decision, Dec 2026): **Edge only, free, no daily limit**: `TTS_ENGINE=edge EDGE_VOICE=ar-EG-SalmaNeural SSL_CERT_FILE=/root/.ccr/ca-bundle.crt` (host `speech.platform.bing.com` must be allowed in the environment). Chapters 1-2 were re-voiced with it. One voice per lesson, never mix engines; check engines.json: all 'edge'. Gemini/ElevenLabs only if Osama asks for a paid voice.
    - Source = the ministry book text (Osama attaches the chapter's .txt; text has PDF glyph errors like األ=الأ, ري=ير, عيل=على). Use its terms and definitions, but write ORIGINAL explanations, examples and questions. Never copy book exercises, images or long passages. Never use any teacher's videos, names or materials.
    - Chapters: 1 التفكير الإنساني (p7-26, done) · 2 الفلسفة وطبيعة الموقف الفلسفي (p27-52) · 3 مبادئ المنطق: الحدود والقضايا (p54-87) · 4 الاستدلال (p88-109). One chapter = one lesson game, one session.
 
 ## Course workflow (do not ask Osama which format: it is always the lesson game)
 ```
 cd lesson-engine
-TTS_ENGINE=gemini python3 -I tts.py script_phil_uN.json voice/phil_uN     # audio is COMMITTED in voice/<id>/; check engines.json: all 'gemini'
+TTS_ENGINE=edge EDGE_VOICE=ar-EG-SalmaNeural SSL_CERT_FILE=/root/.ccr/ca-bundle.crt python3 -I tts.py script_phil_uN.json voice/phil_uN   # audio is COMMITTED in voice/<id>/; engines.json: all 'edge'
 python3 -I build.py lesson_phil_uN.js <scratch>/check voice/phil_uN --course && python3 test.py <scratch>/check/phil_uN_f.html <scratch>/shots   # and _m
 # add the lesson to course.json, then rebuild EVERYTHING from the repo:
 python3 -I build_all.py <scratch>/site      # -> site/falsafa/ (+hub), site/falsafa-tagroba/ (demo), and both .zip

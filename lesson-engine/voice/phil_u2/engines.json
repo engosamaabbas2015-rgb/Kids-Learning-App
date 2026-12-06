@@ -1,6 +1,11 @@
 {
- "intro": "gemini",
- "b0": "gemini",
- "b1": "gemini",
- "b2": "gemini"
+ "intro": "edge",
+ "b0": "edge",
+ "b1": "edge",
+ "b2": "edge",
+ "b3": "edge",
+ "b4": "edge",
+ "b5": "edge",
+ "b6": "edge",
+ "b7": "edge"
 }
