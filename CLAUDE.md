@@ -34,6 +34,12 @@ https://claude.ai/artifact/BCQrSkSHxuqDfTeUd6mCj1 (pass it as `url`; read it fir
 Send Osama `site/falsafa.zip` (and `site/falsafa-tagroba.zip` if chapter 1 changed) for Cloudflare.
 Commit lesson + script + voice/phil_uN + course.json and push to your branch AND to the default branch `claude/vigilant-thompson-4qgj0r` (fast-forward), so the next session sees it.
 
+## On-demand product "فاهم" (Osama's decision, Dec 2026)
+- Any grade (G1 primary to G3 secondary), any subject, Arabic/English/German. Price: 149 EGP per term per student.
+- Flow: parent sends grade (+subject) + student email on WhatsApp -> free trial = ONE lesson as an open HTML (no Access) -> parent pays (InstaPay / Vodafone Cash, reference number only) -> Osama sends the term's book text (.txt) -> build the full term (template + free Edge voice) -> add the email to the product's Access policy.
+- Parents never send photos; Osama supplies the text. Edge voices by language: Arabic `ar-EG-SalmaNeural` (MSA text), English `en-US-AnaNeural`, German `de-DE-KatjaNeural`.
+- Marketing: no claims of ready content for a grade before it is built, no grade-improvement promises, no student names, ads aimed at parents.
+
 ## Live sites (Cloudflare account subdomain `fahem`)
 - Paid course: `falsafa.fahem.workers.dev` behind Access policy `fahem-students` (One-time PIN). New student = add email to that policy.
 - Free demo: `falsafa-tagroba.fahem.workers.dev`, no Access. Rebuild with `python3 -I make_demo.py <scratch>/course_site <out>`.
