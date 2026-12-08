@@ -32,25 +32,25 @@ All units' lessons must be in `<scratch>/course_site` before publishing. Publish
 - Philosophy sites were uploaded by Osama (drag and drop). Now Claude can deploy with `lesson-engine/deploy_worker.py` (see the Cloudflare token section).
 
 ## Selling any course (decided, applies to every product, e.g. Lara's German too)
-No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by Cloudflare Access with an allowed-email policy + One-time PIN; a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (InstaPay / Vodafone Cash), then Osama adds the student's email to the policy.
+No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by our phone + code login (see Student login); a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (Vodafone Cash to the product's WhatsApp number, screenshot on WhatsApp, activation within 24 h), then Osama adds the student's phone on the admin page and sends the code.
 
 ## Product 2: German Grade 4, term 1 (sellable, English UI, single file per lesson)
 - Lesson: `lesson-engine/lesson_de4_t1.js` (generic copy of `lesson_lara_de.js`, Lektion 1-4, no child name). Hub: `course_de4.json`; demo hub: `course_de4_demo.json`; demo config: `demo_de4.json` (`DEMO_BUILD`: Lektion 1-2 fully playable incl. a numbers-only 2nd section; Lektion 3-4 locked). Lektion 3-4 code sits between `//#full` / `//#endfull` lines in the lesson: `make_demo.py` cuts it, and `drop_audio` in the demo config leaves their clips out, so the demo HTML does not contain paid content at all. New paid-only code must go inside those markers. test.py on the demo stops at the locked 3rd section: expected.
 - Price 149 EGP (term 1 + final review). Final review lesson = next to build (unit already in `course_de4.json`).
 - Audio: `script_de4_t1.json` (intro + b0-b3, Gemini Laomedeia) + German clips h0-h25 (ElevenLabs voice Jessica, `eleven_multilingual_v2`). Keep the audio dir in scratch; rebuilds need it.
 - Build: `python3 -I build.py lesson_de4_t1.js <scratch>/site_de4 <audio> --course` · `python3 -I build_course.py course_de4.json <scratch>/site_de4` · `python3 -I make_demo.py <scratch>/site_de4 <scratch>/demo_de4 demo_de4.json <audio>`
-- Sites (live since 2026-12-01): paid `almani.fahem.workers.dev` (Access app `almani`, policy `almani-students`, One-time PIN), demo `almani-tagroba.fahem.workers.dev` (no Access).
-- Deploy yourself: `python3 -I deploy_worker.py almani <scratch>/site_de4` and `python3 -I deploy_worker.py almani-tagroba <scratch>/demo_de4`. New student = add the email to policy `almani-students` (API: PUT accounts/<id>/access/policies/<policy id>).
+- Sites (live since 2026-12-01): paid `almani.fahem.workers.dev` (our phone + code login since 2026-12-08, Access app removed), demo `almani-tagroba.fahem.workers.dev` (open).
+- Deploy yourself: `python3 -I deploy_worker.py almani <scratch>/site_de4 --auth` (never without `--auth`: that would open the paid course) and `python3 -I deploy_worker.py almani-tagroba <scratch>/demo_de4`. New student = Osama adds the phone on the admin page.
 
 ## Cloudflare token (api.cloudflare.com, proxy-injected)
-Token "Claude fahem": Workers Scripts Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site before its Access app exists.
+Token "Claude fahem" (account token: Manage Account > Account API Tokens): Workers Scripts Edit, Workers KV Storage Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Claude cannot change its permissions: Osama edits it. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site before its Access app exists.
 
 ## Student login (our own, replaces Cloudflare Access for courses: Access free plan = 50 seats total)
 - Student logs in with phone number + a personal 6-digit code that Osama sends on WhatsApp; max 2 devices per student; 5 wrong tries = 15 min lock. Records in KV namespace `fahem-students` (id in `lesson-engine/auth.json`), key `st:<course>:<phone>`.
 - Course worker: `python3 -I deploy_worker.py <course id> <site dir> --auth` (course ids, titles, URLs, WhatsApp numbers in `auth.json`; code: `auth_worker.js`). The watermark shows the phone via `/api/me`.
 - Admin page for Osama: `fahem-admin.fahem.workers.dev` (`admin_worker.js`, `deploy_worker.py --admin`), behind Access app `fahem-admin` (policy `fahem-admin-owner`, 1 seat) AND checked inside the worker against the Access JWT. Add student, new code, reset devices, stop, delete; it writes the WhatsApp activation message.
 - New course = add it to `auth.json` courses, redeploy the admin, deploy the course with `--auth`. Once a course runs on `--auth`, delete its old Access app so it stops using seats.
-- Token needs "Workers KV Storage Edit" too.
+- Live since 2026-12-08: `fahem-admin` and `almani`. Philosophy (`falsafa`) is still on Access (policy `fahem-students`) until its site is rebuilt and deployed with `--auth`.
 
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
