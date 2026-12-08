@@ -9,7 +9,8 @@ const cnt={};for(const c of CL)cnt[c[2]]=fs.readdirSync(path.join(FR,c[2])).leng
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1350}});
  await pg.goto('file://'+page);await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(500);
  const N=Math.ceil(44.2*fps);let last='';
- for(let f=0;f<N;f++){const t=f/fps;const c=CL.find(c=>t>=c[0]&&t<c[1]);
+ const F0=+(process.env.F0||0),F1=+(process.env.F1||N);
+ for(let f=F0;f<Math.min(N,F1);f++){const t=f/fps;const c=CL.find(c=>t>=c[0]&&t<c[1]);
   if(c){const i=Math.min(cnt[c[2]],Math.max(1,Math.round((c[3]+(t-c[0])*c[4])*30)+1));const src='file://'+path.join(FR,c[2],String(i).padStart(5,'0')+'.jpg');
    if(src!==last){last=src;await pg.evaluate(async s=>{const im=document.getElementById('fr');im.src=s;await im.decode();},src);}}
   await pg.evaluate(t=>window.seek(t),t);
