@@ -2,6 +2,7 @@
 // KV binding DB (namespace in auth.json), shared by every course worker and the admin worker (admin_worker.js):
 //   st:<course>:<phone> = {h: sha256(code:phone), n: name, on, v: code version, dev: [device ids], t, last}
 //   asset:<sha256 32 hex> = an audio clip (put there by deploy_worker.py --auth, served at /a/<hash>.mp3 to logged-in students)
+//   adm:<phone> = admin (admin_worker.js): its 8-digit admin code also opens every course, without the device limit
 //   fail:<course>:<phone> = failed tries (15 min TTL) · cfg:secret = HMAC key for session cookies (made on first use)
 const MAXDEV=2,DAYS=200,MAXFAIL=5;
 const enc=new TextEncoder();
@@ -28,6 +29,7 @@ async function session(req,env){
   const [p,sig]=c.split('.');if(!p||!sig||sig!==await sign(env,p))return null;
   let s;try{s=JSON.parse(ub64u(p));}catch(e){return null;}
   if(s.c!==CONF.course||s.e<Date.now())return null;
+  if(s.a){const a=await env.DB.get('adm:'+s.p,'json');return a&&a.v===s.v?s:null;}   // admin preview (no device limit)
   const st=await env.DB.get('st:'+s.c+':'+s.p,'json');
   if(!st||!st.on||st.v!==s.v||!(st.dev||[]).includes(s.d))return null;
   return s;}
@@ -39,6 +41,12 @@ async function login(req,env){
   if(!p)return J({err:'phone'});
   const fk='fail:'+CONF.course+':'+p,fails=+(await env.DB.get(fk)||0);
   if(fails>=MAXFAIL)return J({err:'wait'});
+  if(code.length>=8){   // admin phones open every course with their admin code (admin_users.py / admin page)
+    const a=await env.DB.get('adm:'+p,'json');
+    if(a&&a.h===await sha(code+':'+p+':adm')){
+      if(fails)await env.DB.delete(fk);
+      const pl=b64u(JSON.stringify({c:CONF.course,p,a:1,v:a.v,e:Date.now()+30*864e5}));
+      return new Response('{"ok":1}',{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':'fs='+pl+'.'+(await sign(env,pl))+SEC+'; Max-Age='+30*86400}});}}
   const st=await env.DB.get('st:'+CONF.course+':'+p,'json');
   if(!st||!st.on||st.h!==await sha(code+':'+p)){await env.DB.put(fk,String(fails+1),{expirationTtl:900});return J({err:st&&!st.on?'off':'wrong',left:MAXFAIL-fails-1});}
   let did=cookies(req).fd;if(!/^[a-f0-9]{24}$/.test(did||''))did=hex(crypto.getRandomValues(new Uint8Array(12)));
@@ -62,7 +70,7 @@ input:focus{outline:none;border-color:var(--ac)}button{width:100%;margin-top:16p
 button:disabled{opacity:.6}#e{color:var(--err);font-weight:700;min-height:24px;margin-top:10px}.h{font-size:14px;margin-top:14px}.h a{color:var(--ac);font-weight:700}</style></head>
 <body><form class="c" id="f"><div style="font-size:44px">🔐</div><h1>${CONF.title}</h1><p>ادخل برقم الموبايل اللي اشتركت بيه والكود اللي وصلك على واتساب.</p>
 <label for="ph">رقم الموبايل</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required>
-<label for="cd">الكود</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" maxlength="8" dir="ltr" required>
+<label for="cd">الكود</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" maxlength="16" dir="ltr" required>
 <button id="b">دخول</button><div id="e" role="alert"></div>
 <div class="h">مش معاك كود؟ <a href="https://wa.me/2${CONF.wa}" target="_blank" rel="noopener">كلمنا واتساب ${CONF.wa}</a></div></form>
 <script>const M={phone:'رقم الموبايل مش مظبوط. اكتبه كده: 01xxxxxxxxx',wrong:'الرقم أو الكود غلط.',off:'الاشتراك ده متوقف. كلمنا على واتساب.',wait:'محاولات كتير غلط. استنى ربع ساعة وجرب تاني.',devices:'الحساب ده مفتوح على جهازين قبل كده. كلمنا على واتساب لو غيّرت جهازك.',bad:'حصلت مشكلة، جرب تاني.'};
