@@ -45,5 +45,12 @@ No admin pages, codes, Resend or payment gateways for now. Each product = one Cl
 ## Cloudflare token (api.cloudflare.com, proxy-injected)
 Token "Claude fahem": Workers Scripts Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site before its Access app exists.
 
+## Student login (our own, replaces Cloudflare Access for courses: Access free plan = 50 seats total)
+- Student logs in with phone number + a personal 6-digit code that Osama sends on WhatsApp; max 2 devices per student; 5 wrong tries = 15 min lock. Records in KV namespace `fahem-students` (id in `lesson-engine/auth.json`), key `st:<course>:<phone>`.
+- Course worker: `python3 -I deploy_worker.py <course id> <site dir> --auth` (course ids, titles, URLs, WhatsApp numbers in `auth.json`; code: `auth_worker.js`). The watermark shows the phone via `/api/me`.
+- Admin page for Osama: `fahem-admin.fahem.workers.dev` (`admin_worker.js`, `deploy_worker.py --admin`), behind Access app `fahem-admin` (policy `fahem-admin-owner`, 1 seat) AND checked inside the worker against the Access JWT. Add student, new code, reset devices, stop, delete; it writes the WhatsApp activation message.
+- New course = add it to `auth.json` courses, redeploy the admin, deploy the course with `--auth`. Once a course runs on `--auth`, delete its old Access app so it stops using seats.
+- Token needs "Workers KV Storage Edit" too.
+
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.

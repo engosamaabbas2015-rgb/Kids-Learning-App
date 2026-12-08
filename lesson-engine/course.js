@@ -136,7 +136,8 @@
       try{
         const ac=typeof AbortController==='function'?new AbortController():null;
         const tid=ac?setTimeout(()=>ac.abort(),3000):0;
-        const res=await fetch('/cdn-cgi/access/get-identity',{credentials:'include',signal:ac?ac.signal:undefined});
+        const o={credentials:'include',signal:ac?ac.signal:undefined};let res=await fetch('/api/me',o);   // our phone login (auth_worker.js), else Cloudflare Access
+        if(!res.ok)res=await fetch('/cdn-cgi/access/get-identity',o);
         if(tid)clearTimeout(tid);
         if(!res.ok)return;
         const d=await res.json();
