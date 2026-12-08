@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """python3 -I deploy_worker.py WORKER_NAME SITE_DIR              open site (free demos): serves every .html in SITE_DIR
 python3 -I deploy_worker.py WORKER_NAME SITE_DIR --auth       paid course: same files behind our phone + code login (auth_worker.js)
-python3 -I deploy_worker.py --admin                           students admin page (admin_worker.js), behind Cloudflare Access
+python3 -I deploy_worker.py --admin                           students admin page (admin_worker.js), phone + admin code login
 Course and admin settings: auth.json (WORKER_NAME = course id there). The KV namespace is created on first use and saved in auth.json.
 --dry writes the script (DRY_OUT or NAME.worker.js) instead of uploading, for local tests.
 Uses the proxy-injected Cloudflare token. (wrangler's assets upload fails here: the proxy replaces the upload JWT.)"""
@@ -24,8 +24,7 @@ def kv_id():
 bindings=[]
 if '--admin' in flags:
     name=cfg['admin']['worker']
-    if not cfg['admin']['aud']:sys.exit('Create the Access app for the admin page first and put its aud in auth.json (never deploy the admin before Access).')
-    conf={'team':cfg['team'],'aud':cfg['admin']['aud'],'courses':{k:{'title':v['title'],'url':v['url']} for k,v in cfg['courses'].items()}}
+    conf={'courses':{k:{'title':v['title'],'url':v['url']} for k,v in cfg['courses'].items()}}   # admins log in with phone + admin code (admin_users.py)
     js='const CONF='+json.dumps(conf,ensure_ascii=False)+';\n'+open(os.path.join(D,'admin_worker.js'),encoding='utf8').read()
     bindings=[{'type':'kv_namespace','name':'DB','namespace_id':kv_id()}];files=[]
 else:
