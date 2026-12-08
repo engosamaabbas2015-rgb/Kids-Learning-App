@@ -50,7 +50,7 @@ Token "Claude fahem" (account token: Manage Account > Account API Tokens): Worke
 - Course worker: `python3 -I deploy_worker.py <course id> <site dir> --auth` (course ids, titles, URLs, WhatsApp numbers in `auth.json`; code: `auth_worker.js`). The watermark shows the phone via `/api/me`.
 - Admin page for Osama: `fahem-admin.fahem.workers.dev` (`admin_worker.js`, `deploy_worker.py --admin`). Login = admin phone + 8-digit admin code (no Cloudflare Access). Only phones Osama names are admins: `python3 -I admin_users.py add|newcode|del|list PHONE` (prints a one-time code; Osama changes it on the page). 5 wrong tries lock a phone 15 min, 30 wrong in total lock the page 1 h. Add student, new code, reset devices, stop, delete; it writes the WhatsApp activation message.
 - New course = add it to `auth.json` courses, redeploy the admin, deploy the course with `--auth`. Once a course runs on `--auth`, delete its old Access app so it stops using seats.
-- Live since 2026-12-08: `fahem-admin` and `almani`. Philosophy (`falsafa`) is still on Access (policy `fahem-students`) until its site is rebuilt and deployed with `--auth`.
+- Live since 2026-12-08: `fahem-admin` (admin phones 01018023848, 01030133629; Access app removed) and `almani`. Philosophy (`falsafa`) is still on Access (policy `fahem-students`) until its site is rebuilt and deployed with `--auth`.
 
 ## Protection (decided)
 Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
