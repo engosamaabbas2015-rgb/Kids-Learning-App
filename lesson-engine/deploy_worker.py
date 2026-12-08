@@ -5,7 +5,7 @@ python3 -I deploy_worker.py --admin                           students admin pag
 Course and admin settings: auth.json (WORKER_NAME = course id there). The KV namespace is created on first use and saved in auth.json.
 --dry writes the script (DRY_OUT or NAME.worker.js) instead of uploading, for local tests.
 Uses the proxy-injected Cloudflare token. (wrangler's assets upload fails here: the proxy replaces the upload JWT.)"""
-import sys,os,json,uuid,urllib.request
+import sys,os,re,json,uuid,base64,hashlib,urllib.request,urllib.parse
 D=os.path.dirname(os.path.abspath(__file__));A='869a8185f9f713747f0c3c83a30b9fc4'
 API=f'https://api.cloudflare.com/client/v4/accounts/{A}';H={'Authorization':'Bearer proxy-injected'}
 def call(method,url,data=None,ctype='application/json',timeout=60):
@@ -31,6 +31,17 @@ else:
     name,site=args[0],args[1]
     files={f:open(os.path.join(site,f),encoding='utf8').read() for f in sorted(os.listdir(site)) if f.endswith('.html')}
     if '--auth' in flags:
+        # audio leaves the script (Workers free = 3 MB): each clip goes once to KV asset:<hash>, served at /a/<hash>.mp3 after login
+        have={k['name'] for k in call('GET',f"/storage/kv/namespaces/{kv_id()}/keys?prefix=asset:&limit=1000")}   # one page: fine below 1000 clips
+        up=0
+        def swap(m):
+            global up
+            data=base64.b64decode(m.group(1));h=hashlib.sha256(data).hexdigest()[:32]
+            if 'asset:'+h not in have:
+                call('PUT',f"/storage/kv/namespaces/{kv_id()}/values/"+urllib.parse.quote('asset:'+h,safe=''),data,'application/octet-stream',timeout=120);have.add('asset:'+h);up+=1
+            return '/a/'+h+'.mp3'
+        files={f:re.sub(r'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)',swap,t) for f,t in files.items()}
+        print('audio clips in KV:',len(have),'(uploaded now:',up,')')
         c=cfg['courses'][name];conf={'course':name,'title':c['title'],'wa':c['wa']}
         js='const F='+json.dumps(files,ensure_ascii=False)+';\nconst CONF='+json.dumps(conf,ensure_ascii=False)+';\n'+open(os.path.join(D,'auth_worker.js'),encoding='utf8').read()
         bindings=[{'type':'kv_namespace','name':'DB','namespace_id':kv_id()}]

@@ -27,9 +27,9 @@ python3 -I build_course.py course.json <scratch>/course_site            # after 
 All units' lessons must be in `<scratch>/course_site` before publishing. Publish `index.html` as the page with every `phil_uN_f/m.html` in `files`, to the existing course artifact (ask Osama for its link; never create a second one). Commit lesson + script + course.json and push.
 
 ## Live sites (Cloudflare account subdomain `fahem`)
-- Paid course: `falsafa.fahem.workers.dev` behind Access policy `fahem-students` (One-time PIN). New student = add email to that policy.
+- Paid course: `falsafa.fahem.workers.dev`, our phone + code login since 2026-12-08 (Access app removed). Deploy: `python3 -I deploy_worker.py falsafa <scratch>/course_site --auth` (never without `--auth`). New student = Osama adds the phone on the admin page.
 - Free demo: `falsafa-tagroba.fahem.workers.dev`, no Access. Rebuild with `python3 -I make_demo.py <scratch>/course_site <out>`.
-- Philosophy sites were uploaded by Osama (drag and drop). Now Claude can deploy with `lesson-engine/deploy_worker.py` (see the Cloudflare token section).
+- Claude deploys with `lesson-engine/deploy_worker.py`. The demo `falsafa-tagroba` is still Osama's drag-and-drop upload (2026-11-30). Narration needs `pip install edge-tts` first.
 
 ## Selling any course (decided, applies to every product, e.g. Lara's German too)
 No admin pages, codes, Resend or payment gateways for now. Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by our phone + code login (see Student login); a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (Vodafone Cash to the product's WhatsApp number, screenshot on WhatsApp, activation within 24 h), then Osama adds the student's phone on the admin page and sends the code.
@@ -43,14 +43,15 @@ No admin pages, codes, Resend or payment gateways for now. Each product = one Cl
 - Deploy yourself: `python3 -I deploy_worker.py almani <scratch>/site_de4 --auth` (never without `--auth`: that would open the paid course) and `python3 -I deploy_worker.py almani-tagroba <scratch>/demo_de4`. New student = Osama adds the phone on the admin page.
 
 ## Cloudflare token (api.cloudflare.com, proxy-injected)
-Token "Claude fahem" (account token: Manage Account > Account API Tokens): Workers Scripts Edit, Workers KV Storage Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Claude cannot change its permissions: Osama edits it. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site before its Access app exists.
+Token "Claude fahem" (account token: Manage Account > Account API Tokens): Workers Scripts Edit, Workers KV Storage Edit, Access Apps and Policies Edit, Access IdPs Read, Workers AI Read. Claude cannot change its permissions: Osama edits it. Account id 869a8185f9f713747f0c3c83a30b9fc4. workers.dev pages cannot be opened from the sandbox (proxy 403): check through the API and ask Osama to open them. Never deploy a paid site without `--auth`.
 
 ## Student login (our own, replaces Cloudflare Access for courses: Access free plan = 50 seats total)
 - Student logs in with phone number + a personal 6-digit code that Osama sends on WhatsApp; max 2 devices per student; 5 wrong tries = 15 min lock. Records in KV namespace `fahem-students` (id in `lesson-engine/auth.json`), key `st:<course>:<phone>`.
 - Course worker: `python3 -I deploy_worker.py <course id> <site dir> --auth` (course ids, titles, URLs, WhatsApp numbers in `auth.json`; code: `auth_worker.js`). The watermark shows the phone via `/api/me`.
 - Admin page for Osama: `fahem-admin.fahem.workers.dev` (`admin_worker.js`, `deploy_worker.py --admin`). Login = admin phone + 8-digit admin code (no Cloudflare Access). Only phones Osama names are admins: `python3 -I admin_users.py add|newcode|del|list PHONE` (prints a one-time code; Osama changes it on the page). 5 wrong tries lock a phone 15 min, 30 wrong in total lock the page 1 h. Add student, new code, reset devices, stop, delete; it writes the WhatsApp activation message.
+- `--auth` moves every embedded mp3 out of the script into KV (`asset:<hash>`, served at `/a/<hash>.mp3` only after login), so the script stays far below the 3 MB Workers free limit.
 - New course = add it to `auth.json` courses, redeploy the admin, deploy the course with `--auth`. Once a course runs on `--auth`, delete its old Access app so it stops using seats.
-- Live since 2026-12-08: `fahem-admin` (admin phones 01018023848, 01030133629, 01033878557, 01003243639; Access app removed) and `almani`. Philosophy (`falsafa`) is still on Access (policy `fahem-students`) until its site is rebuilt and deployed with `--auth`.
+- Live since 2026-12-08: `fahem-admin` (admin phones 01018023848, 01030133629, 01033878557, 01003243639; Access app removed) and `almani`. `falsafa` moved too: no Cloudflare Access apps are left.
 
 ## Protection (decided)
-Hosting: Cloudflare Pages behind Cloudflare Access (allowed-email list, one-time PIN). `course.js` shows an email watermark from `/cdn-cgi/access/get-identity`. Never embed emails in built files.
+Hosting: Cloudflare Workers behind our phone + code login (Student login). `course.js` shows a phone watermark from `/api/me`. Never embed emails or phones in built files.

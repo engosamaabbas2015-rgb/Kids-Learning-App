@@ -1,6 +1,7 @@
 // Course login (phone number + personal code). deploy_worker.py --auth prepends: const F={html files}, CONF={course,title,wa}.
 // KV binding DB (namespace in auth.json), shared by every course worker and the admin worker (admin_worker.js):
 //   st:<course>:<phone> = {h: sha256(code:phone), n: name, on, v: code version, dev: [device ids], t, last}
+//   asset:<sha256 32 hex> = an audio clip (put there by deploy_worker.py --auth, served at /a/<hash>.mp3 to logged-in students)
 //   fail:<course>:<phone> = failed tries (15 min TTL) · cfg:secret = HMAC key for session cookies (made on first use)
 const MAXDEV=2,DAYS=200,MAXFAIL=5;
 const enc=new TextEncoder();
@@ -78,6 +79,8 @@ export default{async fetch(req,env){
   const s=await session(req,env);
   if(path==='/api/me')return s?J({email:s.p}):J({},401);
   if(!s)return new Response(null,{status:302,headers:{location:'/login?next='+encodeURIComponent(path),'cache-control':'no-store'}});
+  const am=path.match(/^\/a\/([a-f0-9]{32})\.mp3$/);
+  if(am){const b=await env.DB.get('asset:'+am[1],'arrayBuffer');return b?new Response(b,{headers:{'content-type':'audio/mpeg','cache-control':'private, max-age=31536000, immutable'}}):new Response('Not found',{status:404});}
   let p=decodeURIComponent(path.slice(1))||'index.html';
   if(!(p in F)&&(p+'.html') in F)p+='.html';
   if(!(p in F))return new Response('Not found',{status:404});
