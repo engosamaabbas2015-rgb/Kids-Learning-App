@@ -38,7 +38,7 @@ Commit lesson + script + voice/phil_uN + course.json and push to your branch AND
 
 ## On-demand product "فاهم" (Osama's decision, Dec 2026)
 - Any grade (G1 primary to G3 secondary), any subject, Arabic/English/German. Price: 149 EGP per SUBJECT per term per student. Full term delivered within 24 hours of payment.
-- Flow: parent sends grade (+subject) + student phone on WhatsApp -> free trial = ONE lesson as an open HTML -> parent pays (InstaPay / Vodafone Cash, reference number only) -> Osama sends the term's book text (.txt) -> build the full term (template + Gemini voice) -> deploy with `--auth` and Osama adds the student's phone on the admin page.
+- Flow: parent sends grade (+subject) + student phone on WhatsApp -> free trial = ONE lesson as an open HTML -> parent pays by Vodafone Cash ONLY (to the product WhatsApp number, screenshot on WhatsApp) -> Osama sends the term's book text (.txt) -> build the full term (template + Gemini voice) -> deploy with `--auth` and Osama adds the student's phone on the admin page.
 - Parents never send photos; Osama supplies the text. Narration with Gemini: Arabic in Egyptian dialect; English / German narration in that language.
 - Marketing: no claims of ready content for a grade before it is built, no grade-improvement promises, no student names, ads aimed at parents.
 
@@ -48,7 +48,7 @@ Commit lesson + script + voice/phil_uN + course.json and push to your branch AND
 - Claude deploys both with `lesson-engine/deploy_worker.py` (redeployed 2026-12-09: 4 chapters + Gemini demo).
 
 ## Selling any course (decided, applies to every product, e.g. Lara's German too)
-No Resend or payment gateways for now (the only admin page is ours, below). Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by our phone + code login (see Student login); a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (Vodafone Cash to the product's WhatsApp number, screenshot on WhatsApp, activation within 24 h), then Osama adds the student's phone on the admin page and sends the code.
+Payment = Vodafone Cash only (never InstaPay or anything else, in every message). No Resend or payment gateways for now (the only admin page is ours, below). Each product = one Cloudflare Worker on the `fahem` account (`<name>.fahem.workers.dev`), locked by our phone + code login (see Student login); a free demo worker without Access; WhatsApp signup (number per product: Philosophy 01033878557, German Grade 4 01003243639; set `wa_num` in the demo config) and manual payment (Vodafone Cash to the product's WhatsApp number, screenshot on WhatsApp, activation within 24 h), then Osama adds the student's phone on the admin page and sends the code.
 
 ## Product 2: German Grade 4, term 1 (sellable, English UI, single file per lesson)
 - Lesson: `lesson-engine/lesson_de4_t1.js` (generic copy of `lesson_lara_de.js`, Lektion 1-4, no child name). Hub: `course_de4.json`; demo hub: `course_de4_demo.json`; demo config: `demo_de4.json` (`DEMO_BUILD`: Lektion 1-2 fully playable incl. a numbers-only 2nd section; Lektion 3-4 locked). Lektion 3-4 code sits between `//#full` / `//#endfull` lines in the lesson: `make_demo.py` cuts it, and `drop_audio` in the demo config leaves their clips out, so the demo HTML does not contain paid content at all. New paid-only code must go inside those markers. test.py on the demo stops at the locked 3rd section: expected.
