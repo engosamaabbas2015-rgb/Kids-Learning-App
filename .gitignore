@@ -3,3 +3,4 @@ __pycache__/
 !lesson-engine/shell.html
 shots*/
 audio*/
+dist/
