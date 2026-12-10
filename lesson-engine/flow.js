@@ -2,10 +2,21 @@
 // Guess → journey map → per lesson: explain (narration with read-along highlight) → listen → boxes → questions Easy/Medium/Hard → next lesson.
 // Medium and Hard have "Skip to the next lesson". Progress is saved in S.flow. Lessons call nothing else: lessonFlow(cfg) does it all.
 // cfg={root:'id', pre:[[q,ans,[wrongs],reveal]], intro:'AUDIO key', lessons:[L...], txt:{...optional}}
-// L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0',text:'exact narration text'}, story, cards:[[icon,html]], tip,
+// Options: cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
+//   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
+// L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
 //    hear:[[phrase,'AUDIO key']], sort:{bins:[...],items:[[text,bin,why]]}, q:{E:[gen],H:[gen],X:[gen]}, locked:'html (demo)'}
+// word normaliser for read-along matching (Latin + Arabic). align_flow.py has the same rules.
+function flNz(t){
+  t=String(t).toLowerCase().replace(/اً|ًا/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ء/g,'')
+   .replace(/[^a-zäöüß0-9\u0621-\u064A\u0660-\u0669]/g,'');
+  const m=t.match(/^[وف]?[بلك]?ال(...+)$/);if(m)return m[1];
+  return t;
+}
+const flEq=(a,b)=>a===b||(a.length>2&&b.length>2&&(a==='و'+b||b==='و'+a||a==='ف'+b||b==='ف'+a));   // و/ف = 'and'/'so' glued to a word
 function lessonFlow(cfg){
-  const root=$(cfg.root),LS=cfg.lessons,NQ=cfg.n||5;
+  const root=$(cfg.root),LS=cfg.lessons,NQ=cfg.n||5,STEPS=cfg.steps||['explain','hear','boxes','quiz'],LAST=STEPS.length-1;
   if(!$('flCss')){const st=document.createElement('style');st.id='flCss';st.textContent=FLOW_CSS;document.head.appendChild(st);}
   const T=Object.assign({guessT:'🔮 Guess first!',guessP:'No hearts, no stress. Just guess!',toMap:'🗺️ Open the map',mapT:'🗺️ Your lesson map',
     lessons:(d,t)=>`${d} of ${t} lessons done`,start:'▶ Start',cont:'▶ Continue',again:'🔁 Play again',locked:'🔒 Finish the lesson before',
@@ -16,7 +27,8 @@ function lessonFlow(cfg){
     hearN:(i,t)=>`🎧 ${i} of ${t}`,hearDone:(o,t)=>`🎧 ${o} of ${t} right!`,sortP:'Tap a card, then tap its box.',
     left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a card first 👆',sortDone:'📦 All sorted!',
     lDone:(t)=>`🎉 ${t} geschafft! (done)`,nextL:(t)=>`Now: ${t}`,allDone:'🏆 All lessons done! Super!',allP:'Play the Challenge tab and collect your stickers.',
-    final:'🏆 Finish',guessDone:'✅ Guessing done!'},cfg.txt||{});
+    final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
+    next2:'Continue',pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
   let aud=null,raf=0;
@@ -27,7 +39,7 @@ function lessonFlow(cfg){
   // ---------- 1) guess ----------
   function guess(){
     stopAud();root.innerHTML=`<div class="fl-card"><h3>${T.guessT}</h3><p style="margin:2px 0">${T.guessP}</p><div id="flPre"></div></div>`;
-    preTest('flPre',cfg.pre,{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:',done:T.guessDone});
+    preTest('flPre',cfg.pre,Object.assign({},T.pre,{done:T.guessDone}));
     const obs=new MutationObserver(()=>{if($('flPre')&&$('flPre').querySelector('.done')){obs.disconnect();F.pre=true;save();
       $('flPre').insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><button class="big g" id="flToMap">${T.toMap}</button></div>`);$('flToMap').onclick=()=>{map();top();};}});
     obs.observe($('flPre'),{childList:true,subtree:true});
@@ -35,6 +47,7 @@ function lessonFlow(cfg){
 
   // ---------- 2) the journey map ----------
   function map(){
+    if(cfg.mind)return mind();
     stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
      <div class="fl-bar"><i style="width:${Math.round(100*nd/LS.length)}%"></i></div>
@@ -52,37 +65,74 @@ function lessonFlow(cfg){
       lesson(i,0);top();});
   }
 
+  // ---------- 2b) the mind map (keeps the chapter's map, made clearer: numbers, order, status, progress) ----------
+  function mind(){
+    stopAud();const M=cfg.mind,nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i)),CX=180,CY=212;
+    const wrap=t=>{const w=t.split(' '),a=[];w.forEach(x=>{const l=a[a.length-1];if(l&&(l+' '+x).length<=14)a[a.length-1]=l+' '+x;else a.push(x);});return a.slice(0,2);};
+    const st=i=>isDone(i)?'ok':open(i)?(i===cur?'cur':'open'):'lock';
+    root.innerHTML=`<div class="fl-mind"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
+     <div class="fl-bar"><i style="width:${Math.round(100*nd/LS.length)}%"></i></div>
+     ${M.legend?`<div class="fl-leg"><span>${M.legend[0]}</span><span>${M.legend[1]}</span></div>`:''}
+     <svg viewBox="0 0 360 440" role="img" aria-label="${T.mapT}">
+      <defs><radialGradient id="flcg" cx="35%" cy="30%"><stop offset="0" stop-color="${M.center.c1}"/><stop offset="1" stop-color="${M.center.c2}"/></radialGradient></defs>
+      ${LS.map((L,i)=>{const s=st(i),mx=(CX+L.x)/2+(L.x>CX?14:-14),my=(CY+L.y)/2;
+        return `<path class="fl-ln ${s}" d="M${CX},${CY} Q${mx},${my} ${L.x},${L.y}" stroke="${s==='lock'?'#cbd5e1':L.c}"/>`;}).join('')}
+      <path class="fl-ln ${F.pre?'ok':'cur'}" d="M${CX},${CY} L${CX},44" stroke="#a855f7"/><path class="fl-ln ${nd===LS.length?'ok':'lock'}" d="M${CX},${CY} L${CX},400" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}"/>
+      <g class="fl-ctr"><circle cx="${CX}" cy="${CY}" r="46" fill="url(#flcg)" stroke="#fff" stroke-width="4"/><text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="24">${M.center.e}</text>
+       <text x="${CX}" y="${CY+12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l1}</text><text x="${CX}" y="${CY+27}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l2}</text></g>
+      <g class="fl-mn ${F.pre?'ok':'cur'}" id="flGuess" tabindex="0" role="button" aria-label="${T.guessT}"><circle cx="${CX}" cy="32" r="26" fill="#f3e8ff" stroke="#a855f7" stroke-width="4"/><text x="${CX}" y="41" text-anchor="middle" font-size="24">${F.pre?'✅':'🔮'}</text></g>
+      <g class="fl-mn ${nd===LS.length?'ok':'lock'}"><circle cx="${CX}" cy="410" r="24" fill="#fef3c7" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}" stroke-width="4"/><text x="${CX}" y="419" text-anchor="middle" font-size="22">🏆</text></g>
+      ${LS.map((L,i)=>{const s=st(i),tl=wrap(L.t),bx=L.x-64,by=L.y-40;
+        const bxc=L.x>CX?bx+112:bx+16,badge=`<circle cx="${bxc}" cy="${by+16}" r="12" fill="${s==='lock'?'#94a3b8':L.c}" stroke="#fff" stroke-width="2.5"/><text x="${bxc}" y="${by+21}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${ar(i+1)}</text>`;
+        const sub=s==='ok'?(stars(i)||'✅'):s==='cur'?T.start:s==='lock'?'🔒':'';
+        return `<g class="fl-mn ${s}" data-i="${i}" tabindex="0" role="button" aria-label="${ar(i+1)}) ${L.t}">
+         <rect x="${bx}" y="${by}" width="128" height="80" rx="18" fill="${s==='lock'?'#f1f5f9':L.l}" stroke="${s==='lock'?'#cbd5e1':L.c}" stroke-width="${s==='cur'?7:4}"/>
+         <text x="${L.x}" y="${by+25}" text-anchor="middle" font-size="21">${L.e}</text>
+         ${tl.map((t,k)=>`<text x="${L.x}" y="${by+44+k*15}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${s==='lock'?'#64748b':L.d}">${t}</text>`).join('')}
+         <text x="${L.x}" y="${by+(tl.length>1?76:62)}" text-anchor="middle" font-size="${s==='cur'?11.5:11}" font-weight="800" fill="${s==='cur'?'#16a34a':'#475569'}">${sub}</text>${badge}</g>`;}).join('')}
+     </svg>
+     ${cur>=0?`<div class="fl-next"><button class="big g" id="flGo">${(F.reach&&F.reach[cur]?T.cont:(T.go||T.start))} ${ar(cur+1)}) ${LS[cur].t}</button></div>`:''}</div><div id="flMsg"></div>`;
+    const tap=(g,f)=>{g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};};
+    tap($('flGuess'),guess);
+    if($('flGo'))$('flGo').onclick=()=>{lesson(cur,0);top();};
+    root.querySelectorAll('.fl-mn[data-i]').forEach(g=>tap(g,()=>{const i=+g.dataset.i;
+      if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
+      if(!open(i)){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.locked} 🙂</div>`;return;}
+      lesson(i,0);top();}));
+  }
+
   // ---------- 3) one lesson ----------
   let LI=0,STEP=0;
   function lesson(i,step,banner){
     stopAud();LI=i;STEP=step;F.at=[i,step];save();const L=LS[i];
-    const reach=isDone(i)?3:Math.max(step,(F.reach&&F.reach[i])||0);F.reach=F.reach||{};F.reach[i]=reach;save();
-    root.innerHTML=(banner?`<div class="fl-banner">${banner}</div>`:'')+`<div class="fl-lhead" style="--c:${L.c};--l:${L.l}"><button class="fl-back" id="flBack">${T.back}</button><b>${L.e} ${i+1}) ${L.t}</b></div>
+    const reach=isDone(i)?LAST:Math.max(step,(F.reach&&F.reach[i])||0);F.reach=F.reach||{};F.reach[i]=reach;save();
+    root.innerHTML=(banner?`<div class="fl-banner">${banner}</div>`:'')+`<div class="fl-lhead" style="--c:${L.c};--l:${L.l}"><button class="fl-back" id="flBack">${T.back}</button><b>${L.e} ${U.lang=='ar'?ar(i+1):i+1}) ${L.t}</b></div>
       <div class="fl-steps">${T.steps.map((s,k)=>`<button data-k="${k}" class="${k===step?'on':k<reach||isDone(i)?'ok':''}" ${k<=reach?'':'disabled'}>${k<reach||isDone(i)?'✅ ':''}${s}</button>`).join('')}</div>
       <div id="flBody" class="fl-card" style="border-color:${L.c}"></div>`;
     $('flBack').onclick=()=>{map();top();};
     root.querySelectorAll('.fl-steps button').forEach(b=>b.onclick=()=>{if(!b.disabled)lesson(i,+b.dataset.k);});
-    [explain,hear,boxes,quiz][step](L);
+    ({explain,hear,recall,boxes,quiz})[STEPS[step]](L);
   }
   const go=k=>{lesson(LI,k);top();};
+  const nextOf=f=>STEPS.indexOf(f)+1;   // step after this one
 
   // 3a) explanation: Ollie's voice lights up the written explanation itself (no extra text). The card being explained glows
   //     and its words light up when they are said. Timings are REAL (align_flow.py: whisper word timestamps):
   //     FLT[key]={s:[[card (-1 = story),t0,t1]...], w:[[script word,t,seg]...]}. L.say={key}.
   function explain(L){
     const TM=(typeof FLT!=='undefined'&&FLT[L.say.key]&&FLT[L.say.key].s)?FLT[L.say.key]:{s:[],w:[]};
-    const nz=t=>t.toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
-    const STOP=new Set(['the','a','an','and','or','to','of','that','means','mean','say','with','for','this','it','is','are','now','here','use','your','you','in','on','then','also','one','thing','things','words','word','lets','let','so','if','be','at','we','its','his','her','my','sign']);
+    const nz=flNz;
+    const STOP=new Set((cfg.stop||[]).map(flNz).concat(['the','a','an','and','or','to','of','that','means','mean','say','with','for','this','it','is','are','now','here','use','your','you','in','on','then','also','one','thing','things','words','word','lets','let','so','if','be','at','we','its','his','her','my','sign']));
     $('flBody').innerHTML=`<div class="fl-say-bar"><span class="fl-hint">${T.follow}</span><span><button class="play" id="flPlay">${T.listen}</button> <button class="play" id="flRe">${T.replay}</button></span></div>`
      +(L.story?`<div class="story fl-part" data-p="-1">🎬 ${L.story}</div>`:'')
      +(L.cards||[]).map((c,i)=>`<div class="leaf fl-part" data-p="${i}" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
-     +`${L.tip?`<div class="tip">💡 ${L.tip}</div>`:''}<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
+     +`${L.tip?`<div class="tip${TM.s.some(x=>x[0]==='t')?' fl-part" data-p="t':''}">💡 ${L.tip}</div>`:''}<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
     const parts={};
     $('flBody').querySelectorAll('.fl-part').forEach(el=>{parts[el.dataset.p]=el;const units=[];
       el.querySelectorAll('.w').forEach(c=>{c.classList.add('fl-k');c._t=c.textContent.split(/\s+/).map(nz).filter(Boolean).slice(-1);});   // coloured word chips = one unit (match the noun)
       const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())if(!tw.currentNode.parentNode.closest('.w'))nodes.push(tw.currentNode);
       nodes.forEach(n=>{if(!n.textContent.trim())return;const f=document.createDocumentFragment();
-        n.textContent.split(/(\s+|·|\/)/).forEach(t=>{if(!t)return;if(!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;sp._t=[nz(t)];f.appendChild(sp);});
+        n.textContent.split(/(\s+|·|\/|←)/).forEach(t=>{if(!t)return;if(!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;sp._t=[nz(t)];f.appendChild(sp);});
         n.parentNode.replaceChild(f,n);});
       // a word split by markup (spiel<b>e</b>) is one unit: merge pieces with nothing between them
       const ks=[...el.querySelectorAll('.fl-k')],U=[];
@@ -94,7 +144,7 @@ function lessonFlow(cfg){
     const lights=[];
     TM.s.forEach(([p,t0],si)=>{const el=parts[p];if(!el)return;
       const sw=TM.w.filter(x=>x[2]===si).map(([wd,t])=>[nz(wd),t]).filter(x=>x[0]&&!STOP.has(x[0])),U=el._k,n=sw.length,m=U.length;
-      const eq=(a,u)=>u._t.includes(a);
+      const eq=(a,u)=>u._t.some(t=>flEq(a,t));
       const D=Array.from({length:n+1},()=>new Array(m+1).fill(0));   // longest common subsequence: script words ↔ written words
       for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=eq(sw[i][0],U[j])?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
       const used=new Set(),miss=[];let i=0,j=0;
@@ -125,18 +175,18 @@ function lessonFlow(cfg){
     Object.entries(parts).forEach(([p,el])=>el.onclick=()=>{const sg=TM.s.find(x=>String(x[0])===p);if(!sg)return;   // tap a card: Ollie explains that card
       stopAud();reset();play(sg[1]);});
     window.__fx={TM,lights:()=>lights.slice().sort((a,b)=>a[0]-b[0]).map(([t,u])=>[t,u.g.map(x=>x.textContent).join(''),u.el.closest('.fl-part').dataset.p]),show};   // test hook
-    $('flNext').onclick=()=>go(1);
+    $('flNext').onclick=()=>go(nextOf('explain'));
     play();
   }
 
   // 3b) listening: only this lesson's phrases
   function hear(L){
     const box=$('flBody'),items=(L.hear||[]).filter(h=>AUDIO[h[1]]);
-    if(!items.length){box.innerHTML=`<div class="fb hint">🔇</div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;$('flNext').onclick=()=>go(2);return;}
+    if(!items.length){box.innerHTML=`<div class="fb hint">🔇</div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;$('flNext').onclick=()=>go(nextOf('hear'));return;}
     const R=Math.min(5,items.length);let i=0,ok=0,order=shuffle(items).slice(0,R);
     function draw(){
       if(i>=R){box.innerHTML=`<div class="done" style="text-align:center;font-size:20px">${T.hearDone(ok,R)}</div><div class="fl-next"><button class="big gr" id="flAgain">${T.again}</button> <button class="big g" id="flNext">${T.next}</button></div>`;
-        $('flAgain').onclick=()=>{i=0;ok=0;order=shuffle(items).slice(0,R);draw();};$('flNext').onclick=()=>go(2);return;}
+        $('flAgain').onclick=()=>{i=0;ok=0;order=shuffle(items).slice(0,R);draw();};$('flNext').onclick=()=>go(nextOf('hear'));return;}
       const it=order[i];window.__fh=it;const opts=shuffle([it[0]].concat(shuffle(items.map(x=>x[0]).filter(x=>x!==it[0])).slice(0,3)));
       box.innerHTML=`<p style="margin:2px 0">${T.hearP}</p><div class="prog">${T.hearN(i+1,R)}</div><div class="row" style="justify-content:center"><button class="big g fl-ear" id="flEar">🔊</button></div><div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div><div class="fb"></div>`;
       const play=()=>{stopAud();aud=new Audio(AUDIO[it[1]]);aud.play().catch(()=>{});};$('flEar').onclick=play;play();let done=false;
@@ -148,12 +198,24 @@ function lessonFlow(cfg){
     draw();
   }
 
+  // 3b') recall: the lesson's chain + its cards hidden: remember, then tap to check (retrieval practice)
+  function recall(L){
+    $('flBody').innerHTML=`<p style="margin:2px 0;font-weight:700">${T.recallP}</p>`
+     +(L.chain?`<div class="chain fl-chain"><b>${T.chainT}</b><div>${L.chain.map((c,k)=>(k?`<i>${U.dir=='rtl'?'◀':'▶'}</i>`:'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div></div>`:'')
+     +(L.cards||[]).map((c,i)=>`<div class="leaf hid fl-rc" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
+     +`<div class="prog" id="flRcN"></div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
+    const cs=[...$('flBody').querySelectorAll('.fl-rc')],cnt=()=>{$('flRcN').textContent=T.left(cs.filter(c=>c.classList.contains('hid')).length);};
+    cs.forEach(c=>c.onclick=()=>{c.classList.remove('hid');cnt();});cnt();
+    $('flNext').onclick=()=>go(nextOf('recall'));
+  }
+
   // 3c) boxes: sort this lesson's cards
   function boxes(L){
-    if(!L.sort){go(3);return;}
+    if(!L.sort){go(nextOf('boxes'));return;}
     $('flBody').innerHTML=`<p style="margin:2px 0">${T.sortP}</p><div id="flSort"></div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
     sortLab('flSort',L.sort,{left:T.left,now:T.now,first:T.first,done:T.sortDone});
-    $('flNext').onclick=()=>go(3);
+    if(L.extra){const d=document.createElement('div');$('flSort').after(d);L.extra(d);}
+    $('flNext').onclick=()=>go(nextOf('boxes'));
   }
 
   // 3d) questions Easy → Medium → Hard (no hearts lost; first-try answers give stars)
@@ -190,7 +252,7 @@ function lessonFlow(cfg){
   // ---------- lesson done → straight into the next lesson ----------
   function finish(){
     const i=LI,sc=F.score||{},tot=[0,1,2].reduce((a,l)=>a+(sc[i+'_'+l]||0),0);
-    F.done[i]=true;F.stars[i]=Math.max(F.stars[i]||0,tot>=13?3:tot>=8?2:1);F.lv[i]=0;F.reach[i]=3;save();
+    F.done[i]=true;F.stars[i]=Math.max(F.stars[i]||0,tot>=13?3:tot>=8?2:1);F.lv[i]=0;F.reach[i]=LAST;save();
     labDone('L'+i);if(typeof confetti==='function')confetti();
     const n=i+1;
     if(n<LS.length&&!LS[n].locked){lesson(n,0,`${T.lDone(LS[i].t)}<br>${T.nextL(LS[n].e+' '+LS[n].t)}`);top();return;}
@@ -240,4 +302,15 @@ const FLOW_CSS=`
 .fl-lv{text-align:center;font-weight:800;font-size:18px}
 .fl-dots{display:flex;gap:5px;justify-content:center;margin:4px 0}.fl-dots i{width:14px;height:14px;border-radius:50%;background:#e5e7eb;border:2px solid #c4b5fd}.fl-dots i.d{background:#22c55e;border-color:#15803d}.fl-dots i.c{border-color:#f59e0b;background:#fde68a}
 .fl-ear{font-size:30px;min-width:90px}
+.fl-mind{background:linear-gradient(180deg,#fff7ed,#eef2ff);border:3px solid #c7d2fe;border-radius:24px;padding:10px 8px 14px;margin:10px 0}
+.fl-mind .fl-mhead{color:#3730a3}.fl-mind .fl-bar{border-color:#c7d2fe}
+.fl-leg{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin:2px 6px;color:#4338ca}
+.fl-mind svg{width:100%;display:block;touch-action:manipulation}
+.fl-ln{fill:none;stroke-width:5;stroke-linecap:round;opacity:.8}.fl-ln.lock{stroke-dasharray:3 8;opacity:.9}.fl-ln.cur{stroke-dasharray:8 7;animation:flw 1.2s linear infinite}@keyframes flw{to{stroke-dashoffset:-30}}
+.fl-mn{cursor:pointer;outline:none}.fl-mn.lock{cursor:not-allowed}.fl-mn:focus-visible rect,.fl-mn:focus-visible circle{stroke-width:8}
+.fl-mn.cur{animation:flp 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes flp{50%{transform:scale(1.06)}}
+.fl-ctr{transform-box:fill-box;transform-origin:center}
+.leaf.hid .tx{filter:blur(7px);user-select:none}.fl-rc{cursor:pointer}
+.fl-chain b{display:block;width:100%;text-align:center;font-size:14px;margin-bottom:4px}.fl-chain>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
 `;

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3 -I
-"""python3 -I align_flow.py SCRIPT_FLOW.json AUDIO_DIR LESSON_JS
+"""python3 -I align_flow.py SCRIPT_FLOW.json AUDIO_DIR LESSON_JS [KEY ...]
+Arabic scripts: whisper runs with language=ar; words are normalised like flNz() in flow.js.
 Real word timings for the lesson-flow explanation (flow.js): each clip AUDIO_DIR/<key>.mp3 is transcribed by Cloudflare
 Workers AI whisper-large-v3-turbo (word timestamps, proxy-injected token), aligned to the script words, and written into LESSON_JS
 as one line `FLT.<key>={s:[[card,t0,t1]...],w:[[word,t,seg]...]};` (the line must already exist, e.g. inside //#full for paid lessons)."""
@@ -8,15 +9,24 @@ src,aud,les=sys.argv[1:4]
 ACC='869a8185f9f713747f0c3c83a30b9fc4'
 NUM={w:str(i) for i,ws in enumerate(zip('null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split(),'zero one two three four five six seven eight nine ten eleven twelve'.split())) for w in ws}
 NUM['ein']='1'
-def nz(t):
-    t=re.sub(r'[^a-zäöüß0-9]','',t.lower());return NUM.get(t,t)
+def nz(t):   # same rules as flNz() in flow.js (Latin + Arabic)
+    t=re.sub('اً|ًا','',t.lower());t=re.sub('[\u064B-\u065F\u0670\u0640]','',t)
+    for a,b in (('[أإآٱ]','ا'),('ى','ي'),('ة','ه'),('ئ','ي'),('ؤ','و'),('ء','')):t=re.sub(a,b,t)
+    t=re.sub('[^a-zäöüß0-9\u0621-\u064A\u0660-\u0669]','',t)
+    m=re.match('^[وف]?[بلك]?ال(...+)$',t)
+    if m:t=m.group(1)
+    elif re.match('^[وف]...',t):t=t[1:]
+    return NUM.get(t,t)
 S=json.load(open(src,encoding='utf8'));js=open(les,encoding='utf8').read()
+ARABIC=any(re.search('[\u0600-\u06FF]',t) for v in S.values() for _,t in v)
+ONLY=sys.argv[4:]   # optional: only these keys
 for key,segs in S.items():
+    if ONLY and key not in ONLY:continue
     mp3=f'{aud}/{key}.mp3'
     dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp3]))
     b64=base64.b64encode(open(mp3,'rb').read()).decode()
     res=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.cloudflare.com/client/v4/accounts/{ACC}/ai/run/@cf/openai/whisper-large-v3-turbo',
-        json.dumps({'audio':b64}).encode(),{'Content-Type':'application/json','Authorization':'Bearer x'}),timeout=300))['result']
+        json.dumps(dict({'audio':b64},**({'language':'ar'} if ARABIC else {}))).encode(),{'Content-Type':'application/json','Authorization':'Bearer x'}),timeout=300))['result']
     r=[w for sg in res['segments'] if sg.get('avg_logprob',0)>-1.5 for w in sg['words']]   # drop hallucinated tails
     W=[(w,i) for i,(_,t) in enumerate(segs) for w in t.split()]
     a=[nz(w) for w,_ in W];b=[nz(x['word']) for x in r]
