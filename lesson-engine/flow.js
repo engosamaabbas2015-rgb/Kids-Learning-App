@@ -10,7 +10,7 @@ function lessonFlow(cfg){
   const T=Object.assign({guessT:'🔮 Guess first!',guessP:'No hearts, no stress. Just guess!',toMap:'🗺️ Open the map',mapT:'🗺️ Your lesson map',
     lessons:(d,t)=>`${d} of ${t} lessons done`,start:'▶ Start',cont:'▶ Continue',again:'🔁 Play again',locked:'🔒 Finish the lesson before',
     steps:['📖 Learn','🎧 Listen','📦 Boxes','❓ Questions'],back:'🗺️ Map',listen:'🔊 Listen',pause:'⏸ Pause',replay:'🔁 From the start',
-    follow:'Follow the words while Ollie reads 👀',cards:'📋 Remember',next:'Next ➡',lv:['🟢 Easy','🟡 Medium','🔴 Hard'],
+    follow:'👀 Watch: Ollie lights up what he explains',cards:'📋 Remember',next:'Next ➡',lv:['🟢 Easy','🟡 Medium','🔴 Hard'],
     skip:'⏭ Skip to the next lesson',skipLast:'⏭ Finish',q:(i,t)=>`Question ${i} of ${t}`,right:'✅ Richtig!',tryIt:'🤔 Not yet. Try again!',
     lvDone:(s,t)=>`You got ${s} of ${t} right the first time!`,nextLv:'Next level ➡',hearP:'Press 🔊, listen, then tap what you heard.',
     hearN:(i,t)=>`🎧 ${i} of ${t}`,hearDone:(o,t)=>`🎧 ${o} of ${t} right!`,sortP:'Tap a card, then tap its box.',
@@ -66,30 +66,52 @@ function lessonFlow(cfg){
   }
   const go=k=>{lesson(LI,k);top();};
 
-  // 3a) explanation with read-along highlight (word times estimated from word length + pauses at punctuation)
+  // 3a) explanation: Ollie's voice lights up the written explanation itself (no extra text): the card being explained glows
+  //     and its words light up as they are said. Word times are estimated from word length + pauses at punctuation.
+  //     L.say={key, text: exact narration, cues:[[phrase in text, card index (-1 = story)], ...]}
   function explain(L){
     const words=L.say.text.split(/\s+/).filter(Boolean),w=words.map(x=>x.length+1+(/[.!?]$/.test(x)?6:/[,:;]$/.test(x)?3:0));
     const cum=[];w.reduce((a,b,k)=>(cum[k]=a+b),0);const tot=cum[cum.length-1];
-    $('flBody').innerHTML=(L.story?`<div class="story">🎬 ${L.story}</div>`:'')
-     +`<div class="row" style="justify-content:space-between;align-items:center;margin:6px 0"><span class="fl-hint">${T.follow}</span><span><button class="play" id="flPlay">${T.listen}</button> <button class="play" id="flRe">${T.replay}</button></span></div>
-      <div class="fl-say" id="flSay">${words.map((x,k)=>`<span data-k="${k}">${x}</span>`).join(' ')}</div>
-      <h4 style="margin:12px 0 4px">${T.cards}</h4>${(L.cards||[]).map(c=>`<div class="leaf" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')}
-      ${L.tip?`<div class="tip">💡 ${L.tip}</div>`:''}<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
-    const sp=[...$('flSay').querySelectorAll('span')];let last=-1;
-    function mark(k){if(k===last)return;last=k;sp.forEach((s,j)=>{s.className=j<k?'said':j===k?'now':'';});
-      const box=$('flSay'),s=sp[k];if(s&&box&&(s.offsetTop<box.scrollTop||s.offsetTop>box.scrollTop+box.clientHeight-40))box.scrollTop=s.offsetTop-40;}
+    const wAt=ch=>{let n=0;for(let k=0,c=0;k<words.length;k++){c=L.say.text.indexOf(words[k],c);if(c>=ch)return k;c+=words[k].length;n=k;}return n;};
+    const cues=(L.say.cues||[]).map(([ph,ci])=>[wAt(Math.max(0,L.say.text.indexOf(ph))),ci]).sort((x,y)=>x[0]-y[0]);
+    const nz=t=>t.toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
+    const STOP=new Set(['the','a','an','and','or','to','of','that','means','say','with','for','this','it','is','are','now','here','use','your','you','take','like','become','becomes','words','word']);
+    $('flBody').innerHTML=`<div class="fl-say-bar"><span class="fl-hint">${T.follow}</span><span><button class="play" id="flPlay">${T.listen}</button> <button class="play" id="flRe">${T.replay}</button></span></div>`
+     +(L.story?`<div class="story fl-part" data-p="-1">🎬 ${L.story}</div>`:'<div class="fl-part" data-p="-1"></div>')
+     +(L.cards||[]).map((c,i)=>`<div class="leaf fl-part" data-p="${i}" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
+     +`${L.tip?`<div class="tip">💡 ${L.tip}</div>`:''}<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
+    const parts={};$('flBody').querySelectorAll('.fl-part').forEach(el=>{parts[el.dataset.p]=el;
+      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+      nodes.forEach(n=>{if(!n.textContent.trim())return;const f=document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)||!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;f.appendChild(sp);});
+        n.parentNode.replaceChild(f,n);});
+      el._k=[...el.querySelectorAll('.fl-k')];el._pos=-1;});
+    let lastW=-1,curP=null;
+    function reset(){lastW=-1;curP=null;Object.values(parts).forEach(el=>{el.classList.remove('live');el._pos=-1;el._k.forEach(k=>k.className='fl-k');});}
+    function mark(k){
+      if(k===lastW)return;
+      for(let j=lastW+1;j<=k;j++){
+        let p=null;cues.forEach(c=>{if(c[0]<=j)p=c[1];});
+        const el=p==null?null:parts[p];
+        if(el!==curP){if(curP){curP.classList.remove('live');curP._k.forEach(x=>x.classList.remove('now'));}curP=el;
+          if(el){el.classList.add('live');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({behavior:'smooth',block:'center'});}}
+        if(el){const t=nz(words[j]);if(t&&!STOP.has(t)){const i=el._k.findIndex((x,ix)=>ix>el._pos&&nz(x.textContent)===t);
+          if(i>=0){el._k.forEach(x=>x.classList.remove('now'));el._k[i].classList.add('lit','now');el._pos=i;}}}
+      }
+      lastW=k;
+    }
     function tick(){if(!aud)return;const d=aud.duration||0;if(d){const lead=.25,f=Math.min(1,Math.max(0,(aud.currentTime-lead)/(d-lead-.3))),p=f*tot;
-      let k=cum.findIndex(c=>c>=p);mark(k<0?sp.length-1:k);}raf=requestAnimationFrame(tick);}
+      let k=cum.findIndex(c=>c>=p);mark(k<0?words.length-1:k);}raf=requestAnimationFrame(tick);}
     const btn=()=>$('flPlay');
-    function play(from){
+    function play(){
       if(!AUDIO[L.say.key]){btn().disabled=true;return;}
-      if(!aud){aud=new Audio(AUDIO[L.say.key]);aud.onended=()=>{cancelAnimationFrame(raf);sp.forEach(s=>s.className='said');last=-1;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
-      if(from!=null&&aud.duration)aud.currentTime=from;
+      if(!aud){aud=new Audio(AUDIO[L.say.key]);aud.onended=()=>{cancelAnimationFrame(raf);if(curP){curP.classList.remove('live');curP._k.forEach(x=>x.classList.remove('now'));}curP=null;lastW=-1;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
       aud.play().catch(()=>{});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     }
     btn().onclick=()=>{if(aud&&!aud.paused){aud.pause();cancelAnimationFrame(raf);btn().textContent=T.listen;btn().classList.remove('on');}else play();};
-    $('flRe').onclick=()=>{stopAud();sp.forEach(s=>s.className='');last=-1;play();};
-    sp.forEach((s,k)=>s.onclick=()=>{if(!aud)play();const go2=()=>{const d=aud.duration;if(d)aud.currentTime=.25+(k?cum[k-1]:0)/tot*(d-.55);};aud.duration?go2():aud.addEventListener('loadedmetadata',go2,{once:true});});
+    $('flRe').onclick=()=>{stopAud();reset();play();};
+    Object.entries(parts).forEach(([p,el])=>el.onclick=()=>{const c=cues.find(c=>String(c[1])===p);if(!c)return;   // tap a card: Ollie explains that part
+      stopAud();reset();play();const k=c[0],go2=()=>{aud.currentTime=.25+(k?cum[k-1]:0)/tot*(aud.duration-.55);lastW=k-1;};aud.duration?go2():aud.addEventListener('loadedmetadata',go2,{once:true});});
     $('flNext').onclick=()=>go(1);
     play();
   }
@@ -188,6 +210,11 @@ const FLOW_CSS=`
 .fl-back{border:3px solid var(--c);background:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .fl-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.fl-steps button{border:3px solid #e5e7eb;background:#fff;border-radius:12px;padding:6px 2px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;min-height:44px}
 .fl-steps button.on{border-color:#f59e0b;background:#fef3c7;color:#92400e}.fl-steps button.ok{border-color:#86efac;background:#f0fdf4}.fl-steps button:disabled{opacity:.45;cursor:default}
+
+.fl-say-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;position:sticky;top:0;z-index:3;background:#fff;padding:4px 0}
+.fl-part{transition:transform .25s,box-shadow .25s,background .25s;cursor:pointer;border-radius:12px}
+.fl-part.live{transform:scale(1.02);box-shadow:0 0 0 4px #fde047,0 6px 16px #0002;background:#fffbeb}
+.fl-k{border-radius:6px;transition:background .15s}.fl-k.lit{background:#fef9c3}.fl-k.now{background:#fde047;box-shadow:0 0 0 2px #fde047;font-weight:800}
 .fl-say{font-size:21px;line-height:1.9;background:#fffbeb;border:3px dashed #fcd34d;border-radius:16px;padding:10px 12px;max-height:300px;overflow:auto;position:relative}
 .fl-say span{border-radius:8px;padding:1px 2px;transition:background .12s,color .12s;cursor:pointer}.fl-say span.said{color:#64748b}
 .fl-say span.now{background:#fde047;color:#111;box-shadow:0 0 0 3px #fde047;font-weight:800}
