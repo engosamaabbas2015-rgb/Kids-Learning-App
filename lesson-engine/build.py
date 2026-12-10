@@ -51,7 +51,7 @@ def build_one(out_file,gender,force_ui=None,is_course=False):
     lesson=apply_markers(raw_lesson,gender)
     if force_ui:
         lesson=re.sub(r"(\bui\s*:\s*)(['\"])[^'\"]+\2",rf"\g<1>'{force_ui}'",lesson,count=1)
-    parts=[rd('ui.js'),rd('core.js'),rd('labs.js'),'const AUDIO='+json.dumps(au)+';',lesson]
+    parts=[rd('ui.js'),rd('core.js'),rd('labs.js'),rd('flow.js'),'const AUDIO='+json.dumps(au)+';',lesson]
     if is_course:
         if force_ui: parts.append(f"LESSON.ui='{force_ui}';")
         parts.append(rd('course.js'))
