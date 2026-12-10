@@ -1,0 +1,39 @@
+{
+"f0": [
+ [-1, "Lektion eins: Ich und du. Ollie lands at a school in Berlin. A girl waves and says: Hallo! Wie heißt du? And you smile: Ich heiße ... Ich komme aus Ägypten!"],
+ [0, "To say hello: Hallo! In the morning: Guten Morgen! In the day: Guten Tag! In the evening: Guten Abend!"],
+ [1, "To say bye: Tschüs! See you later is: Bis später! And a polite goodbye: Auf Wiedersehen!"],
+ [2, "Now the question words. Wie means how. Was means what. Wer means who. Wo means where. And Woher means from where."],
+ [3, "Let's ask and answer. Wie heißt du? Ich heiße Sara. Woher kommst du? Ich komme aus Ägypten. Wo wohnst du? Ich wohne in Kairo."],
+ [4, "How are you? In German: Wie geht's? Answer: Danke, sehr gut! Or: gut, prima, super, Klasse. And if you feel bad: schlecht."],
+ [5, "Verbs change with the person. Ich spiele, with E. Du spielst, with S T. Er or sie spielt, with T. Wir spielen, with E N."],
+ [6, "And the verb sein, to be: ich bin, du bist, er or sie ist, wir sind."]
+],
+"f1": [
+ [-1, "Lektion zwei: Freunde und Zahlen. You meet a new boy. Wer ist das? asks Ollie. Das ist Tim. Er ist zehn Jahre alt. Er ist sportlich und schlau!"],
+ [0, "Hobbys! Karate machen. Sport machen. Tennis spielen, Gitarre spielen, Karten spielen, Computerspiele spielen. Telefonieren, and lachen, that means laugh."],
+ [1, "Ask a friend: Was ist dein Hobby? Mein Hobby ist Gitarre spielen. Was macht er? Er macht Sport."],
+ [2, "What are your friends like? Schlau means clever. Sportlich means sporty. Lustig and witzig mean funny. Süß means cute. And lieb means kind."],
+ [3, "Wie alt bist du? Ich bin neun Jahre alt."],
+ [4, "Now let's count slowly. Null. Eins. Zwei. Drei. Vier. Fünf. Sechs. Sieben. Acht. Neun. Zehn. Elf. Zwölf."],
+ [5, "Now we use the numbers in maths, in German. The sign plus is plus. The sign minus is minus. And equals is ist. Drei plus vier ist sieben."]
+],
+"f2": [
+ [-1, "Lektion drei: Meine Schulsachen. Ollie opens your backpack. Three colours jump out: blue der words, green das words and red die words!"],
+ [0, "Blue der words: der Kuli, der Bleistift, der Buntstift, der Spitzer, der Rucksack, der Radiergummi, der Füller. For one thing, der becomes ein."],
+ [1, "Green das words. There are only three: das Buch, das Heft, das Lineal. Das also becomes ein."],
+ [2, "Red die words end with E: die Schere, die Tasche, die Federtasche. For one thing, die becomes eine."],
+ [3, "Many things? Then it is always die: die Bücher, die Hefte, die Kulis, die Scheren."],
+ [4, "Was ist das? Das ist ein Heft. Das ist eine Schere. And for many things: Das sind Hefte."],
+ [5, "German has extra letters: ä, ö, ü, and the letter ß, like in heißen."]
+],
+"f3": [
+ [-1, "Lektion vier: Meine Schule. In the German school, Tim shows his timetable. Mein Lieblingsfach ist Kunst. Ich finde Kunst toll! And you say: Ich mag Musik!"],
+ [0, "The school subjects, die Fächer: Deutsch, Englisch, Arabisch, Mathematik, Musik, Sport, Sachkunde, that is science, and Kunst, that is art."],
+ [1, "Your favourite subject is your Lieblingsfach. Was ist dein Lieblingsfach? Mein Lieblingsfach ist Deutsch."],
+ [2, "Wie findest du Mathe? Ich finde Mathe toll, cool or leicht. That is good! Or: langweilig, schwer or blöd. That is not good."],
+ [3, "The verb finden: ich finde, du findest, er or sie findet, wir finden, ihr findet."],
+ [4, "The verb mögen means to like: ich mag, du magst, er or sie mag, wir mögen, ihr mögt. To say you don't like it, put nicht at the end: Ich mag Sport nicht."],
+ [5, "To say no, use kein or keine. Ist das ein Lineal? Nein, das ist kein Lineal. Nein, das ist keine Schere. Wir haben keine Kulis."]
+]
+}

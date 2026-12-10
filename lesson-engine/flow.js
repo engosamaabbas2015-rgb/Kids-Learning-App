@@ -66,52 +66,65 @@ function lessonFlow(cfg){
   }
   const go=k=>{lesson(LI,k);top();};
 
-  // 3a) explanation: Ollie's voice lights up the written explanation itself (no extra text): the card being explained glows
-  //     and its words light up as they are said. Word times are estimated from word length + pauses at punctuation.
-  //     L.say={key, text: exact narration, cues:[[phrase in text, card index (-1 = story)], ...]}
+  // 3a) explanation: Ollie's voice lights up the written explanation itself (no extra text). The card being explained glows
+  //     and its words light up when they are said. Timings are REAL (align_flow.py: whisper word timestamps):
+  //     FLT[key]={s:[[card (-1 = story),t0,t1]...], w:[[script word,t,seg]...]}. L.say={key}.
   function explain(L){
-    const words=L.say.text.split(/\s+/).filter(Boolean),w=words.map(x=>x.length+1+(/[.!?]$/.test(x)?6:/[,:;]$/.test(x)?3:0));
-    const cum=[];w.reduce((a,b,k)=>(cum[k]=a+b),0);const tot=cum[cum.length-1];
-    const wAt=ch=>{let n=0;for(let k=0,c=0;k<words.length;k++){c=L.say.text.indexOf(words[k],c);if(c>=ch)return k;c+=words[k].length;n=k;}return n;};
-    const cues=(L.say.cues||[]).map(([ph,ci])=>[wAt(Math.max(0,L.say.text.indexOf(ph))),ci]).sort((x,y)=>x[0]-y[0]);
+    const TM=(typeof FLT!=='undefined'&&FLT[L.say.key]&&FLT[L.say.key].s)?FLT[L.say.key]:{s:[],w:[]};
     const nz=t=>t.toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
-    const STOP=new Set(['the','a','an','and','or','to','of','that','means','say','with','for','this','it','is','are','now','here','use','your','you','take','like','become','becomes','words','word']);
+    const STOP=new Set(['the','a','an','and','or','to','of','that','means','mean','say','with','for','this','it','is','are','now','here','use','your','you','in','on','then','also','one','thing','things','words','word','lets','let','so','if','be','at','we','its','his','her','my','sign']);
     $('flBody').innerHTML=`<div class="fl-say-bar"><span class="fl-hint">${T.follow}</span><span><button class="play" id="flPlay">${T.listen}</button> <button class="play" id="flRe">${T.replay}</button></span></div>`
-     +(L.story?`<div class="story fl-part" data-p="-1">🎬 ${L.story}</div>`:'<div class="fl-part" data-p="-1"></div>')
+     +(L.story?`<div class="story fl-part" data-p="-1">🎬 ${L.story}</div>`:'')
      +(L.cards||[]).map((c,i)=>`<div class="leaf fl-part" data-p="${i}" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
      +`${L.tip?`<div class="tip">💡 ${L.tip}</div>`:''}<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
-    const parts={};$('flBody').querySelectorAll('.fl-part').forEach(el=>{parts[el.dataset.p]=el;
-      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+    const parts={};
+    $('flBody').querySelectorAll('.fl-part').forEach(el=>{parts[el.dataset.p]=el;const units=[];
+      el.querySelectorAll('.w').forEach(c=>{c.classList.add('fl-k');c._t=c.textContent.split(/\s+/).map(nz).filter(Boolean).slice(-1);});   // coloured word chips = one unit (match the noun)
+      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())if(!tw.currentNode.parentNode.closest('.w'))nodes.push(tw.currentNode);
       nodes.forEach(n=>{if(!n.textContent.trim())return;const f=document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)||!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;f.appendChild(sp);});
+        n.textContent.split(/(\s+|·|\/)/).forEach(t=>{if(!t)return;if(!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;sp._t=[nz(t)];f.appendChild(sp);});
         n.parentNode.replaceChild(f,n);});
-      el._k=[...el.querySelectorAll('.fl-k')];el._pos=-1;});
-    let lastW=-1,curP=null;
-    function reset(){lastW=-1;curP=null;Object.values(parts).forEach(el=>{el.classList.remove('live');el._pos=-1;el._k.forEach(k=>k.className='fl-k');});}
-    function mark(k){
-      if(k===lastW)return;
-      for(let j=lastW+1;j<=k;j++){
-        let p=null;cues.forEach(c=>{if(c[0]<=j)p=c[1];});
-        const el=p==null?null:parts[p];
-        if(el!==curP){if(curP){curP.classList.remove('live');curP._k.forEach(x=>x.classList.remove('now'));}curP=el;
-          if(el){el.classList.add('live');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({behavior:'smooth',block:'center'});}}
-        if(el){const t=nz(words[j]);if(t&&!STOP.has(t)){const i=el._k.findIndex((x,ix)=>ix>el._pos&&nz(x.textContent)===t);
-          if(i>=0){el._k.forEach(x=>x.classList.remove('now'));el._k[i].classList.add('lit','now');el._pos=i;}}}
-      }
-      lastW=k;
+      // a word split by markup (spiel<b>e</b>) is one unit: merge pieces with nothing between them
+      const ks=[...el.querySelectorAll('.fl-k')],U=[];
+      ks.forEach((k,i)=>{const prev=U[U.length-1];let glued=false;
+        if(prev&&!k.classList.contains('w')&&!prev.el.classList.contains('w')){const r=document.createRange();r.setStartAfter(ks[i-1]);r.setEndBefore(k);glued=r.toString()==='';}
+        if(glued){prev.g.push(k);prev._t=[nz(prev.g.map(x=>x.textContent).join(''))];}else U.push({el:k,g:[k],_t:k._t});});
+      el._k=U;});
+    // which written word lights up when: script words of a segment, in order, matched to the words of that card
+    const lights=[];
+    TM.s.forEach(([p,t0],si)=>{const el=parts[p];if(!el)return;
+      const sw=TM.w.filter(x=>x[2]===si).map(([wd,t])=>[nz(wd),t]).filter(x=>x[0]&&!STOP.has(x[0])),U=el._k,n=sw.length,m=U.length;
+      const eq=(a,u)=>u._t.includes(a);
+      const D=Array.from({length:n+1},()=>new Array(m+1).fill(0));   // longest common subsequence: script words ↔ written words
+      for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=eq(sw[i][0],U[j])?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+      const used=new Set(),miss=[];let i=0,j=0;
+      while(i<n&&j<m){if(eq(sw[i][0],U[j])){lights.push([sw[i][1],U[j]]);used.add(j);i++;j++;}else if(D[i+1][j]>=D[i][j+1]){miss.push(i);i++;}else j++;}
+      for(;i<n;i++)miss.push(i);
+      miss.forEach(k=>{const j2=U.findIndex((u,ix)=>!used.has(ix)&&eq(sw[k][0],u));if(j2>=0){used.add(j2);lights.push([sw[k][1],U[j2]]);}});   // said in another order
+    });
+    let curP=null,curK=null;
+    const cls=(u,c,on)=>u.g.forEach(x=>x.classList.toggle(c,on));
+    function reset(){curP=null;curK=null;Object.values(parts).forEach(el=>{el.classList.remove('live');el._k.forEach(u=>{cls(u,'lit',false);cls(u,'now',false);});});}
+    function show(now){
+      const sg=TM.s.find(x=>now>=x[1]&&now<x[2]),el=sg?parts[sg[0]]:null;
+      if(el!==curP){if(curP)curP.classList.remove('live');curP=el;
+        if(el){el.classList.add('live');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({behavior:'smooth',block:'center'});}}
+      let k=null,kt=-1;lights.forEach(([t,u])=>{const on=t<=now+.05;cls(u,'lit',on);if(on&&t>=kt){k=u;kt=t;}});
+      if(k!==curK){if(curK)cls(curK,'now',false);curK=k;if(k&&el&&el.contains(k.el))cls(k,'now',true);}
     }
-    function tick(){if(!aud)return;const d=aud.duration||0;if(d){const lead=.25,f=Math.min(1,Math.max(0,(aud.currentTime-lead)/(d-lead-.3))),p=f*tot;
-      let k=cum.findIndex(c=>c>=p);mark(k<0?words.length-1:k);}raf=requestAnimationFrame(tick);}
+    function tick(){if(!aud)return;show(aud.currentTime);raf=requestAnimationFrame(tick);}
     const btn=()=>$('flPlay');
-    function play(){
+    function play(at){
       if(!AUDIO[L.say.key]){btn().disabled=true;return;}
-      if(!aud){aud=new Audio(AUDIO[L.say.key]);aud.onended=()=>{cancelAnimationFrame(raf);if(curP){curP.classList.remove('live');curP._k.forEach(x=>x.classList.remove('now'));}curP=null;lastW=-1;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
+      if(!aud){aud=new Audio(AUDIO[L.say.key]);aud.onended=()=>{cancelAnimationFrame(raf);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
+      if(at!=null){const seek=()=>{aud.currentTime=at;};aud.readyState>0?seek():aud.addEventListener('loadedmetadata',seek,{once:true});}
       aud.play().catch(()=>{});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     }
     btn().onclick=()=>{if(aud&&!aud.paused){aud.pause();cancelAnimationFrame(raf);btn().textContent=T.listen;btn().classList.remove('on');}else play();};
     $('flRe').onclick=()=>{stopAud();reset();play();};
-    Object.entries(parts).forEach(([p,el])=>el.onclick=()=>{const c=cues.find(c=>String(c[1])===p);if(!c)return;   // tap a card: Ollie explains that part
-      stopAud();reset();play();const k=c[0],go2=()=>{aud.currentTime=.25+(k?cum[k-1]:0)/tot*(aud.duration-.55);lastW=k-1;};aud.duration?go2():aud.addEventListener('loadedmetadata',go2,{once:true});});
+    Object.entries(parts).forEach(([p,el])=>el.onclick=()=>{const sg=TM.s.find(x=>String(x[0])===p);if(!sg)return;   // tap a card: Ollie explains that card
+      stopAud();reset();play(sg[1]);});
+    window.__fx={TM,lights:()=>lights.slice().sort((a,b)=>a[0]-b[0]).map(([t,u])=>[t,u.g.map(x=>x.textContent).join(''),u.el.closest('.fl-part').dataset.p]),show};   // test hook
     $('flNext').onclick=()=>go(1);
     play();
   }
@@ -214,7 +227,8 @@ const FLOW_CSS=`
 .fl-say-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;position:sticky;top:0;z-index:3;background:#fff;padding:4px 0}
 .fl-part{transition:transform .25s,box-shadow .25s,background .25s;cursor:pointer;border-radius:12px}
 .fl-part.live{transform:scale(1.02);box-shadow:0 0 0 4px #fde047,0 6px 16px #0002;background:#fffbeb}
-.fl-k{border-radius:6px;transition:background .15s}.fl-k.lit{background:#fef9c3}.fl-k.now{background:#fde047;box-shadow:0 0 0 2px #fde047;font-weight:800}
+.fl-k{border-radius:6px;transition:background .15s,box-shadow .15s,transform .15s}.fl-k:not(.w).lit{background:#fef9c3}.fl-k:not(.w).now{background:#fde047;box-shadow:0 0 0 2px #fde047}
+.w.fl-k.lit{box-shadow:0 0 0 3px #fef08a}.w.fl-k.now{box-shadow:0 0 0 4px #facc15;transform:scale(1.12)}
 .fl-say{font-size:21px;line-height:1.9;background:#fffbeb;border:3px dashed #fcd34d;border-radius:16px;padding:10px 12px;max-height:300px;overflow:auto;position:relative}
 .fl-say span{border-radius:8px;padding:1px 2px;transition:background .12s,color .12s;cursor:pointer}.fl-say span.said{color:#64748b}
 .fl-say span.now{background:#fde047;color:#111;box-shadow:0 0 0 3px #fde047;font-weight:800}
