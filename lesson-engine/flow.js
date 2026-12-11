@@ -69,6 +69,8 @@ function lessonFlow(cfg){
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
       if(!open(i)){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.locked} 🙂</div>`;return;}
       lesson(i,0);top();});
+    root.querySelectorAll('.fl-st').forEach(st=>{const n=st.querySelector('.fl-node'),lab=st.querySelector('.fl-lab');   // the whole station is tappable (label + Start), not only the circle
+      if(n&&lab&&n.onclick){lab.style.cursor='pointer';lab.setAttribute('role','button');lab.tabIndex=0;lab.onclick=()=>n.onclick();lab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.onclick();}};}});
   }
 
   // ---------- 2b) the mind map (keeps the chapter's map, made clearer: numbers, order, status, progress) ----------
