@@ -316,7 +316,7 @@ const FLOW_CSS=`
 .fl-st.cur .fl-node{animation:flb 1.6s ease-in-out infinite}@keyframes flb{50%{transform:translateY(-6px) scale(1.05)}}
 .fl-st.lock .fl-node{filter:grayscale(1);opacity:.55;box-shadow:0 6px 0 #94a3b8;border-color:#94a3b8}
 .fl-st.ok .fl-node:after{content:'✅';position:absolute;right:-6px;bottom:-4px;font-size:22px}
-.fl-num{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
+.fl-num{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:var(--c);background:color-mix(in srgb,var(--c) 62%,#000);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
 .fl-owl{position:absolute;top:-30px;right:-18px;font-size:30px;animation:flb 1.2s ease-in-out infinite}
 .fl-lab{display:flex;flex-direction:column;background:#ffffffd9;border-radius:16px;padding:6px 12px;min-width:0;flex:1;max-width:220px}.fl-lab b{font-size:18px}.fl-lab small{font-size:13px;color:#475569;font-weight:600}
 .fl-stars{font-size:16px}.fl-stars em{font-style:normal;font-weight:800;color:#fff;background:#16a34a;border-radius:999px;padding:2px 10px;display:inline-block;margin-top:3px}
@@ -362,10 +362,10 @@ const FLOW_CSS=`
 .fl-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2px solid var(--bc);border-radius:16px;padding:16px 14px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 2px 8px #0001}
 .fl-fb{transform:rotateY(180deg);text-align:start;align-items:stretch;font-size:16.5px;line-height:1.7}.fl-fb .ic{align-self:center}
 .fl-face .ic{font-size:30px;line-height:1}.fl-fct{font-size:22px;font-weight:800}.fl-fcz{font-size:17px;line-height:1.8}.fl-fcq{font-weight:700;color:#64748b;font-size:15px}
-.fl-face small{color:#94a3b8;font-weight:600;font-size:13px}
+.fl-face small{color:#64748b;font-weight:600;font-size:13px}
 .fl-gap{text-decoration:none;background:#e0e7ff;color:#4338ca;border-radius:6px;padding:0 8px;font-weight:800}
 .fl-fcnote{text-align:center;font-size:13.5px;font-weight:700;color:#b45309;margin:0 0 4px}.fl-fc.fl-in{animation:flIn .35s ease-out}@keyframes flIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}.fl-fcbtn{text-align:center;margin-top:10px}.fl-fcdone{text-align:center;font-size:19px;font-weight:800;margin:14px 0 4px}
-html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
+html.dk .fl-cmp>b{color:#a5b4fc}html.dk .fl-face small{color:#94a3b8}html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
 @media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}.fl-fc.fl-in{animation:none}}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
 `;
@@ -406,11 +406,12 @@ html.fl-teen .fl-part.live{transform:none;box-shadow:0 0 0 2px #f59e0b}
 html.fl-teen .fl-lvbar span{border-width:1px;font-weight:600}
 html.fl-teen .fl-hint{color:#1e3a8a}
 html.fl-teen .play{background:#1e3a8a;box-shadow:none;border-radius:10px;font-weight:600}html.fl-teen .play.on{background:#b45309;box-shadow:none}
-html.dk.fl-teen body{background:#0b1220}
+html.dk.fl-teen body{background:#0b1220;color:#e5e7eb}
 html.dk.fl-teen header{background:#0f172a;border:1px solid #1f2937}
 html.dk.fl-teen section,html.dk.fl-teen .fl-mind,html.dk.fl-teen .fl-card{background:#111827;border-color:#1f2937}
 html.dk.fl-teen .fl-lhead{background:#111827;border-color:#1f2937;border-right-color:var(--c)}
 html.dk.fl-teen h2,html.dk.fl-teen .fl-mind .fl-mhead{color:#e2e8f0}html.dk.fl-teen h3,html.dk.fl-teen .fl-hint{color:#93c5fd}
 html.dk.fl-teen .fl-steps button.on{background:#1e3a8a;color:#fff;border-color:#3b82f6}
 html.dk.fl-teen .fl-leg{color:#94a3b8}
+html.dk.fl-teen .fl-mhead span{background:#1f2937;color:#e5e7eb}
 `;
