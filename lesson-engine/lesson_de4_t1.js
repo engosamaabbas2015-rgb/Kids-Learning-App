@@ -315,15 +315,19 @@ const LEARN=`<style>
 .play{border:3px solid #fcd34d;background:#fff;border-radius:14px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;color:#92400e}.play.on{background:#92400e;color:#fff}
 </style>
 <h2>🦉 Your trip to Germany 🇩🇪</h2>
-<div class="row" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hallo! I am <b>Ollie</b>. <span id="hiSub">Guess first, then open the map and play the lessons one by one!</span> ${playBtn('intro','🔊 Listen to Ollie')}</div></div>
+<div class="row" id="flHead" style="align-items:center;gap:8px"><div style="width:70px;flex:none">${OWL}</div><div class="bubble">Hallo! I am <b>Ollie</b>. <span id="hiSub">Guess first, then follow the map: one lesson after the other, and the Big Challenge at the end!</span> ${playBtn('intro','🔊 Listen to Ollie')}</div></div>
 <div id="flow"></div>`;
 function learnInit(){
   if(DEMO)demoLock();
   wirePlay($('learn'));
   if(DEMO)$('hiSub').textContent='Lektion 1 and 2 are free here: hello, me and you, friends, hobbies and numbers!';
-  lessonFlow({root:'flow',pre:PRE,lessons:FL});
+  lessonFlow({root:'flow',pre:PRE,lessons:FL,head:['flHead'],final:()=>showSec('chal'),
+    txt:{final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge! Win the 👑 crown.',finalLock:'Finish all the lessons first, then the 🏁 Big Challenge opens'},
+    stk:[[[0,1],'aE',0],[[0,1],'aH',1],[[2],'bE',0],[[2],'bH',1],[[3],'cE',0],[[3],'cH',1]]});
 }
-const LESSON={ui:'en',child:'Champ',key:'de4_t1_demo_v1',finite:8,
+const STKH={aE:'Finish Easy in Lektion 1 and 2',aH:'Finish Medium in Lektion 1 and 2',bE:DEMO?'🔒 Full version':'Finish Easy in Lektion 3',bH:DEMO?'🔒 Full version':'Finish Medium in Lektion 3',
+ cE:DEMO?'🔒 Full version':'Finish Easy in Lektion 4',cH:DEMO?'🔒 Full version':'Finish Medium in Lektion 4'};
+const LESSON={ui:'en',child:'Champ',key:'de4_t1_demo_v1',flowNav:true,stkHint:STKH,backT:'🗺️ Back to the map',
  title:'🇩🇪 German Adventure: Lektion 1-2 (free demo)',
  css:'body{background:linear-gradient(180deg,#fef3c7,#fdf2f8)}header{background:linear-gradient(135deg,#1f2937,#dc2626 55%,#f59e0b);box-shadow:0 6px 0 #7f1d1d}nav button{color:#9d174d;box-shadow:0 3px 0 #f9a8d4}h2{color:#9d174d}h3{color:#b45309}.bubble{background:#fff7ed;border-color:#fdba74}.bubble:before{border-right-color:#fdba74!important}.qbox{background:#fff7ed}',
  mX:'Finish the guessing game and Lektion 1 and 2',labs:['pre','L0','L1'],

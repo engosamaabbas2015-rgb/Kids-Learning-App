@@ -30,6 +30,7 @@ function lessonFlow(cfg){
     final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
     next2:'Continue',pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
+  const NOPEN=()=>LS.filter(l=>!l.locked).length;
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
   let aud=null,raf=0;
   const head=(cfg.head||[]).map(id=>$(id)).filter(Boolean),showHead=on=>head.forEach(h=>h.style.display=on?'':'none');   // intro shown on guess + map only
@@ -57,9 +58,10 @@ function lessonFlow(cfg){
        return `<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
         <span class="fl-num">${i+1}</span>${st==='lock'?'🔒':L.e}${i===cur?'<span class="fl-owl">🦉</span>':''}</button>
         <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`;}).join('')}
-     <div class="fl-path ${LS.length%2?'r':'l'}"></div><div class="fl-st end ${nd===LS.length?'ok':''}"><div class="fl-node" style="--c:#f59e0b;--l:#fef3c7">🏆</div><div class="fl-lab"><b>${T.final}</b></div></div></div>
+     <div class="fl-path ${LS.length%2?'r':'l'}"></div><div class="fl-st end ${nd>=NOPEN()?'ok cur':''}"><button class="fl-node" id="flFinal" style="--c:#f59e0b;--l:#fef3c7" aria-label="${T.final}">🏆</button><div class="fl-lab"><b>${T.final}</b>${nd>=NOPEN()&&cfg.final?'<span class="fl-stars"><em>'+T.start+'</em></span>':''}</div></div></div>
      <div id="flMsg"></div>`;
     $('flGuess').onclick=guess;
+    $('flFinal').onclick=()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();};
     root.querySelectorAll('.fl-node[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
       if(!open(i)){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.locked} 🙂</div>`;return;}
@@ -95,7 +97,7 @@ function lessonFlow(cfg){
      ${cur>=0?`<div class="fl-next"><button class="big g" id="flGo">${(F.reach&&F.reach[cur]?T.cont:(T.go||T.start))} ${ar(cur+1)}) ${LS[cur].t}</button></div>`:''}</div><div id="flMsg"></div>`;
     const tap=(g,f)=>{g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};};
     tap($('flGuess'),guess);
-    tap($('flFinal'),()=>{if(nd<LS.length){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();});
+    tap($('flFinal'),()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();});
     if($('flGo'))$('flGo').onclick=()=>{lesson(cur,0);top();};
     root.querySelectorAll('.fl-mn[data-i]').forEach(g=>tap(g,()=>{const i=+g.dataset.i;
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
@@ -260,7 +262,7 @@ function lessonFlow(cfg){
     labDone('L'+i);if(typeof confetti==='function')confetti();
     const n=i+1;
     if(n<LS.length&&!LS[n].locked){lesson(n,0,`${T.lDone(LS[i].t)}<br>${T.nextL(LS[n].e+' '+LS[n].t)}`);top();return;}
-    stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p>${n>=LS.length&&cfg.final?`<button class="big o" id="flFin">${T.final}</button> `:''}<button class="big g" id="flMap">${T.back}</button></div>`;
+    stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p>${(n>=LS.length||LS[n].locked)&&cfg.final?`<button class="big o" id="flFin">${T.final}</button> `:''}<button class="big g" id="flMap">${T.back}</button></div>`;
     if($('flFin'))$('flFin').onclick=()=>cfg.final();
     $('flMap').onclick=()=>{map();top();};
   }
