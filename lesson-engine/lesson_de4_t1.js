@@ -275,6 +275,9 @@ FLT.f1={"s":[[-1,0,12.58],[0,12.58,29.4],[1,29.4,38.66],[2,38.66,50.62],[3,50.62
 const FL=[
  {e:'👋',t:'Ich und du',sub:'Hallo · Wie heißt du? · ich spiele, du spielst',c:'#f59e0b',d:'#b45309',l:'#fef3c7',br:0,
   say:{key:'f0'},
+  flash:[['👋 Hallo!','Hi! / Hello!'],['🌅 Guten Morgen!','Good morning!'],['🌙 Guten Abend!','Good evening!'],['🚪 Tschüs!','Bye!'],['🤝 Auf Wiedersehen!','Goodbye! (polite)'],
+   ['❓ Wie heißt du?','What is your name?<br><b>Ich heiße Sara.</b>'],['🌍 Woher kommst du?','Where are you from?<br><b>Ich komme aus Ägypten.</b>'],['🏠 Wo wohnst du?','Where do you live?<br><b>Ich wohne in Kairo.</b>'],
+   ['😊 Wie geht’s?','How are you?<br><b>Danke, gut!</b>'],['✍️ ich spiel<b>e</b> · du spiel<b>st</b> · er spiel<b>t</b>','I play · you play · he plays'],['⭐ ich bin · du bist · er ist','I am · you are · he is']],
   hear:['Hallo!','Guten Morgen!','Guten Abend!','Tschüs!','Auf Wiedersehen!','Bis später!','Wie heißt du?','Woher kommst du?','Wo wohnst du?'].map((t,k)=>[t,'h'+k]),
   sort:{bins:['👋 Hello','🚪 Bye','❓ Question'],items:[['Hallo!',0,'Hallo! = hello'],['Guten Morgen!',0,'Guten Morgen! = good morning'],['Guten Tag!',0,'Guten Tag! = good day'],['Guten Abend!',0,'Guten Abend! = good evening'],
    ['Tschüs!',1,'Tschüs! = bye'],['Bis später!',1,'Bis später! = see you later'],['Auf Wiedersehen!',1,'Auf Wiedersehen! = goodbye'],
@@ -282,6 +285,9 @@ const FL=[
   q:{E:[gConj(['spielen','wohnen','kommen','sein','singen','malen'],false),factGreet,gQWmean],H:[gQW,gConj(Object.keys(REST),true),gOrd],X:[gOrd,oddGen(['pron','inf','du','ich','qw']),gConj(Object.keys(REST),true)]}},
  {e:'🧑‍🤝‍🧑',t:'Freunde · Zahlen',sub:'Hobbys · Mein Freund ist ... · 0 - 12',c:'#10b981',d:'#047857',l:'#d1fae5',br:1,
   say:{key:'f1'},
+  flash:[['❓ Wer ist das?','Who is that?<br><b>Das ist Tim.</b>'],['🎸 Was ist dein Hobby?','What is your hobby?<br><b>Mein Hobby ist Gitarre spielen.</b>'],['🥋 Karate machen','to do karate'],['📞 telefonieren','to talk on the phone'],
+   ['🧠 schlau','clever'],['🏃 sportlich','sporty'],['😄 lustig / witzig','funny'],['💕 lieb','kind'],['🎂 Wie alt bist du?','How old are you?<br><b>Ich bin neun Jahre alt.</b>'],
+   ['sieben','7'],['elf','11'],['zwölf','12'],['➕ drei plus vier ist sieben','3 + 4 = 7']],
   hear:[['Wie alt bist du?','h9']].concat(['zwei','drei','sechs','sieben','elf','zwölf'].map((t,k)=>[t,'h'+(16+k)])),
   sort:{bins:['🎸 Hobby','🌟 My friend is ...','🔢 Number'],items:HOB.slice(0,4).map(h=>[h[0],0,h[0]+' = '+h[1]+': a hobby'])
    .concat(ADJ.filter(a=>a[0]!=='witzig').slice(0,4).map(a=>[a[0],1,a[0]+' = '+a[1]+': my friend is '+a[0]]))
@@ -293,11 +299,14 @@ FLT.f3={"s":[[-1,0,13.34],[0,13.34,26.82],[1,26.82,34.74],[2,34.74,45.98],[3,45.
 FL.push(
  {e:'🎒',t:'Schulsachen',sub:'der · das · die · ein · eine',c:'#3b82f6',d:'#1d4ed8',l:'#dbeafe',br:2,
   say:{key:'f2'},
+  flash:SCH.slice(0,10).map(w=>[`<span class="w ${w[1]}">${w[1]} ${w[0]}</span>`,w[4]+" "+w[3]]).concat([['🔴 Words that end in -e take...','<b>die</b><br>die Schere, die Tasche'],['🟢 The 3 das-words','das Buch · das Heft · das Lineal'],['📒 ___ Heft · ✂️ ___ Schere','<b>ein</b> Heft · <b>eine</b> Schere'],['🧺 Many things: ___ Hefte','<b>die</b> Hefte · Das <b>sind</b> Hefte.']]),
   hear:['die Schere','die Tasche','der Bleistift','der Buntstift','das Lineal','das Heft'].map((t,k)=>[t,'h'+(10+k)]),
   sort:{bins:['🔵 der','🟢 das','🔴 die'],items:CHG},
   q:{E:[gArt,gMean,factB],H:[gEin,gWord,gArt],X:[gCount,gOddArt,gPl]}},
  {e:'🏫',t:'Meine Schule',sub:'Fächer · Wie findest du ...? · mögen · kein',c:'#ec4899',d:'#be185d',l:'#fce7f3',br:3,
   say:{key:'f3'},
+  flash:FACH.map(f=>[f[0],f[1]]).concat([['⭐ das Lieblingsfach','favourite subject'],['🤔 Wie findest du Mathe?','How do you find maths?<br><b>Ich finde Mathe toll!</b>'],['👍 toll · cool · leicht','great · cool · easy'],['👎 langweilig · schwer · blöd','boring · difficult · silly'],
+   ['❤️ ich mag · du magst','I like · you like'],['🚫 Das ist kein Lineal.','That is not a ruler.'],['🚫 Das ist keine Schere.','That is not a pair of scissors.']]),
   hear:['Ich mag Musik.','Ich mag Mathe.','Mein Lieblingsfach ist Kunst.','Mein Lieblingsfach ist Sport.'].map((t,k)=>[t,'h'+(22+k)]),
   sort:{bins:['📚 Fach (subject)','👍 good','👎 bad'],items:FACH.slice(0,4).map(f=>[f[0],0,f[0]+' = '+f[1]+': a school subject'])
    .concat(GOOD.map(w=>[w[0],1,w[0]+' = '+w[1]]),BAD.map(w=>[w[0],2,w[0]+' = '+w[1]]))},
@@ -311,7 +320,8 @@ const LEARN=`<style>
 .tip{font-size:15px;margin-top:6px;color:#9d174d;font-weight:800}
 .w{display:inline-block;border-radius:10px;padding:1px 7px;margin:2px 1px;font-weight:800;color:#fff}.w.der{background:#2563eb}.w.das{background:#16a34a}.w.die{background:#dc2626}
 .txt{background:#fffbeb;border:2px dashed #fcd34d;border-radius:12px;padding:8px;margin-bottom:8px;font-weight:600;line-height:1.5}
-.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bin h4{margin:2px 0}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fl-steps{grid-template-columns:repeat(5,minmax(0,1fr))!important}.fl-steps button{font-size:12px!important}
+.fl-fb{background:linear-gradient(160deg,#fef3c7,#fce7f3)!important;justify-content:center;text-align:center!important;align-items:center!important}.fl-fb .tx{font-size:22px;font-weight:700;line-height:1.5;color:#7c2d12}.fl-fb .tx b{color:#9d174d}.fl-ff .fl-fct{font-size:26px}.bin h4{margin:2px 0}
 .play{border:3px solid #fcd34d;background:#fff;border-radius:14px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;color:#92400e}.play.on{background:#92400e;color:#fff}
 </style>
 <h2>🦉 Your trip to Germany 🇩🇪</h2>
@@ -321,8 +331,8 @@ function learnInit(){
   if(DEMO)demoLock();
   wirePlay($('learn'));
   if(DEMO)$('hiSub').textContent='Lektion 1 and 2 are free here: hello, me and you, friends, hobbies and numbers!';
-  lessonFlow({root:'flow',pre:PRE,lessons:FL,head:['flHead'],final:()=>showSec('chal'),
-    txt:{final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge! Win the 👑 crown.',finalLock:'Finish all the lessons first, then the 🏁 Big Challenge opens'},
+  lessonFlow({root:'flow',pre:PRE,lessons:FL,steps:['explain','recall','hear','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
+    txt:{steps:['📖 Learn','🃏 Cards','🎧 Listen','📦 Boxes','❓ Quiz'],recallP:'Flashcards! Look at the card, say the answer in your head, then tap to flip it.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge! Win the 👑 crown.',finalLock:'Finish all the lessons first, then the 🏁 Big Challenge opens'},
     stk:[[[0,1],'aE',0],[[0,1],'aH',1],[[2],'bE',0],[[2],'bH',1],[[3],'cE',0],[[3],'cH',1]]});
 }
 const STKH={aE:'Finish Easy in Lektion 1 and 2',aH:'Finish Medium in Lektion 1 and 2',bE:DEMO?'🔒 Full version':'Finish Easy in Lektion 3',bH:DEMO?'🔒 Full version':'Finish Medium in Lektion 3',

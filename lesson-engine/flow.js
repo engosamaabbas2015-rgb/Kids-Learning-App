@@ -31,7 +31,7 @@ function lessonFlow(cfg){
     left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a card first 👆',sortDone:'📦 All sorted!',
     lDone:(t)=>`🎉 ${t} geschafft! (done)`,nextL:(t)=>`Now: ${t}`,allDone:'🏆 All lessons done! Super!',allP:'Play the Challenge tab and collect your stickers.',
     final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
-    next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
+    next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcRep:U.dir=='rtl'?'🔁 بطاقة للمراجعة':'🔁 Try this one again',fcLater:U.dir=='rtl'?'🔁 ستعود البطاقة السابقة في آخر المجموعة.':'🔁 No problem! That card comes back at the end.',fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const NOPEN=()=>LS.filter(l=>!l.locked).length;
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
@@ -223,19 +223,20 @@ function lessonFlow(cfg){
     const box=$('flFc');
     function draw(){
       if(!deck.length){box.innerHTML=`<div class="fl-fcdone">${T.fcDone(first,C.length)}</div><div class="fl-next"><button class="big gr" id="flFcRe">${T.again}</button></div>`;
-        $('flFcRe').onclick=()=>{deck=C.map((_,i)=>i);known=0;first=0;seen.clear();draw();};return;}
-      const i=deck[0],c=C[i];
-      box.innerHTML=`<div class="fl-fcn">${T.fcN(known+1,C.length)}</div>
-       <div class="fl-fc" style="--bc:${L.c}" tabindex="0" role="button" aria-label="${T.fcTap}"><div class="fl-fcin">
+        $('flFcRe').onclick=()=>{deck=C.map((_,i)=>i);known=0;first=0;seen.clear();shown.clear();note='';draw();};return;}
+      const i=deck[0],c=C[i],rep=seen.has(i);shown.add(i);   // the counter counts different cards; a card sent back with "Again" is marked as a repeat
+      box.innerHTML=`<div class="fl-fcn">${rep?T.fcRep:T.fcN(shown.size,C.length)}</div>${note?`<div class="fl-fcnote">${note}</div>`:''}
+       <div class="fl-fc fl-in" style="--bc:${L.c}" tabindex="0" role="button" aria-label="${T.fcTap}"><div class="fl-fcin">
         <div class="fl-face fl-ff"><span class="ic">${c.ic}</span>${c.f}<small>${T.fcTap}</small></div>
         <div class="fl-face fl-fb"><span class="ic">${c.ic}</span><div class="tx">${c.b}</div></div></div></div>
        <div class="fl-fcbtn" style="visibility:hidden"><button class="big gr" id="flFcNo">${T.fcAgainB}</button> <button class="big g" id="flFcOk">${T.fcKnow}</button></div>`;
       const fc=box.querySelector('.fl-fc'),flip=()=>{fc.classList.toggle('flip');box.querySelector('.fl-fcbtn').style.visibility='visible';};
       fc.onclick=flip;fc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+      note='';
       $('flFcOk').onclick=()=>{if(!seen.has(i))first++;deck.shift();known++;draw();};
-      $('flFcNo').onclick=()=>{seen.add(i);deck.push(deck.shift());draw();};
+      $('flFcNo').onclick=()=>{seen.add(i);deck.push(deck.shift());note=deck.length>1?T.fcLater:'';draw();};
     }
-    const seen=new Set();draw();
+    const seen=new Set(),shown=new Set();let note='';draw();
     $('flNext').onclick=()=>go(nextOf('recall'));
   }
 
@@ -354,9 +355,9 @@ const FLOW_CSS=`
 .fl-face .ic{font-size:30px;line-height:1}.fl-fct{font-size:22px;font-weight:800}.fl-fcz{font-size:17px;line-height:1.8}.fl-fcq{font-weight:700;color:#64748b;font-size:15px}
 .fl-face small{color:#94a3b8;font-weight:600;font-size:13px}
 .fl-gap{text-decoration:none;background:#e0e7ff;color:#4338ca;border-radius:6px;padding:0 8px;font-weight:800}
-.fl-fcbtn{text-align:center;margin-top:10px}.fl-fcdone{text-align:center;font-size:19px;font-weight:800;margin:14px 0 4px}
+.fl-fcnote{text-align:center;font-size:13.5px;font-weight:700;color:#b45309;margin:0 0 4px}.fl-fc.fl-in{animation:flIn .35s ease-out}@keyframes flIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}.fl-fcbtn{text-align:center;margin-top:10px}.fl-fcdone{text-align:center;font-size:19px;font-weight:800;margin:14px 0 4px}
 html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
-@media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}}
+@media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}.fl-fc.fl-in{animation:none}}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
 `;
 
