@@ -2,6 +2,7 @@
 // Guess → journey map → per lesson: explain (narration with read-along highlight) → listen → boxes → questions Easy/Medium/Hard → next lesson.
 // Medium and Hard have "Skip to the next lesson". Progress is saved in S.flow. Lessons call nothing else: lessonFlow(cfg) does it all.
 // cfg={root:'id', pre:[[q,ans,[wrongs],reveal]], intro:'AUDIO key', lessons:[L...], txt:{...optional}}
+// cfg.theme='teen': calm secondary-school look (flat buttons, thin borders, navy header, IBM Plex Sans Arabic, no bouncing).
 // Options: cfg.final = fn opening the final challenge (trophy node + end screen), cfg.stk = [[lesson indexes],'stickerId',level] awarded when that level is done in all of them, cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
 //   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
 // L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
@@ -18,6 +19,8 @@ const flEq=(a,b)=>a===b||(a.length>2&&b.length>2&&(a==='و'+b||b==='و'+a||a==='
 function lessonFlow(cfg){
   const root=$(cfg.root),LS=cfg.lessons,NQ=cfg.n||5,STEPS=cfg.steps||['explain','hear','boxes','quiz'],LAST=STEPS.length-1;
   if(!$('flCss')){const st=document.createElement('style');st.id='flCss';st.textContent=FLOW_CSS;document.head.appendChild(st);}
+  if(cfg.theme==='teen'&&!$('flTeen')){const st=document.createElement('style');st.id='flTeen';st.textContent=FLOW_TEEN;document.head.appendChild(st);document.documentElement.classList.add('fl-teen');
+    document.documentElement.style.setProperty('--font',"'IBM Plex Sans Arabic'");const fl=$('fontlink');if(fl)fl.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';}
   const T=Object.assign({guessT:'🔮 Guess first!',guessP:'No hearts, no stress. Just guess!',toMap:'🗺️ Open the map',mapT:'🗺️ Your lesson map',
     lessons:(d,t)=>`${d} of ${t} lessons done`,start:'▶ Start',cont:'▶ Continue',again:'🔁 Play again',locked:'🔒 Finish the lesson before',
     steps:['📖 Learn','🎧 Listen','📦 Boxes','❓ Questions'],back:'🗺️ Map',listen:'🔊 Listen',pause:'⏸ Pause',replay:'🔁 From the start',
@@ -28,7 +31,7 @@ function lessonFlow(cfg){
     left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a card first 👆',sortDone:'📦 All sorted!',
     lDone:(t)=>`🎉 ${t} geschafft! (done)`,nextL:(t)=>`Now: ${t}`,allDone:'🏆 All lessons done! Super!',allP:'Play the Challenge tab and collect your stickers.',
     final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
-    next2:'Continue',pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
+    next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const NOPEN=()=>LS.filter(l=>!l.locked).length;
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
@@ -202,15 +205,35 @@ function lessonFlow(cfg){
     draw();
   }
 
-  // 3b') recall: the lesson's chain + its cards hidden: remember, then tap to check (retrieval practice)
+  // 3b') recall = flashcards: the lesson's chain, then a deck of its cards one at a time. Front = the term (card starts with <b>term</b>)
+  //   or the card with its bold words blanked (cloze); L.flash=[[frontHtml,backHtml,icon?],...] replaces the cards as the deck; tap flips to the full card. «I knew it» removes it, «Again» puts it back at the end.
+  function fcFront(t){const m=t.match(/^\s*<b>(.*?)<\/b>/);
+    if(m)return `<div class="fl-fct">${m[1].replace(/[:：]\s*$/,'')}</div><div class="fl-fcq">${T.fcWhat}</div>`;
+    if(/<b>/.test(t))return `<div class="fl-fcz">${t.replace(/<b>.*?<\/b>/g,'<u class="fl-gap">؟؟؟</u>')}</div><div class="fl-fcq">${T.fcGap}</div>`;
+    const w=t.replace(/<[^>]+>/g,'').split(/\s+/);return `<div class="fl-fcz">${w.slice(0,6).join(' ')} …</div><div class="fl-fcq">${T.fcRest}</div>`;}
   function recall(L){
+    const C=L.flash?L.flash.map(f=>({ic:f[2]||'',f:`<div class="fl-fct">${f[0]}</div>`,b:f[1]})):(L.cards||[]).map(c=>({ic:c[0],f:fcFront(c[1]),b:c[1]}));let deck=C.map((_,i)=>i),known=0,first=0;
     $('flBody').innerHTML=`<p style="margin:2px 0;font-weight:700">${T.recallP}</p>`
      +(L.chain?`<div class="chain fl-chain"><b>${T.chainT}</b><div>${L.chain.map((c,k)=>(k?`<i>${U.dir=='rtl'?'◀':'▶'}</i>`:'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div></div>`:'')
-     +(L.cards||[]).map((c,i)=>`<div class="leaf hid fl-rc" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
+     +`<div id="flFc"></div>`
      +(L.compare?`<div class="fl-cmp"><b>${T.cmpT||'⚖️'}</b>${L.compare}</div>`:'')
-     +`<div class="prog" id="flRcN"></div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
-    const cs=[...$('flBody').querySelectorAll('.fl-rc')],cnt=()=>{$('flRcN').textContent=T.left(cs.filter(c=>c.classList.contains('hid')).length);};
-    cs.forEach(c=>c.onclick=()=>{c.classList.remove('hid');cnt();});cnt();
+     +`<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
+    const box=$('flFc');
+    function draw(){
+      if(!deck.length){box.innerHTML=`<div class="fl-fcdone">${T.fcDone(first,C.length)}</div><div class="fl-next"><button class="big gr" id="flFcRe">${T.again}</button></div>`;
+        $('flFcRe').onclick=()=>{deck=C.map((_,i)=>i);known=0;first=0;seen.clear();draw();};return;}
+      const i=deck[0],c=C[i];
+      box.innerHTML=`<div class="fl-fcn">${T.fcN(known+1,C.length)}</div>
+       <div class="fl-fc" style="--bc:${L.c}" tabindex="0" role="button" aria-label="${T.fcTap}"><div class="fl-fcin">
+        <div class="fl-face fl-ff"><span class="ic">${c.ic}</span>${c.f}<small>${T.fcTap}</small></div>
+        <div class="fl-face fl-fb"><span class="ic">${c.ic}</span><div class="tx">${c.b}</div></div></div></div>
+       <div class="fl-fcbtn" style="visibility:hidden"><button class="big gr" id="flFcNo">${T.fcAgainB}</button> <button class="big g" id="flFcOk">${T.fcKnow}</button></div>`;
+      const fc=box.querySelector('.fl-fc'),flip=()=>{fc.classList.toggle('flip');box.querySelector('.fl-fcbtn').style.visibility='visible';};
+      fc.onclick=flip;fc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+      $('flFcOk').onclick=()=>{if(!seen.has(i))first++;deck.shift();known++;draw();};
+      $('flFcNo').onclick=()=>{seen.add(i);deck.push(deck.shift());draw();};
+    }
+    const seen=new Set();draw();
     $('flNext').onclick=()=>go(nextOf('recall'));
   }
 
@@ -320,5 +343,62 @@ const FLOW_CSS=`
 .fl-ctr{transform-box:fill-box;transform-origin:center}
 .leaf.hid .tx{filter:blur(7px);user-select:none}.fl-rc{cursor:pointer}
 .fl-chain b{display:block;width:100%;text-align:center;font-size:14px;margin-bottom:4px}.fl-chain>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.fl-fcn{text-align:center;font-weight:700;font-size:14px;color:#475569;margin:10px 0 4px}
+.fl-fc{perspective:1000px;cursor:pointer;outline:none;margin:4px 0}
+.fl-fcin{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.fl-fc.flip .fl-fcin{transform:rotateY(180deg)}
+.fl-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2px solid var(--bc);border-radius:16px;padding:16px 14px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 2px 8px #0001}
+.fl-fb{transform:rotateY(180deg);text-align:start;align-items:stretch;font-size:16.5px;line-height:1.7}.fl-fb .ic{align-self:center}
+.fl-face .ic{font-size:30px;line-height:1}.fl-fct{font-size:22px;font-weight:800}.fl-fcz{font-size:17px;line-height:1.8}.fl-fcq{font-weight:700;color:#64748b;font-size:15px}
+.fl-face small{color:#94a3b8;font-weight:600;font-size:13px}
+.fl-gap{text-decoration:none;background:#e0e7ff;color:#4338ca;border-radius:6px;padding:0 8px;font-weight:800}
+.fl-fcbtn{text-align:center;margin-top:10px}.fl-fcdone{text-align:center;font-size:19px;font-weight:800;margin:14px 0 4px}
+html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
+@media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
+`;
+
+const FLOW_TEEN=`
+html.fl-teen body{background:#f3f5f9;color:#1e293b;font-size:17px;line-height:1.7}
+html.fl-teen header{background:#1c2541;box-shadow:none;border-radius:14px}
+html.fl-teen h1{font-size:19px;font-weight:700}
+html.fl-teen .pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-weight:600;font-size:15px}
+html.fl-teen .pill.pbtn{background:#fbbf24;color:#1c2541;box-shadow:none;border-color:#fbbf24}
+html.fl-teen section{border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+html.fl-teen h2{color:#1c2541;font-size:21px}html.fl-teen h3{color:#1e3a8a;font-size:18px}
+html.fl-teen .big{border-radius:10px;box-shadow:none;font-weight:700;font-size:16px;background:#1e3a8a}
+html.fl-teen .big:active{transform:none;box-shadow:none;filter:brightness(.92)}
+html.fl-teen .big.g{background:#0f766e;box-shadow:none}html.fl-teen .big.o{background:#b45309;box-shadow:none}html.fl-teen .big.gr{background:#64748b;box-shadow:none}
+html.fl-teen .bubble{border-width:1px;border-radius:12px}
+html.fl-teen .opts button,html.fl-teen .lv button{border-width:1px;border-radius:10px;font-weight:600}
+html.fl-teen .qbox{border-radius:12px}
+html.fl-teen .leaf{border-radius:8px;font-size:16px}
+html.fl-teen .story{background:#1c2541;border-radius:10px}
+html.fl-teen .fl-card{border:1px solid #e2e8f0;border-radius:14px}
+html.fl-teen .fl-mind{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+html.fl-teen .fl-mind .fl-mhead{color:#1c2541;font-size:17px}
+html.fl-teen .fl-mhead span{background:#f1f5f9;font-weight:600}
+html.fl-teen .fl-bar{height:8px;border:0;background:#e2e8f0}html.fl-teen .fl-bar i{background:#0f766e}
+html.fl-teen .fl-leg{color:#475569;font-weight:600}
+html.fl-teen .fl-mn rect{stroke-width:2.5px;rx:12px}html.fl-teen .fl-mn.cur rect{stroke-width:4px}
+html:not(.dk).fl-teen .fl-mn:not(.lock) rect{fill:#fff}
+html.fl-teen .fl-mn circle{stroke-width:2.5px}
+html.fl-teen .fl-ln{stroke-width:3px;opacity:.65}
+html.fl-teen .fl-mn.cur,html.fl-teen .fl-ln.cur,html.fl-teen .fl-banner,html.fl-teen .fl-st.cur .fl-node{animation:none}
+html.fl-teen .fl-lhead{background:#fff;border:1px solid #e2e8f0;border-right:5px solid var(--c);border-radius:12px;font-size:17px}
+html.fl-teen .fl-back{border:1px solid #cbd5e1;border-radius:8px;font-weight:600}
+html.fl-teen .fl-steps button{border-width:1px;border-radius:8px;font-weight:600}
+html.fl-teen .fl-steps button.on{border-color:#1e3a8a;background:#eff6ff;color:#1e3a8a}
+html.fl-teen .fl-banner{background:#0f766e;border-radius:12px;font-size:16px}
+html.fl-teen .fl-part.live{transform:none;box-shadow:0 0 0 2px #f59e0b}
+html.fl-teen .fl-lvbar span{border-width:1px;font-weight:600}
+html.fl-teen .fl-hint{color:#1e3a8a}
+html.fl-teen .play{background:#1e3a8a;box-shadow:none;border-radius:10px;font-weight:600}html.fl-teen .play.on{background:#b45309;box-shadow:none}
+html.dk.fl-teen body{background:#0b1220}
+html.dk.fl-teen header{background:#0f172a;border:1px solid #1f2937}
+html.dk.fl-teen section,html.dk.fl-teen .fl-mind,html.dk.fl-teen .fl-card{background:#111827;border-color:#1f2937}
+html.dk.fl-teen .fl-lhead{background:#111827;border-color:#1f2937;border-right-color:var(--c)}
+html.dk.fl-teen h2,html.dk.fl-teen .fl-mind .fl-mhead{color:#e2e8f0}html.dk.fl-teen h3,html.dk.fl-teen .fl-hint{color:#93c5fd}
+html.dk.fl-teen .fl-steps button.on{background:#1e3a8a;color:#fff;border-color:#3b82f6}
+html.dk.fl-teen .fl-leg{color:#94a3b8}
 `;
