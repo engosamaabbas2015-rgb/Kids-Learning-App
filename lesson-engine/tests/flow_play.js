@@ -22,6 +22,15 @@ const [file,shots,demo]=process.argv.slice(2);
   console.log('L'+L,'explain highlight after 2.5s:',hl);
   if(L===0){for(const t of [5,6,9]){await pg.waitForTimeout(t*1000-2500>0?3000:0);const h=await pg.evaluate(()=>{const n=document.querySelector('.fl-part.live');const k=document.querySelector('.fl-k.now');return (n?n.dataset.p:'none')+' word:'+(k?k.textContent:'-')});console.log('  later:',h);}await pg.screenshot({path:shots+'/2_explain.png'});}
   await pg.click('#flNext');await pg.waitForTimeout(300);
+  if(await pg.$('#flFc')){   // flashcards: flip each card; first one goes back once ("Again")
+    let n=0,again=false;
+    while(await pg.$('#flFc .fl-fc')&&n++<60){
+      if(L===0&&n===1)await pg.screenshot({path:shots+'/2b_card_front.png'});
+      await pg.click('#flFc .fl-fc');await pg.waitForTimeout(700);
+      if(L===0&&n===1)await pg.screenshot({path:shots+'/2c_card_back.png'});
+      if(!again){again=true;await pg.click('#flFcNo');}else await pg.click('#flFcOk');}
+    console.log('L'+L,'flashcards:',(await pg.innerText('#flFc')).replace(/\n/g,' ').slice(0,80));
+    await pg.click('#flNext');await pg.waitForTimeout(300);}
   for(let k=0;k<6;k++){if(!await pg.$('#flEar'))break;const t=await pg.evaluate(()=>__fh[0]);await pg.locator('#flBody .opts button',{hasText:t}).first().click({force:true});await pg.click('#flBody .fb button');}
   if(L===0)await pg.screenshot({path:shots+'/3_listen_done.png'});
   await pg.click('#flNext');await pg.waitForTimeout(300);
