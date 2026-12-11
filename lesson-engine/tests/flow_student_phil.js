@@ -33,7 +33,7 @@ const [file,old,shots]=process.argv.slice(2);
  await pg.locator('.fl-mn[data-i="2"]').tap({force:true});await pg.waitForTimeout(200);const lm=await pg.evaluate(()=>$('flMsg').innerText);if(!lm)errs.push('locked node gave no message');
  await pg.locator('#flFinal').tap();await pg.waitForTimeout(200);
  step='node tap';await pg.locator('.fl-mn[data-i="0"]').tap();await pg.waitForTimeout(400);if(!await pg.$('.fl-lhead'))errs.push('tapping node 1 did not open the lesson');
- await tap('#flBack');step='go btn';await tap('#flGo');if(!await pg.$('.fl-lhead'))errs.push('start button did not open the lesson');
+ await tap('#homeBtn');step='home in lesson';if(!await pg.$('.fl-mind'))errs.push('home inside a lesson did not go to the map');step='go btn';await tap('#flGo');if(!await pg.$('.fl-lhead'))errs.push('start button did not open the lesson');
  step='explain';await over('explain');await pg.screenshot({path:shots+'/s2_explain.png'});
  await tap('#flPlay');await tap('#flRe');await pg.locator('.fl-part').nth(2).tap();await pg.waitForTimeout(300);
  const live=await pg.evaluate(()=>[...document.querySelectorAll('.fl-part')].findIndex(p=>p.classList.contains('live')));if(live!==2)errs.push('tapping card 3 did not jump the voice there (live='+live+')');
