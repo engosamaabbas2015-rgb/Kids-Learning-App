@@ -2,6 +2,7 @@
 // Guess → journey map → per lesson: explain (narration with read-along highlight) → listen → boxes → questions Easy/Medium/Hard → next lesson.
 // Medium and Hard have "Skip to the next lesson". Progress is saved in S.flow. Lessons call nothing else: lessonFlow(cfg) does it all.
 // cfg={root:'id', pre:[[q,ans,[wrongs],reveal]], intro:'AUDIO key', lessons:[L...], txt:{...optional}}
+// cfg.theme='teen': calm secondary-school look (flat buttons, thin borders, navy header, IBM Plex Sans Arabic, no bouncing).
 // Options: cfg.final = fn opening the final challenge (trophy node + end screen), cfg.stk = [[lesson indexes],'stickerId',level] awarded when that level is done in all of them, cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
 //   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
 // L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
@@ -18,6 +19,8 @@ const flEq=(a,b)=>a===b||(a.length>2&&b.length>2&&(a==='و'+b||b==='و'+a||a==='
 function lessonFlow(cfg){
   const root=$(cfg.root),LS=cfg.lessons,NQ=cfg.n||5,STEPS=cfg.steps||['explain','hear','boxes','quiz'],LAST=STEPS.length-1;
   if(!$('flCss')){const st=document.createElement('style');st.id='flCss';st.textContent=FLOW_CSS;document.head.appendChild(st);}
+  if(cfg.theme==='teen'&&!$('flTeen')){const st=document.createElement('style');st.id='flTeen';st.textContent=FLOW_TEEN;document.head.appendChild(st);document.documentElement.classList.add('fl-teen');
+    document.documentElement.style.setProperty('--font',"'IBM Plex Sans Arabic'");const fl=$('fontlink');if(fl)fl.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';}
   const T=Object.assign({guessT:'🔮 Guess first!',guessP:'No hearts, no stress. Just guess!',toMap:'🗺️ Open the map',mapT:'🗺️ Your lesson map',
     lessons:(d,t)=>`${d} of ${t} lessons done`,start:'▶ Start',cont:'▶ Continue',again:'🔁 Play again',locked:'🔒 Finish the lesson before',
     steps:['📖 Learn','🎧 Listen','📦 Boxes','❓ Questions'],back:'🗺️ Map',listen:'🔊 Listen',pause:'⏸ Pause',replay:'🔁 From the start',
@@ -319,4 +322,49 @@ const FLOW_CSS=`
 .leaf.hid .tx{filter:blur(7px);user-select:none}.fl-rc{cursor:pointer}
 .fl-chain b{display:block;width:100%;text-align:center;font-size:14px;margin-bottom:4px}.fl-chain>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
+`;
+
+const FLOW_TEEN=`
+html.fl-teen body{background:#f3f5f9;color:#1e293b;font-size:17px;line-height:1.7}
+html.fl-teen header{background:#1c2541;box-shadow:none;border-radius:14px}
+html.fl-teen h1{font-size:19px;font-weight:700}
+html.fl-teen .pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-weight:600;font-size:15px}
+html.fl-teen .pill.pbtn{background:#fbbf24;color:#1c2541;box-shadow:none;border-color:#fbbf24}
+html.fl-teen section{border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+html.fl-teen h2{color:#1c2541;font-size:21px}html.fl-teen h3{color:#1e3a8a;font-size:18px}
+html.fl-teen .big{border-radius:10px;box-shadow:none;font-weight:700;font-size:16px;background:#1e3a8a}
+html.fl-teen .big:active{transform:none;box-shadow:none;filter:brightness(.92)}
+html.fl-teen .big.g{background:#0f766e;box-shadow:none}html.fl-teen .big.o{background:#b45309;box-shadow:none}html.fl-teen .big.gr{background:#64748b;box-shadow:none}
+html.fl-teen .bubble{border-width:1px;border-radius:12px}
+html.fl-teen .opts button,html.fl-teen .lv button{border-width:1px;border-radius:10px;font-weight:600}
+html.fl-teen .qbox{border-radius:12px}
+html.fl-teen .leaf{border-radius:8px;font-size:16px}
+html.fl-teen .story{background:#1c2541;border-radius:10px}
+html.fl-teen .fl-card{border:1px solid #e2e8f0;border-radius:14px}
+html.fl-teen .fl-mind{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+html.fl-teen .fl-mind .fl-mhead{color:#1c2541;font-size:17px}
+html.fl-teen .fl-mhead span{background:#f1f5f9;font-weight:600}
+html.fl-teen .fl-bar{height:8px;border:0;background:#e2e8f0}html.fl-teen .fl-bar i{background:#0f766e}
+html.fl-teen .fl-leg{color:#475569;font-weight:600}
+html.fl-teen .fl-mn rect{stroke-width:2.5px;rx:12px}html.fl-teen .fl-mn.cur rect{stroke-width:4px}
+html:not(.dk).fl-teen .fl-mn:not(.lock) rect{fill:#fff}
+html.fl-teen .fl-mn circle{stroke-width:2.5px}
+html.fl-teen .fl-ln{stroke-width:3px;opacity:.65}
+html.fl-teen .fl-mn.cur,html.fl-teen .fl-ln.cur,html.fl-teen .fl-banner,html.fl-teen .fl-st.cur .fl-node{animation:none}
+html.fl-teen .fl-lhead{background:#fff;border:1px solid #e2e8f0;border-right:5px solid var(--c);border-radius:12px;font-size:17px}
+html.fl-teen .fl-back{border:1px solid #cbd5e1;border-radius:8px;font-weight:600}
+html.fl-teen .fl-steps button{border-width:1px;border-radius:8px;font-weight:600}
+html.fl-teen .fl-steps button.on{border-color:#1e3a8a;background:#eff6ff;color:#1e3a8a}
+html.fl-teen .fl-banner{background:#0f766e;border-radius:12px;font-size:16px}
+html.fl-teen .fl-part.live{transform:none;box-shadow:0 0 0 2px #f59e0b}
+html.fl-teen .fl-lvbar span{border-width:1px;font-weight:600}
+html.fl-teen .fl-hint{color:#1e3a8a}
+html.fl-teen .play{background:#1e3a8a;box-shadow:none;border-radius:10px;font-weight:600}html.fl-teen .play.on{background:#b45309;box-shadow:none}
+html.dk.fl-teen body{background:#0b1220}
+html.dk.fl-teen header{background:#0f172a;border:1px solid #1f2937}
+html.dk.fl-teen section,html.dk.fl-teen .fl-mind,html.dk.fl-teen .fl-card{background:#111827;border-color:#1f2937}
+html.dk.fl-teen .fl-lhead{background:#111827;border-color:#1f2937;border-right-color:var(--c)}
+html.dk.fl-teen h2,html.dk.fl-teen .fl-mind .fl-mhead{color:#e2e8f0}html.dk.fl-teen h3,html.dk.fl-teen .fl-hint{color:#93c5fd}
+html.dk.fl-teen .fl-steps button.on{background:#1e3a8a;color:#fff;border-color:#3b82f6}
+html.dk.fl-teen .fl-leg{color:#94a3b8}
 `;

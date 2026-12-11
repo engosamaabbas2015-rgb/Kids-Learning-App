@@ -483,6 +483,6 @@ const LESSON={ui:'ar_f',child:'بطلة',key:'phil_g10_u1_v1',conf:true,flowNav:
 // ---------- Learn tab ----------
 function learnInit(){
   wirePlay($('learn'));
-  lessonFlow({root:'flow',pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],mind:{center:{e:'🧠',l1:'التفكير',l2:'الإنساني',c1:'#fbbf24',c2:'#4338ca'},legend:['🧠 التفكير','الفلسفة والمهارات 💡']},txt:FLTXT,stop:FLSTOP,head:['flHead'],final:()=>showSec('chal'),
+  lessonFlow({root:'flow',theme:'teen',pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],mind:{center:{e:'🧠',l1:'التفكير',l2:'الإنساني',c1:'#fbbf24',c2:'#4338ca'},legend:['🧠 التفكير','الفلسفة والمهارات 💡']},txt:FLTXT,stop:FLSTOP,head:['flHead'],final:()=>showSec('chal'),
     stk:[[[0,1,2],'aE',0],[[0,1,2],'aH',1],[[3,4,5],'bE',0],[[3,4,5],'bH',1],[[6,7],'cE',0],[[6,7],'cH',1]]});
 }
