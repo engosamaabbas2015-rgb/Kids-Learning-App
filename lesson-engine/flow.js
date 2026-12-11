@@ -2,7 +2,7 @@
 // Guess → journey map → per lesson: explain (narration with read-along highlight) → listen → boxes → questions Easy/Medium/Hard → next lesson.
 // Medium and Hard have "Skip to the next lesson". Progress is saved in S.flow. Lessons call nothing else: lessonFlow(cfg) does it all.
 // cfg={root:'id', pre:[[q,ans,[wrongs],reveal]], intro:'AUDIO key', lessons:[L...], txt:{...optional}}
-// Options: cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
+// Options: cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
 //   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
 // L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
 //    hear:[[phrase,'AUDIO key']], sort:{bins:[...],items:[[text,bin,why]]}, q:{E:[gen],H:[gen],X:[gen]}, locked:'html (demo)'}
@@ -32,13 +32,14 @@ function lessonFlow(cfg){
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
   let aud=null,raf=0;
+  const head=(cfg.head||[]).map(id=>$(id)).filter(Boolean),showHead=on=>head.forEach(h=>h.style.display=on?'':'none');   // intro shown on guess + map only
   function stopAud(){if(aud){aud.pause();aud=null;}cancelAnimationFrame(raf);}
   function top(){root.scrollIntoView({behavior:'smooth',block:'start'});}
   const stars=i=>{const s=F.stars[i];return s==null?'':'⭐'.repeat(s)+'☆'.repeat(3-s);};
 
   // ---------- 1) guess ----------
   function guess(){
-    stopAud();root.innerHTML=`<div class="fl-card"><h3>${T.guessT}</h3><p style="margin:2px 0">${T.guessP}</p><div id="flPre"></div></div>`;
+    stopAud();showHead(true);root.innerHTML=`<div class="fl-card"><h3>${T.guessT}</h3><p style="margin:2px 0">${T.guessP}</p><div id="flPre"></div></div>`;
     preTest('flPre',cfg.pre,Object.assign({},T.pre,{done:T.guessDone}));
     const obs=new MutationObserver(()=>{if($('flPre')&&$('flPre').querySelector('.done')){obs.disconnect();F.pre=true;save();
       $('flPre').insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><button class="big g" id="flToMap">${T.toMap}</button></div>`);$('flToMap').onclick=()=>{map();top();};}});
@@ -47,7 +48,7 @@ function lessonFlow(cfg){
 
   // ---------- 2) the journey map ----------
   function map(){
-    if(cfg.mind)return mind();
+    showHead(true);if(cfg.mind)return mind();
     stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
      <div class="fl-bar"><i style="width:${Math.round(100*nd/LS.length)}%"></i></div>
@@ -104,7 +105,7 @@ function lessonFlow(cfg){
   // ---------- 3) one lesson ----------
   let LI=0,STEP=0;
   function lesson(i,step,banner){
-    stopAud();LI=i;STEP=step;F.at=[i,step];save();const L=LS[i];
+    stopAud();showHead(false);LI=i;STEP=step;F.at=[i,step];save();const L=LS[i];
     const reach=isDone(i)?LAST:Math.max(step,(F.reach&&F.reach[i])||0);F.reach=F.reach||{};F.reach[i]=reach;save();
     root.innerHTML=(banner?`<div class="fl-banner">${banner}</div>`:'')+`<div class="fl-lhead" style="--c:${L.c};--l:${L.l}"><button class="fl-back" id="flBack">${T.back}</button><b>${L.e} ${U.lang=='ar'?ar(i+1):i+1}) ${L.t}</b></div>
       <div class="fl-steps">${T.steps.map((s,k)=>`<button data-k="${k}" class="${k===step?'on':k<reach||isDone(i)?'ok':''}" ${k<=reach?'':'disabled'}>${k<reach||isDone(i)?'✅ ':''}${s}</button>`).join('')}</div>
@@ -203,6 +204,7 @@ function lessonFlow(cfg){
     $('flBody').innerHTML=`<p style="margin:2px 0;font-weight:700">${T.recallP}</p>`
      +(L.chain?`<div class="chain fl-chain"><b>${T.chainT}</b><div>${L.chain.map((c,k)=>(k?`<i>${U.dir=='rtl'?'◀':'▶'}</i>`:'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div></div>`:'')
      +(L.cards||[]).map((c,i)=>`<div class="leaf hid fl-rc" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
+     +(L.compare?`<div class="fl-cmp"><b>${T.cmpT||'⚖️'}</b>${L.compare}</div>`:'')
      +`<div class="prog" id="flRcN"></div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
     const cs=[...$('flBody').querySelectorAll('.fl-rc')],cnt=()=>{$('flRcN').textContent=T.left(cs.filter(c=>c.classList.contains('hid')).length);};
     cs.forEach(c=>c.onclick=()=>{c.classList.remove('hid');cnt();});cnt();
@@ -302,6 +304,7 @@ const FLOW_CSS=`
 .fl-lv{text-align:center;font-weight:800;font-size:18px}
 .fl-dots{display:flex;gap:5px;justify-content:center;margin:4px 0}.fl-dots i{width:14px;height:14px;border-radius:50%;background:#e5e7eb;border:2px solid #c4b5fd}.fl-dots i.d{background:#22c55e;border-color:#15803d}.fl-dots i.c{border-color:#f59e0b;background:#fde68a}
 .fl-ear{font-size:30px;min-width:90px}
+.fl-cmp{margin-top:12px}.fl-cmp>b{display:block;color:#4338ca;margin-bottom:4px}
 .fl-mind{background:linear-gradient(180deg,#fff7ed,#eef2ff);border:3px solid #c7d2fe;border-radius:24px;padding:10px 8px 14px;margin:10px 0}
 .fl-mind .fl-mhead{color:#3730a3}.fl-mind .fl-bar{border-color:#c7d2fe}
 .fl-leg{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin:2px 6px;color:#4338ca}
