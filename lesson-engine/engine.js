@@ -10,7 +10,8 @@ const STK=IDS.map((id,i)=>({id,e:LESSON.stk[i][0],n:LESSON.stk[i][1],h:HINT[id],
 const NT=LESSON.M?LESSON.M.length:0;
 const fresh=()=>({earned:[],counts:{aE:0,aH:0,bE:0,bH:0,cE:0,cH:0},explored:[],streak:0,hearts:3,fin:{}});
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(LESSON.key));if(s&&s.earned)S=Object.assign(fresh(),s);}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LESSON.key));if(s&&Array.isArray(s.earned)){S=Object.assign(fresh(),s);const f=fresh();   // a damaged saved field falls back to its fresh value
+  for(const k in f)if(S[k]==null||Array.isArray(f[k])!==Array.isArray(S[k])||typeof S[k]!==typeof f[k])S[k]=f[k];}}catch(e){}
 function save(){try{localStorage.setItem(LESSON.key,JSON.stringify(S));}catch(e){}}
 const has=id=>S.earned.includes(id);
 

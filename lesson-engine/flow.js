@@ -45,8 +45,10 @@ function lessonFlow(cfg){
   function guess(){
     stopAud();showHead(true);root.innerHTML=`<div class="fl-card"><h3>${T.guessT}</h3><p style="margin:2px 0">${T.guessP}</p><div id="flPre"></div></div>`;
     preTest('flPre',cfg.pre,Object.assign({},T.pre,{done:T.guessDone}));
-    const obs=new MutationObserver(()=>{if($('flPre')&&$('flPre').querySelector('.done')){obs.disconnect();F.pre=true;save();
-      $('flPre').insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><button class="big g" id="flToMap">${T.toMap}</button></div>`);$('flToMap').onclick=()=>{map();top();};}});
+    // the map button whenever the guess is finished: also when it was finished before (preTest then shows 'done' at once) and after 'play again'
+    const toMap=()=>{const p=$('flPre');if(!p||!p.querySelector('.done')||$('flToMap'))return;F.pre=true;save();
+      p.insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><button class="big g" id="flToMap">${T.toMap}</button></div>`);$('flToMap').onclick=()=>{obs.disconnect();map();top();};};
+    const obs=new MutationObserver(toMap);toMap();
     obs.observe($('flPre'),{childList:true,subtree:true});
   }
 
