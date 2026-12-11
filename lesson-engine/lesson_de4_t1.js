@@ -210,6 +210,7 @@ const PRE=[
  ['Guess! When do you say <b>Tschüs!</b>?','when you leave 👋',['when you meet someone','when you say thank you','when you are hungry'],'Tschüs = bye! Hallo = hi!']];
 if(DEMO)PRE.push(['Guess! <b>Woher kommst du?</b> means...','Where are you from?',['How old are you?','Where do you live?','What is your name?'],'woher = from where. Ich komme aus Ägypten!'],
  ['Guess! <b>Mein Freund ist lustig.</b> My friend is...','😄 funny',['🧠 clever','🏃 sporty','🧁 cute'],'lustig = funny. witzig is funny too!']);
+const ENG=t=>`<i class="en">(${t})</i>`;   // English meaning next to every German line on the explanation cards
 //#full
 const DE=w=>`<span class="w ${w[1]}">${w[1]} ${w[0]}</span>`;
 //#endfull
@@ -220,38 +221,38 @@ const BR=[
   L:[['🌅','<b>Hello:</b> Hallo! · Guten Morgen! (morning) · Guten Tag! (day) · Guten Abend! (evening)'],
      ['🚪','<b>Bye:</b> Tschüs! · Bis später! (see you later) · Auf Wiedersehen!'],
      ['❓','<b>Wie?</b> how · <b>Was?</b> what · <b>Wer?</b> who · <b>Wo?</b> where · <b>Woher?</b> from where'],
-     ['🗣️','Wie heißt du? – Ich heiße Sara. · Woher kommst du? – Ich komme <b>aus</b> Ägypten. · Wo wohnst du? – Ich wohne <b>in</b> Kairo.'],
-     ['😊','Wie geht’s? – Danke, sehr gut / gut / prima / super / Klasse / schlecht 😞'],
-     ['✍️','<b>Verbs:</b> ich spiel<b>e</b> · du spiel<b>st</b> · er/sie spiel<b>t</b> · wir spiel<b>en</b>'],
-     ['⭐','<b>sein:</b> ich bin · du bist · er/sie ist · wir sind']]},
+     ['🗣️','Wie heißt du? '+ENG('What is your name?')+' – Ich heiße Sara. '+ENG('My name is Sara.')+' · Woher kommst du? '+ENG('Where are you from?')+' – Ich komme <b>aus</b> Ägypten. '+ENG('I come from Egypt.')+' · Wo wohnst du? '+ENG('Where do you live?')+' – Ich wohne <b>in</b> Kairo. '+ENG('I live in Cairo.')],
+     ['😊','Wie geht’s? '+ENG('How are you?')+' – Danke, sehr gut / gut / prima / super / Klasse '+ENG('Thanks, very good / good / great')+' · schlecht 😞 '+ENG('bad')],
+     ['✍️','<b>Verbs:</b> ich spiel<b>e</b> · du spiel<b>st</b> · er/sie spiel<b>t</b> · wir spiel<b>en</b> '+ENG('I play · you play · he/she plays · we play')],
+     ['⭐','<b>sein</b> '+ENG('to be')+': ich bin · du bist · er/sie ist · wir sind '+ENG('I am · you are · he/she is · we are')]]},
  {e:'🧑‍🤝‍🧑',t:'Freunde · Zahlen',c:'#10b981',d:'#047857',l:'#d1fae5',x:300,y:185,tip:'Hobby = verb at the END: Mein Hobby ist Gitarre spielen.',
   story:'You meet Tim. “Wer ist das?” asks Ollie. “Das ist Tim. Er ist zehn Jahre alt. Er ist sportlich und schlau!”',
   chain:[['❓','Wer ist das?'],['👦','Das ist Tim.'],['🎂','Er ist zehn.'],['⚽','Er spielt gern Fußball.']],
-  L:[['🎸','<b>Hobbys:</b> Karate machen 🥋 · Sport machen 🏃 · Tennis / Gitarre / Karten / Computerspiele spielen · telefonieren 📞 · lachen 😂'],
-     ['🗣️','Was ist dein Hobby? – Mein Hobby ist <b>Gitarre spielen</b>. · Was macht er? – Er macht Sport.'],
+  L:[['🎸','<b>Hobbys</b> '+ENG('hobbies')+': Karate machen 🥋 '+ENG('do karate')+' · Sport machen 🏃 '+ENG('do sport')+' · Tennis / Gitarre / Karten / Computerspiele spielen '+ENG('play tennis / the guitar / cards / computer games')+' · telefonieren 📞 '+ENG('talk on the phone')+' · lachen 😂 '+ENG('laugh')],
+     ['🗣️','Was ist dein Hobby? '+ENG('What is your hobby?')+' – Mein Hobby ist <b>Gitarre spielen</b>. '+ENG('My hobby is playing the guitar.')+' · Was macht er? '+ENG('What does he do?')+' – Er macht Sport. '+ENG('He does sport.')],
      ['🌟','<b>Friends are...</b> schlau 🧠 clever · sportlich 🏃 sporty · lustig / witzig 😄 funny · süß 🧁 cute · lieb 💕 kind'],
-     ['🎂','Wie alt bist du? – Ich bin neun Jahre alt.'],
+     ['🎂','Wie alt bist du? '+ENG('How old are you?')+' – Ich bin neun Jahre alt. '+ENG('I am nine years old.')],
      ['🔢','0 null · 1 eins · 2 zwei · 3 drei · 4 vier · 5 fünf · 6 sechs · 7 sieben · 8 acht · 9 neun · 10 zehn · 11 elf · 12 zwölf'],
      ['➕','<b>Numbers in maths:</b> + plus · − minus · = ist. 3 + 4 = 7 → <b>drei plus vier ist sieben.</b>']]},
 //#full
  {e:'🎒',t:'Schulsachen',c:'#3b82f6',d:'#1d4ed8',l:'#dbeafe',x:180,y:320,tip:'-e → die · Buch, Heft, Lineal → das · the rest → der',
   story:'Ollie opens your backpack. Three colours jump out: 🔵 der-words, 🟢 das-words and 🔴 die-words!',
   chain:[['🔴','-e → die'],['🟢','Buch Heft Lineal'],['🔵','rest → der']],
-  L:[['🔵','<b>der</b> (ein): '+SCH.filter(x=>x[1]=='der').map(x=>x[4]+' '+DE(x)).join(' ')],
-     ['🟢','<b>das</b> (ein): '+SCH.filter(x=>x[1]=='das').map(x=>x[4]+' '+DE(x)).join(' ')],
-     ['🔴','<b>die</b> (eine): '+SCH.filter(x=>x[1]=='die').map(x=>x[4]+' '+DE(x)).join(' ')],
-     ['🧺','<b>Many things:</b> always <b>die</b>. die Bücher · die Hefte · die Kulis · die Scheren'],
-     ['🗣️','Was ist das? – Das ist <b>ein</b> Heft. · Das ist <b>eine</b> Schere. · Das sind Hefte.'],
-     ['🔤','German extra letters: ä ö ü and <b>ß</b> (heißen)']]},
+  L:[['🔵','<b>der</b> (ein): '+SCH.filter(x=>x[1]=='der').map(x=>x[4]+' '+DE(x)+' '+ENG(x[3].replace(/ \((.*)\)/,', $1'))).join(' · ')],
+     ['🟢','<b>das</b> (ein): '+SCH.filter(x=>x[1]=='das').map(x=>x[4]+' '+DE(x)+' '+ENG(x[3].replace(/ \((.*)\)/,', $1'))).join(' · ')],
+     ['🔴','<b>die</b> (eine): '+SCH.filter(x=>x[1]=='die').map(x=>x[4]+' '+DE(x)+' '+ENG(x[3].replace(/ \((.*)\)/,', $1'))).join(' · ')],
+     ['🧺','<b>Many things:</b> always <b>die</b>. die Bücher · die Hefte · die Kulis · die Scheren '+ENG('the books · copybooks · pens · scissors')],
+     ['🗣️','Was ist das? '+ENG('What is this?')+' – Das ist <b>ein</b> Heft. '+ENG('This is a copybook.')+' · Das ist <b>eine</b> Schere. '+ENG('This is a pair of scissors.')+' · Das sind Hefte. '+ENG('These are copybooks.')],
+     ['🔤','German extra letters: ä ö ü and <b>ß</b> (heißen '+ENG('to be called')+')']]},
  {e:'🏫',t:'Meine Schule',c:'#ec4899',d:'#be185d',l:'#fce7f3',x:60,y:185,tip:'Nein? → kein (der, das) · keine (die, many)',
   story:'In the German school, Tim shows his timetable: “Mein Lieblingsfach ist Kunst. Ich finde Kunst toll!” You say: “Ich mag Musik!”',
   chain:[['📚','Fach'],['🤩','Ich finde ... toll'],['❤️','Ich mag ...'],['🚫','kein / keine']],
-  L:[['📚','<b>Fächer:</b> Deutsch 🇩🇪 · Englisch 🇬🇧 · Arabisch 🇪🇬 · Mathematik 🔢 · Musik 🎵 · Sport ⚽ · Sachkunde 🔬 · Kunst 🎨'],
-     ['⭐','Was ist dein <b>Lieblingsfach</b>? (favourite subject) – Mein Lieblingsfach ist Deutsch.'],
-     ['🤩','Wie findest du Mathe? – Ich finde Mathe 👍 <b>toll · cool · leicht</b> / 👎 <b>langweilig · schwer · blöd</b>'],
-     ['🔧','<b>finden:</b> ich finde · du findest · er/sie findet · wir finden · ihr findet'],
-     ['❤️','<b>mögen</b> (to like): ich mag · du magst · er/sie mag · wir mögen · ihr mögt. Ich mag Sport <b>nicht</b>.'],
-     ['🚫','<b>kein / keine:</b> Ist das ein Lineal? – Nein, das ist <b>kein</b> Lineal. · Nein, das ist <b>keine</b> Schere. · Wir haben <b>keine</b> Kulis.']]},
+  L:[['📚','<b>Fächer</b> '+ENG('school subjects')+': Deutsch 🇩🇪 · Englisch 🇬🇧 · Arabisch 🇪🇬 · Mathematik 🔢 · Musik 🎵 · Sport ⚽ · Sachkunde 🔬 · Kunst 🎨'],
+     ['⭐','Was ist dein <b>Lieblingsfach</b>? (favourite subject) – Mein Lieblingsfach ist Deutsch. '+ENG('My favourite subject is German.')],
+     ['🤩','Wie findest du Mathe? '+ENG('What do you think of maths?')+' – Ich finde Mathe 👍 <b>toll · cool · leicht</b> '+ENG('great · cool · easy')+' / 👎 <b>langweilig · schwer · blöd</b> '+ENG('boring · hard · silly')],
+     ['🔧','<b>finden</b> '+ENG('to find, to think')+': ich finde · du findest · er/sie findet · wir finden · ihr findet'],
+     ['❤️','<b>mögen</b> (to like): ich mag · du magst · er/sie mag · wir mögen · ihr mögt. Ich mag Sport <b>nicht</b>. '+ENG('I don’t like sport.')],
+     ['🚫','<b>kein / keine:</b> Ist das ein Lineal? – Nein, das ist <b>kein</b> Lineal. · Nein, das ist <b>keine</b> Schere. · Wir haben <b>keine</b> Kulis. '+ENG('Is that a ruler? – No, that is not a ruler. · No, that is not a pair of scissors. · We have no pens.')]]},
 //#endfull
 ];
 //#full
@@ -321,6 +322,7 @@ const LEARN=`<style>
 .w{display:inline-block;border-radius:10px;padding:1px 7px;margin:2px 1px;font-weight:800;color:#fff}.w.der{background:#2563eb}.w.das{background:#16a34a}.w.die{background:#dc2626}
 .txt{background:#fffbeb;border:2px dashed #fcd34d;border-radius:12px;padding:8px;margin-bottom:8px;font-weight:600;line-height:1.5}
 .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fl-steps{grid-template-columns:repeat(5,minmax(0,1fr))!important}.fl-steps button{font-size:12px!important}
+i.en{font-style:normal;color:#64748b;font-weight:600;font-size:.88em}html.dk i.en{color:#94a3b8}
 .fl-fb{background:linear-gradient(160deg,#fef3c7,#fce7f3)!important;justify-content:center;text-align:center!important;align-items:center!important}.fl-fb .tx{font-size:22px;font-weight:700;line-height:1.5;color:#7c2d12}.fl-fb .tx b{color:#9d174d}.fl-ff .fl-fct{font-size:26px}.bin h4{margin:2px 0}
 .play{border:3px solid #fcd34d;background:#fff;border-radius:14px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;color:#92400e}.play.on{background:#92400e;color:#fff}
 </style>

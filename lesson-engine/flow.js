@@ -51,7 +51,7 @@ function lessonFlow(cfg){
   }
 
   // ---------- 2) the journey map ----------
-  function map(){
+  function map(){F.at=null;save();
     showHead(true);if(cfg.mind)return mind();
     stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
@@ -288,13 +288,15 @@ function lessonFlow(cfg){
     labDone('L'+i);if(typeof confetti==='function')confetti();
     const n=i+1;
     if(n<LS.length&&!LS[n].locked){lesson(n,0,`${T.lDone(LS[i].t)}<br>${T.nextL(LS[n].e+' '+LS[n].t)}`);top();return;}
-    stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p>${(n>=LS.length||LS[n].locked)&&cfg.final?`<button class="big o" id="flFin">${T.final}</button> `:''}<button class="big g" id="flMap">${T.back}</button></div>`;
+    F.at=null;save();stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p>${(n>=LS.length||LS[n].locked)&&cfg.final?`<button class="big o" id="flFin">${T.final}</button> `:''}<button class="big g" id="flMap">${T.back}</button></div>`;
     if($('flFin'))$('flFin').onclick=()=>cfg.final();
     $('flMap').onclick=()=>{map();top();};
   }
 
   window.__flow={guess,map,lesson,finish,F,LS};   // test hook
-  if(!F.pre)guess();else map();
+  // a reload (page refreshed, app reopened, preview updated) goes back to the lesson step the student was on, not to the map
+  const at=F.at;
+  if(!F.pre)guess();else if(at&&LS[at[0]]&&!LS[at[0]].locked&&open(at[0])&&at[1]>=0&&at[1]<STEPS.length)lesson(at[0],at[1]);else map();
 }
 const FLOW_CSS=`
 .fl-card{background:#fff;border:3px solid #fbcfe8;border-radius:22px;padding:12px;margin:10px 0}
