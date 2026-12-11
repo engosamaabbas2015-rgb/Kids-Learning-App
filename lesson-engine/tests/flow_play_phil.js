@@ -25,8 +25,11 @@ const [file,shots]=process.argv.slice(2);
   if(L===0)await pg.screenshot({path:shots+'/2_explain.png'});
   await pg.click('#flNext');await pg.waitForTimeout(300);
   // recall: open every card
-  const nrc=await pg.$$eval('.fl-rc',x=>x.length);for(let k=0;k<nrc;k++)await pg.click('.fl-rc.hid',{force:true});
-  if(L===0)await pg.screenshot({path:shots+'/3_recall.png'});
+  // flashcards: flip each, first one 'again' once, then 'I knew it' until the deck is empty
+  for(let k=0;k<30&&await pg.$('.fl-fc');k++){if(L===0&&k===0)await pg.screenshot({path:shots+'/3_card_front.png'});
+   await pg.click('.fl-fc');await pg.waitForTimeout(550);if(L===0&&k===0)await pg.screenshot({path:shots+'/3_card_back.png'});
+   await pg.click(k===0?'#flFcNo':'#flFcOk');}
+  if(L===0){console.log('cards:',await pg.evaluate(()=>$('flFc').innerText.trim()));await pg.screenshot({path:shots+'/3_recall.png'});}
   await pg.click('#flNext');await pg.waitForTimeout(300);
   const items=await pg.evaluate(L=>__flow.LS[L].sort.items.map(x=>[x[0],x[1]]),L);
   for(const [t,j] of items){await pg.locator('#flSort .chips button',{hasText:t}).first().click({force:true});await pg.locator('#flSort .bin').nth(j).click({force:true});}

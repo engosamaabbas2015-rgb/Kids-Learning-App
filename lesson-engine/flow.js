@@ -31,7 +31,7 @@ function lessonFlow(cfg){
     left:n=>`Cards left: ${n}`,now:'Now tap the right box 👇',first:'Tap a card first 👆',sortDone:'📦 All sorted!',
     lDone:(t)=>`🎉 ${t} geschafft! (done)`,nextL:(t)=>`Now: ${t}`,allDone:'🏆 All lessons done! Super!',allP:'Play the Challenge tab and collect your stickers.',
     final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
-    next2:'Continue',pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
+    next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(i===0||isDone(i-1)||isDone(i));
   let aud=null,raf=0;
@@ -203,15 +203,35 @@ function lessonFlow(cfg){
     draw();
   }
 
-  // 3b') recall: the lesson's chain + its cards hidden: remember, then tap to check (retrieval practice)
+  // 3b') recall = flashcards: the lesson's chain, then a deck of its cards one at a time. Front = the term (card starts with <b>term</b>)
+  //   or the card with its bold words blanked (cloze); L.flash=[[frontHtml,backHtml,icon?],...] replaces the cards as the deck; tap flips to the full card. «I knew it» removes it, «Again» puts it back at the end.
+  function fcFront(t){const m=t.match(/^\s*<b>(.*?)<\/b>/);
+    if(m)return `<div class="fl-fct">${m[1].replace(/[:：]\s*$/,'')}</div><div class="fl-fcq">${T.fcWhat}</div>`;
+    if(/<b>/.test(t))return `<div class="fl-fcz">${t.replace(/<b>.*?<\/b>/g,'<u class="fl-gap">؟؟؟</u>')}</div><div class="fl-fcq">${T.fcGap}</div>`;
+    const w=t.replace(/<[^>]+>/g,'').split(/\s+/);return `<div class="fl-fcz">${w.slice(0,6).join(' ')} …</div><div class="fl-fcq">${T.fcRest}</div>`;}
   function recall(L){
+    const C=L.flash?L.flash.map(f=>({ic:f[2]||'',f:`<div class="fl-fct">${f[0]}</div>`,b:f[1]})):(L.cards||[]).map(c=>({ic:c[0],f:fcFront(c[1]),b:c[1]}));let deck=C.map((_,i)=>i),known=0,first=0;
     $('flBody').innerHTML=`<p style="margin:2px 0;font-weight:700">${T.recallP}</p>`
      +(L.chain?`<div class="chain fl-chain"><b>${T.chainT}</b><div>${L.chain.map((c,k)=>(k?`<i>${U.dir=='rtl'?'◀':'▶'}</i>`:'')+`<div>${c[0]}<small>${c[1]}</small></div>`).join('')}</div></div>`:'')
-     +(L.cards||[]).map((c,i)=>`<div class="leaf hid fl-rc" style="--bc:${L.c}"><span class="ic">${c[0]}</span><span class="tx">${c[1]}</span></div>`).join('')
+     +`<div id="flFc"></div>`
      +(L.compare?`<div class="fl-cmp"><b>${T.cmpT||'⚖️'}</b>${L.compare}</div>`:'')
-     +`<div class="prog" id="flRcN"></div><div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
-    const cs=[...$('flBody').querySelectorAll('.fl-rc')],cnt=()=>{$('flRcN').textContent=T.left(cs.filter(c=>c.classList.contains('hid')).length);};
-    cs.forEach(c=>c.onclick=()=>{c.classList.remove('hid');cnt();});cnt();
+     +`<div class="fl-next"><button class="big g" id="flNext">${T.next}</button></div>`;
+    const box=$('flFc');
+    function draw(){
+      if(!deck.length){box.innerHTML=`<div class="fl-fcdone">${T.fcDone(first,C.length)}</div><div class="fl-next"><button class="big gr" id="flFcRe">${T.again}</button></div>`;
+        $('flFcRe').onclick=()=>{deck=C.map((_,i)=>i);known=0;first=0;seen.clear();draw();};return;}
+      const i=deck[0],c=C[i];
+      box.innerHTML=`<div class="fl-fcn">${T.fcN(known+1,C.length)}</div>
+       <div class="fl-fc" style="--bc:${L.c}" tabindex="0" role="button" aria-label="${T.fcTap}"><div class="fl-fcin">
+        <div class="fl-face fl-ff"><span class="ic">${c.ic}</span>${c.f}<small>${T.fcTap}</small></div>
+        <div class="fl-face fl-fb"><span class="ic">${c.ic}</span><div class="tx">${c.b}</div></div></div></div>
+       <div class="fl-fcbtn" style="visibility:hidden"><button class="big gr" id="flFcNo">${T.fcAgainB}</button> <button class="big g" id="flFcOk">${T.fcKnow}</button></div>`;
+      const fc=box.querySelector('.fl-fc'),flip=()=>{fc.classList.toggle('flip');box.querySelector('.fl-fcbtn').style.visibility='visible';};
+      fc.onclick=flip;fc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};
+      $('flFcOk').onclick=()=>{if(!seen.has(i))first++;deck.shift();known++;draw();};
+      $('flFcNo').onclick=()=>{seen.add(i);deck.push(deck.shift());draw();};
+    }
+    const seen=new Set();draw();
     $('flNext').onclick=()=>go(nextOf('recall'));
   }
 
@@ -321,6 +341,18 @@ const FLOW_CSS=`
 .fl-ctr{transform-box:fill-box;transform-origin:center}
 .leaf.hid .tx{filter:blur(7px);user-select:none}.fl-rc{cursor:pointer}
 .fl-chain b{display:block;width:100%;text-align:center;font-size:14px;margin-bottom:4px}.fl-chain>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.fl-fcn{text-align:center;font-weight:700;font-size:14px;color:#475569;margin:10px 0 4px}
+.fl-fc{perspective:1000px;cursor:pointer;outline:none;margin:4px 0}
+.fl-fcin{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.fl-fc.flip .fl-fcin{transform:rotateY(180deg)}
+.fl-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2px solid var(--bc);border-radius:16px;padding:16px 14px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 2px 8px #0001}
+.fl-fb{transform:rotateY(180deg);text-align:start;align-items:stretch;font-size:16.5px;line-height:1.7}.fl-fb .ic{align-self:center}
+.fl-face .ic{font-size:30px;line-height:1}.fl-fct{font-size:22px;font-weight:800}.fl-fcz{font-size:17px;line-height:1.8}.fl-fcq{font-weight:700;color:#64748b;font-size:15px}
+.fl-face small{color:#94a3b8;font-weight:600;font-size:13px}
+.fl-gap{text-decoration:none;background:#e0e7ff;color:#4338ca;border-radius:6px;padding:0 8px;font-weight:800}
+.fl-fcbtn{text-align:center;margin-top:10px}.fl-fcdone{text-align:center;font-size:19px;font-weight:800;margin:14px 0 4px}
+html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
+@media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
 `;
 
