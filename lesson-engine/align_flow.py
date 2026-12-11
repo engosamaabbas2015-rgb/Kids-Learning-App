@@ -24,10 +24,17 @@ for key,segs in S.items():
     if ONLY and key not in ONLY:continue
     mp3=f'{aud}/{key}.mp3'
     dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp3]))
-    b64=base64.b64encode(open(mp3,'rb').read()).decode()
-    res=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.cloudflare.com/client/v4/accounts/{ACC}/ai/run/@cf/openai/whisper-large-v3-turbo',
-        json.dumps(dict({'audio':b64},**({'language':'ar'} if ARABIC else {}))).encode(),{'Content-Type':'application/json','Authorization':'Bearer x'}),timeout=300))['result']
-    r=[w for sg in res['segments'] if sg.get('avg_logprob',0)>-1.5 for w in sg['words']]   # drop hallucinated tails
+    # long clips: whisper can skip a whole stretch and hallucinate a tail, so transcribe in ~45 s pieces cut at silences
+    sil=[float(x) for x in re.findall(r'silence_end: ([0-9.]+)',subprocess.run(['ffmpeg','-hide_banner','-i',mp3,'-af','silencedetect=n=-40dB:d=0.6','-f','null','-'],capture_output=True,text=True).stderr)]
+    cuts=[0.0]
+    for t in sil:
+        if t-cuts[-1]>=45 and dur-t>=10:cuts.append(t-0.3)
+    cuts.append(dur);r=[]
+    for c0,c1 in zip(cuts,cuts[1:]):
+        part=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-ss',str(c0),'-to',str(c1),'-i',mp3,'-f','mp3','-'],capture_output=True).stdout
+        res=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.cloudflare.com/client/v4/accounts/{ACC}/ai/run/@cf/openai/whisper-large-v3-turbo',
+            json.dumps(dict({'audio':base64.b64encode(part).decode()},**({'language':'ar'} if ARABIC else {}))).encode(),{'Content-Type':'application/json','Authorization':'Bearer x'}),timeout=300))['result']
+        r+=[dict(w,start=w['start']+c0) for sg in res['segments'] if sg.get('avg_logprob',0)>-1.5 for w in sg['words']]   # drop hallucinated tails
     W=[(w,i) for i,(_,t) in enumerate(segs) for w in t.split()]
     a=[nz(w) for w,_ in W];b=[nz(x['word']) for x in r]
     T=[None]*len(W)
