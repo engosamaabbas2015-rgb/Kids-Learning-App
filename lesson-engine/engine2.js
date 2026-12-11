@@ -19,8 +19,8 @@ function makePractice(boxId,keyBase,bank){
     });
   }
   function paint(){
-    box.querySelectorAll('.lv button').forEach((b,i)=>{const f=S.fin[fk(LV[i])];b.textContent=lvLab[i]+(f&&f.m?' ✅':'');});
-    const f=S.fin[fk(lv)];if(!f)return;
+    box.querySelectorAll('.lv button').forEach((b,i)=>{const f=FIN&&S.fin[fk(LV[i])];b.textContent=lvLab[i]+(f&&f.m?' ✅':'');});
+    const f=FIN&&S.fin[fk(lv)];if(!f||!sets[lv])return;   // saved finite-mode progress from an older version must not break a non-finite build
     fp.innerHTML=`<span>${U.fq(Math.min(f.d.length+1,f.n),f.n)}</span><span class="dots">${sets[lv].map((_,i)=>`<i class="${f.d.includes(i)?'d':i===ci?'c':''}"></i>`).join('')}</span>`;
   }
   function showDone(){
