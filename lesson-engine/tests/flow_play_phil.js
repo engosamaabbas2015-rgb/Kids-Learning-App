@@ -51,6 +51,11 @@ const [file,shots]=process.argv.slice(2);
  }
  await pg.waitForTimeout(400);await pop();
  await pg.screenshot({path:shots+'/6_end.png'});
+ if(await pg.$('#flFin')){await pg.click('#flFin');await pg.waitForTimeout(300);console.log('final button opens:',await pg.evaluate(()=>document.querySelector('section.on').id));
+   await pg.screenshot({path:shots+'/8_challenge.png'});await pg.click('#chal .backL');}
+ console.log('nav visible:',await pg.evaluate(()=>getComputedStyle($('nav')).display));
+ await pg.click('#hStk');await pg.waitForTimeout(300);console.log('sticker pill opens:',await pg.evaluate(()=>document.querySelector('section.on').id));
+ await pg.screenshot({path:shots+'/9_stickers.png'});await pg.click('#stk .backL');
  await pg.evaluate(()=>__flow.map());await pg.waitForTimeout(300);
  await pg.locator('.fl-mind').screenshot({path:shots+'/7_map_after.png'});
  console.log('earned',await pg.evaluate(()=>S.earned.join(',')),'stars',await pg.evaluate(()=>JSON.stringify(S.flow.stars)));

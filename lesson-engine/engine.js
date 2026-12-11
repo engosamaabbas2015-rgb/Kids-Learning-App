@@ -5,6 +5,7 @@ const IDS=['first','aE','aH','bE','bH','cE','cH','explorer','s5','s10','crown','
 const SN=LESSON.secs.map(s=>s.short||s.h);
 const HINT={first:U.m1,aE:U.mE(SN[0]),aH:U.mH(SN[0]),bE:U.mE(SN[1]),bH:U.mH(SN[1]),cE:U.mE(SN[2]),cH:U.mH(SN[2]),explorer:LESSON.mX||U.mX,s5:U.m5,s10:U.m10,crown:U.mC,collector:U.mAll};
 if(LESSON.finite){HINT.aE=U.fE(SN[0]);HINT.aH=U.fH(SN[0]);HINT.bE=U.fE(SN[1]);HINT.bH=U.fH(SN[1]);HINT.cE=U.fE(SN[2]);HINT.cH=U.fH(SN[2]);}
+Object.assign(HINT,LESSON.stkHint||{});   // e.g. lesson-flow courses earn section stickers in the flow
 const STK=IDS.map((id,i)=>({id,e:LESSON.stk[i][0],n:LESSON.stk[i][1],h:HINT[id],c:COL[i]}));
 const NT=LESSON.M?LESSON.M.length:0;
 const fresh=()=>({earned:[],counts:{aE:0,aH:0,bE:0,bH:0,cE:0,cH:0},explored:[],streak:0,hearts:3,fin:{}});
@@ -30,7 +31,7 @@ $('secs').innerHTML=sec('learn',LESSON.learnHTML,1)
 
 function hud(){
   $('hHearts').textContent='❤️'.repeat(S.hearts)+'🤍'.repeat(3-S.hearts);
-  $('hStreak').textContent='🔥 '+ar(S.streak);$('hStk').textContent='⭐ '+ar(S.earned.length)+'/'+ar(12);drawStickers();
+  $('hStreak').textContent='🔥 '+ar(S.streak);$('hStk').textContent=(LESSON.flowNav?U.stkT+' ':'⭐ ')+ar(S.earned.length)+'/'+ar(12);drawStickers();
 }
 function discHTML(s,x){return `<div class="disc ${x||''}" style="background:radial-gradient(circle at 35% 30%,${s.c[0]},${s.c[1]})">${s.e}</div>`;}
 function drawStickers(){
@@ -38,7 +39,7 @@ function drawStickers(){
     if(!got&&S.counts[s.id]!==undefined){if(LESSON.finite){const f=S.fin['p'+s.id[0].toUpperCase()+s.id[1]];p=f&&f.n?` (${ar(f.d.length)}/${ar(f.n)})`:'';}else p=` (${ar(S.counts[s.id])}/${ar(3)})`;}
     if(!got&&s.id=='explorer'&&NT)p=` (${ar(S.explored.length)}/${ar(NT)})`;
     return `<div class="st ${got?'':'locked'}">${discHTML(s).replace('</div>',got?'</div>':'<span class="lock">🔒</span></div>')}${s.n}<small>${s.h}${p}</small></div>`;}).join('');
-  if(LESSON.finite&&$('medalBox'))$('medalBox').innerHTML=`<h3 style="margin:14px 0 6px">${U.medT}</h3><div class="medals">`+LESSON.secs.map((sc,i)=>['E','H','X'].map((l,j)=>{const f=S.fin['p'+'ABC'[i]+l],on=f&&f.m;return `<div class="md ${on?'on':''}"><span>${['🥉','🥈','🥇'][j]}</span><small>${SN[i]}<br>${U.lvn[j]}</small></div>`;}).join('')).join('')+'</div>';
+  if(LESSON.finite&&!LESSON.flowNav&&$('medalBox'))$('medalBox').innerHTML=`<h3 style="margin:14px 0 6px">${U.medT}</h3><div class="medals">`+LESSON.secs.map((sc,i)=>['E','H','X'].map((l,j)=>{const f=S.fin['p'+'ABC'[i]+l],on=f&&f.m;return `<div class="md ${on?'on':''}"><span>${['🥉','🥈','🥇'][j]}</span><small>${SN[i]}<br>${U.lvn[j]}</small></div>`;}).join('')).join('')+'</div>';
 }
 const Q=[];let showing=false;
 function popup(html,cf){Q.push({html,cf});if(!showing)nextPop();}
@@ -86,6 +87,19 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.t=='chal'&&!CH.started)startChal();
   window.scrollTo({top:0,behavior:'smooth'});
 });
+function showSec(t){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==t));
+  if(t=='chal'&&!CH.started)startChal();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// LESSON.flowNav: the lesson flow (flow.js) is the whole lesson: no tabs; stickers open from the header pill; the challenge opens from the flow
+if(LESSON.flowNav){
+  $('nav').style.display='none';
+  const p=$('hStk');p.setAttribute('role','button');p.tabIndex=0;p.classList.add('pbtn');p.onclick=()=>showSec('stk');p.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')showSec('stk');};
+  ['stk','chal'].forEach(id=>{$(id).insertAdjacentHTML('afterbegin',`<button class="big gr backL">${LESSON.backT||'⬅'}</button>`);$(id).querySelector('.backL').onclick=()=>showSec('learn');});
+  const st=document.createElement('style');st.textContent='.pill.pbtn{cursor:pointer;background:#fde68a;color:#78350f;box-shadow:0 3px 0 #b45309}.backL{margin-bottom:10px;font-size:16px;min-height:44px}';document.head.appendChild(st);
+}
 // ----- optional timeline in the Learn tab (needs #tl #tcard #learnProg in learnHTML) -----
 function drawTL(){
   if(!NT||!$('tl'))return;

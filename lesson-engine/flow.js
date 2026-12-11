@@ -2,7 +2,7 @@
 // Guess → journey map → per lesson: explain (narration with read-along highlight) → listen → boxes → questions Easy/Medium/Hard → next lesson.
 // Medium and Hard have "Skip to the next lesson". Progress is saved in S.flow. Lessons call nothing else: lessonFlow(cfg) does it all.
 // cfg={root:'id', pre:[[q,ans,[wrongs],reveal]], intro:'AUDIO key', lessons:[L...], txt:{...optional}}
-// Options: cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
+// Options: cfg.final = fn opening the final challenge (trophy node + end screen), cfg.stk = [[lesson indexes],'stickerId',level] awarded when that level is done in all of them, cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
 //   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
 // L={e,t,sub,c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
 //    hear:[[phrase,'AUDIO key']], sort:{bins:[...],items:[[text,bin,why]]}, q:{E:[gen],H:[gen],X:[gen]}, locked:'html (demo)'}
@@ -82,7 +82,7 @@ function lessonFlow(cfg){
       <g class="fl-ctr"><circle cx="${CX}" cy="${CY}" r="46" fill="url(#flcg)" stroke="#fff" stroke-width="4"/><text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="24">${M.center.e}</text>
        <text x="${CX}" y="${CY+12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l1}</text><text x="${CX}" y="${CY+27}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l2}</text></g>
       <g class="fl-mn ${F.pre?'ok':'cur'}" id="flGuess" tabindex="0" role="button" aria-label="${T.guessT}"><circle cx="${CX}" cy="32" r="26" fill="#f3e8ff" stroke="#a855f7" stroke-width="4"/><text x="${CX}" y="41" text-anchor="middle" font-size="24">${F.pre?'✅':'🔮'}</text></g>
-      <g class="fl-mn ${nd===LS.length?'ok':'lock'}"><circle cx="${CX}" cy="410" r="24" fill="#fef3c7" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}" stroke-width="4"/><text x="${CX}" y="419" text-anchor="middle" font-size="22">🏆</text></g>
+      <g class="fl-mn ${nd===LS.length?'ok cur':'lock'}" id="flFinal" tabindex="0" role="button" aria-label="${T.final}"><circle cx="${CX}" cy="410" r="24" fill="#fef3c7" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}" stroke-width="4"/><text x="${CX}" y="419" text-anchor="middle" font-size="22">🏆</text></g>
       ${LS.map((L,i)=>{const s=st(i),tl=wrap(L.t),bx=L.x-64,by=L.y-40;
         const bxc=L.x>CX?bx+112:bx+16,badge=`<circle cx="${bxc}" cy="${by+16}" r="12" fill="${s==='lock'?'#94a3b8':L.c}" stroke="#fff" stroke-width="2.5"/><text x="${bxc}" y="${by+21}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${ar(i+1)}</text>`;
         const sub=s==='ok'?(stars(i)||'✅'):s==='cur'?T.start:s==='lock'?'🔒':'';
@@ -95,6 +95,7 @@ function lessonFlow(cfg){
      ${cur>=0?`<div class="fl-next"><button class="big g" id="flGo">${(F.reach&&F.reach[cur]?T.cont:(T.go||T.start))} ${ar(cur+1)}) ${LS[cur].t}</button></div>`:''}</div><div id="flMsg"></div>`;
     const tap=(g,f)=>{g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};};
     tap($('flGuess'),guess);
+    tap($('flFinal'),()=>{if(nd<LS.length){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();});
     if($('flGo'))$('flGo').onclick=()=>{lesson(cur,0);top();};
     root.querySelectorAll('.fl-mn[data-i]').forEach(g=>tap(g,()=>{const i=+g.dataset.i;
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
@@ -230,7 +231,8 @@ function lessonFlow(cfg){
       let i=0,first=0;
       function draw(){
         const box=$('flBody');if(!box)return;
-        if(i>=qs.length){const s=first;F.score=F.score||{};F.score[LI+'_'+lv]=s;save();
+        if(i>=qs.length){const s=first;F.score=F.score||{};F.score[LI+'_'+lv]=s;F.lvd=F.lvd||{};F.lvd[LI+'_'+lv]=1;save();
+          (cfg.stk||[]).forEach(([ids,key,l])=>{if(l===lv&&ids.every(k=>F.lvd[k+'_'+l]))award(key);});   // section stickers: level done in every lesson of the group
           box.innerHTML=`<div class="fl-lv">${T.lv[lv]}</div><div class="done" style="text-align:center;font-size:20px">${s>=qs.length-1?'🌟':'👍'} ${T.lvDone(s,qs.length)}</div>
            <div class="fl-next">${lv<2?`<button class="big g" id="flNext">${T.nextLv}</button>`:''}</div>`;
           if(lv<2)$('flNext').onclick=()=>{lv++;level();top();};else finish();return;}
@@ -258,7 +260,8 @@ function lessonFlow(cfg){
     labDone('L'+i);if(typeof confetti==='function')confetti();
     const n=i+1;
     if(n<LS.length&&!LS[n].locked){lesson(n,0,`${T.lDone(LS[i].t)}<br>${T.nextL(LS[n].e+' '+LS[n].t)}`);top();return;}
-    stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p><button class="big g" id="flMap">${T.back}</button></div>`;
+    stopAud();root.innerHTML=`<div class="fl-card" style="text-align:center"><h2>${n<LS.length?T.lDone(LS[i].t):T.allDone}</h2><p>${n<LS.length?LS[n].locked:T.allP}</p>${n>=LS.length&&cfg.final?`<button class="big o" id="flFin">${T.final}</button> `:''}<button class="big g" id="flMap">${T.back}</button></div>`;
+    if($('flFin'))$('flFin').onclick=()=>cfg.final();
     $('flMap').onclick=()=>{map();top();};
   }
 
