@@ -30,7 +30,7 @@
   // Header home button
   const hudEl=document.querySelector('header .hud');
   if(hudEl&&!document.getElementById('homeBtn')){
-    const a=document.createElement('a');a.id='homeBtn';a.className='pill';a.href='index.html';a.textContent='🏠 الدروس';
+    const a=document.createElement('a');a.id='homeBtn';a.className='pill';a.href='index.html';a.textContent=(typeof LESSON==='undefined'||String(LESSON.ui||'ar_f').startsWith('ar'))?'🏠 الصفحة الرئيسية':'🏠 Home';
     hudEl.appendChild(a);
   }
 
