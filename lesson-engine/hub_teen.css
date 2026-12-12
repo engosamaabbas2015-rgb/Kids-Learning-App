@@ -1,0 +1,24 @@
+/* course hub, course.json "theme":"teen": the calm secondary-school look of flow.js cfg.theme='teen' */
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#f3f5f9;color:#1e293b;font-size:17px}
+header{background:#1c2541;box-shadow:none;border-radius:14px}
+h1{font-size:21px;font-weight:700}
+.pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-weight:600;font-size:15px}
+.edit-btn{font-weight:600}
+.unit{border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+.unit h2{color:#1c2541;font-size:19px}
+.lcard{border-radius:12px;border:1px solid #e2e8f0;background:#fff;box-shadow:none}
+.lcard .emo{border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc}
+.lcard .lt{font-weight:700}
+.pbar-txt,.lcard .go{color:#1e3a8a;font-weight:700}
+.cp-card h2{color:#1c2541}
+.cp-btn{border-radius:10px;box-shadow:none;font-weight:700}
+@media (prefers-color-scheme:dark){
+  body{background:#0b1220;color:#e5e7eb}
+  header{background:#0f172a;border:1px solid #1f2937}
+  .unit{background:#111827;border-color:#1f2937}
+  .unit h2{color:#e2e8f0}
+  .lcard{background:#1f2937;border-color:#374151}
+  .lcard .emo{background:#111827;border-color:#374151}
+  .pbar-txt,.lcard .go{color:#93c5fd}
+  .cp-card h2{color:#e2e8f0}
+}

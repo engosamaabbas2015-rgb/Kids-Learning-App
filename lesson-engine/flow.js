@@ -296,9 +296,9 @@ function lessonFlow(cfg){
   }
 
   // header 🏠 Home: inside a lesson step, the sticker book or the challenge it goes back to this lesson's map first;
-  // only from the map itself does it leave for the course page (index.html)
+  // only from the map itself (or the opening guess) does it leave for the course page (index.html)
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#homeBtn');if(!a)return;
-    const sec=$(cfg.root).closest('section'),onMap=(!sec||sec.classList.contains('on'))&&root.querySelector('.fl-map,.fl-mind');
+    const sec=$(cfg.root).closest('section'),onMap=(!sec||sec.classList.contains('on'))&&root.querySelector('.fl-map,.fl-mind,#flPre');
     if(onMap)return;e.preventDefault();if(sec&&typeof showSec==='function')showSec(sec.id);map();top();},true);
   window.__flow={guess,map,lesson,finish,F,LS};   // test hook
   // a reload (page refreshed, app reopened, preview updated) goes back to the lesson step the student was on, not to the map

@@ -249,6 +249,9 @@ window.addEventListener('pageshow',render);
 '''
 
 out_html=TEMPLATE.replace('__TITLE__',title).replace('__COURSE_JSON__',course_json)
+if course.get('theme')=='teen':   # hub_teen.css = same font and colours as the lessons' teen theme
+    css=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hub_teen.css'),encoding='utf8').read()
+    out_html=out_html.replace('</head>','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">\n<style>\n'+css+'</style>\n</head>',1)
 out_file=os.path.join(out_dir,'index.html')
 open(out_file,'w',encoding='utf8').write(out_html)
 print('built',out_file,len(out_html),'bytes')
