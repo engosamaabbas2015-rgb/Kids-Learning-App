@@ -22,6 +22,7 @@ If Gemini returns 429 (daily quota), stop, keep the finished clips, tell Osama, 
    - Voice: Gemini only, Egyptian (see the Voice section). All 4 chapters are voiced with Gemini (audio committed in `voice/phil_u1..4`).
    - Source = the ministry book text (Osama attaches the chapter's .txt; text has PDF glyph errors like األ=الأ, ري=ير, عيل=على). Use its terms and definitions, but write ORIGINAL explanations, examples and questions. Never copy book exercises, images or long passages. Never use any teacher's videos, names or materials.
    - Chapters (ALL DONE, term 1 complete, live 2026-12-09): 1 التفكير الإنساني · 2 الفلسفة وطبيعة الموقف الفلسفي · 3 مبادئ المنطق: الحدود والقضايا · 4 الاستدلال. Price 149 EGP per term.
+   - **Lesson flow (LIVE on falsafa + falsafa-tagroba since 2026-12-12)**: all 4 chapters use `flow.js` like German, but with the chapter mind map kept, `theme:'teen'` (IBM Plex Sans Arabic, calm look; hub too via course.json `"theme":"teen"` + hub_teen.css), flashcards recall, `flowNav:true`. Narration `script_phil_uN_flow.json` (p0-p7, one Gemini clip per branch, `voice/phil_uN/p*.mp3`), aligned with `align_flow.py`. Before ANY preview/deploy run: `tests/flow_student_phil.js NEW OLD|- SHOTS`, `tests/flow_play_phil.js`, `tests/flow_review_phil.js`, `tests/flow_qcount.js`, `tests/contrast.js FILE dk|lt`.
 
 ## Course workflow (do not ask Osama which format: it is always the lesson game)
 ```
