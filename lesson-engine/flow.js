@@ -5,7 +5,7 @@
 // cfg.theme='teen': calm secondary-school look (flat buttons, thin borders, navy header, IBM Plex Sans Arabic, no bouncing).
 // Options: cfg.final = fn opening the final challenge (trophy node + end screen), cfg.stk = [[lesson indexes],'stickerId',level] awarded when that level is done in all of them, cfg.head = ids of intro blocks shown only on guess/map; L.compare = html shown under the recall cards ('don't mix them up'), cfg.steps (default ['explain','hear','boxes','quiz']; 'recall' = blurred cards + chain to remember), cfg.mind={center:{e,l1,l2,c1,c2},legend:[a,b]}
 //   draws the map as a mind map (L.x,L.y = node position) instead of the journey path; cfg.stop = extra words never lit; cfg.txt.pre = guess texts.
-// L={e,t,sub,grp (optional group header shown on the journey map above its first stop, e.g. 'Lesson 1 · Real numbers'), num (optional stop label, e.g. '1.2'),c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
+// L={e,t,sub,unit (optional: stops with the same unit string sit under one tappable unit bar; only the open unit shows its stops), grp (optional group header shown on the journey map above its first stop, e.g. 'Lesson 1 · Real numbers'), num (optional stop label, e.g. '1.2'),c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
 //    hear:[[phrase,'AUDIO key']], sort:{bins:[...],items:[[text,bin,why]]}, q:{E:[gen],H:[gen],X:[gen]}, locked:'html (demo)'}
 // word normaliser for read-along matching (Latin + Arabic). align_flow.py has the same rules.
 function flNz(t){
@@ -56,16 +56,20 @@ function lessonFlow(cfg){
   function map(){F.at=null;save();
     showHead(true);if(cfg.mind)return mind();
     stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
+    const OU=F.ou!==undefined?F.ou:(LS[cur>=0?cur:0]||{}).unit;   // units (L.unit): only the open unit shows its stops; tap a unit bar to open or close it
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
      <div class="fl-bar"><i style="width:${Math.round(100*nd/LS.length)}%"></i></div>
      <div class="fl-st start ${F.pre?'ok':''}"><button class="fl-node" id="flGuess" style="--c:#a855f7;--l:#f3e8ff">🔮</button><div class="fl-lab"><b>${T.guessT.replace(/^\S+\s/,'')}</b><small>${F.pre?'✅':''}</small></div></div>
      ${LS.map((L,i)=>{const st=isDone(i)?'ok':open(i)?(i===cur?'cur':'open'):'lock';
-       return (L.grp&&(i===0||LS[i-1].grp!==L.grp)?`<div class="fl-grp" style="--c:${L.c}">${L.grp}</div>`:'')+`<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
+       const uHead=L.unit&&(i===0||LS[i-1].unit!==L.unit),uOn=L.unit===OU,uL=LS.filter(x=>x.unit===L.unit),uD=LS.filter((x,k)=>x.unit===L.unit&&isDone(k)).length;
+       const body=(L.grp&&(i===0||LS[i-1].grp!==L.grp)?`<div class="fl-grp" style="--c:${L.c}">${L.grp}</div>`:'')+`<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
         <span class="fl-num">${L.num||i+1}</span>${st==='lock'?'🔒':L.e}${i===cur?'<span class="fl-owl">🦉</span>':''}</button>
-        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`;}).join('')}
+        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`;
+       return (uHead?`<button class="fl-unit${uOn?' on':''}" data-u="${L.unit}" style="--c:${L.d}" aria-expanded="${uOn}"><b>${L.unit}</b><span>${uL.every(x=>x.locked)?'🔒 ':uD+' / '+uL.length+' '}${uOn?'▾':'▸'}</span></button>`:'')+(L.unit&&!uOn?'':body);}).join('')}
      <div class="fl-path ${LS.length%2?'r':'l'}"></div><div class="fl-st end ${nd>=NOPEN()?'ok cur':''}"><button class="fl-node" id="flFinal" style="--c:#f59e0b;--l:#fef3c7" aria-label="${T.final}">🏆</button><div class="fl-lab"><b>${T.final}</b>${nd>=NOPEN()&&cfg.final?'<span class="fl-stars"><em>'+T.start+'</em></span>':''}</div></div></div>
      <div id="flMsg"></div>`;
     $('flGuess').onclick=guess;
+    root.querySelectorAll('.fl-unit').forEach(b=>b.onclick=()=>{F.ou=b.dataset.u===OU?'':b.dataset.u;save();map();});
     $('flFinal').onclick=()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();};
     root.querySelectorAll('.fl-node[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
@@ -310,6 +314,7 @@ const FLOW_CSS=`
 .fl-map{background:linear-gradient(180deg,#ecfeff,#fef3c7 60%,#fde68a);border:3px solid #fcd34d;border-radius:26px;padding:12px 10px 16px;margin:10px 0;position:relative;overflow:hidden}
 .fl-mhead{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#92400e;flex-wrap:wrap;gap:6px}.fl-mhead span{font-weight:800;font-size:14px;background:#fff;border-radius:999px;padding:3px 10px}
 .fl-bar{height:12px;background:#fff;border-radius:999px;margin:8px 0 6px;border:2px solid #fcd34d;overflow:hidden}.fl-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:999px;transition:width .6s}
+.fl-unit{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:52px;margin:12px 0 4px;padding:10px 16px;border-radius:16px;border:0;background:var(--c);color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:start;cursor:pointer;box-shadow:0 3px 0 #0003}.fl-unit span{font-size:14px;white-space:nowrap}.fl-unit:not(.on){filter:saturate(.55)}
 .fl-grp{margin:14px auto 2px;width:fit-content;max-width:100%;text-align:center;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;background:#fff;color:#1e293b;border:2px solid var(--c)}html.dk .fl-grp{background:#1e293b;color:#e2e8f0}
 .fl-st{display:flex;align-items:center;gap:12px;position:relative;z-index:1}.fl-st.r{flex-direction:row-reverse;text-align:right}.fl-st.start,.fl-st.end{justify-content:center}
 .fl-node{width:86px;height:86px;flex:none;border-radius:50%;border:5px solid var(--c);background:radial-gradient(circle at 35% 30%,#fff,var(--l));font-size:40px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;box-shadow:0 6px 0 var(--c);padding:0}

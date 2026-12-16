@@ -163,9 +163,11 @@ function numLine(box){
   draw();
 }
 const LOCKED=t=>`<div class="fb hint" style="text-align:center">🔜 <b>${t}</b> comes next, after the pilot lesson is approved.</div>`;
-const G1='Lesson 1 · Real numbers';
+// the rest of the book (term 1 contents): shown on the map so the whole book is visible; built unit by unit
+const LATER=(unit,c,d,l,list)=>list.map((x,k)=>({unit,e:x[0],t:x[1],sub:x[2],c,d,l,num:String(k+1),locked:LOCKED(x[1])}));
+const U1='Unit 1 · Numbers and their operations',G1='Lesson 1 · Real numbers';
 const FL=[
- {grp:G1,num:'1.1',e:'ℚ',t:'Rational or irrational?',sub:'ℚ · ℚ′ · π · φ',c:'#0d9488',d:'#115e59',l:'#ccfbf1',say:{key:'t1'},
+ {unit:U1,grp:G1,num:'1.1',e:'ℚ',t:'Rational or irrational?',sub:'ℚ · ℚ′ · π · φ',c:'#0d9488',d:'#115e59',l:'#ccfbf1',say:{key:'t1'},
   story:'🛰️ <b>Mission:</b> every number in the universe belongs to a family. Some can be written as a fraction, some never can. Find out who is who.',
   cards:T1C,tip:'√ perfect square → rational · √ not perfect square → irrational · √(negative) → not real',
   chain:[['🟢','ℚ: a/b'],['🟣','ℚ′: not a/b'],['∅','ℚ ∩ ℚ′']],
@@ -173,29 +175,32 @@ const FL=[
    ['√ of a non-perfect square','irrational (e.g. √3)'],['∛ of a perfect cube','rational (e.g. ∛(−8) = −2)'],['π and φ','irrational constants: π ≈ 3.14159…, φ ≈ 1.618…']],
   sort:{bins:['🟢 ℚ rational','🟣 ℚ′ irrational','✖ not real'],items:[2,3,5,8,12,13,14,17,22,23,24].map(k=>NUMS[k]).map(x=>[x[0],x[1],x[0]+': '+x[2]])},
   q:{E:[gClass],H:[gOdd,gClass],X:[gOdd,factWhy]}},
- {grp:G1,num:'1.2',e:'📏',t:'Locate and estimate',sub:'between which integers? closer to which?',c:'#0891b2',d:'#155e75',l:'#cffafe',say:{key:'t2'},
+ {unit:U1,grp:G1,num:'1.2',e:'📏',t:'Locate and estimate',sub:'between which integers? closer to which?',c:'#0891b2',d:'#155e75',l:'#cffafe',say:{key:'t2'},
   cards:T2C,tip:'Find the two perfect squares (or cubes) around the number.',
   chain:[['🔢','perfect squares around'],['↔️','between k and k+1'],['🎯','closer to']],
   flash:[['√29 is between…','5 and 6 (25 < 29 < 36)'],['√29 is closer to…','5, because 29 is closer to 25'],['∛30 is between…','3 and 4 (27 < 30 < 64)'],['−√40 is between…','−7 and −6'],['Estimate 3√26','≈ 3 × 5 = 15']],
   sort:{bins:['closer to 5','closer to 6'],items:[[26,0],[28,0],[30,0],[31,1],[33,1],[35,1]].map(([m,b])=>['√'+m,b,'√'+m+': '+m+' is closer to '+(b?'36':'25')+', so √'+m+' is closer to '+(b?6:5)+'.'])},
   extra:numLine,q:{E:[gBetween],H:[gCloser,gBetween],X:[gEst,gCloser]}},
- {grp:G1,num:'1.3',e:'ℝ',t:'Real numbers and symbols',sub:'ℝ = ℚ ∪ ℚ′ · ∈ ∉ ⊂ ⊄',c:'#0f766e',d:'#134e4a',l:'#ccfbf1',say:{key:'t3'},
+ {unit:U1,grp:G1,num:'1.3',e:'ℝ',t:'Real numbers and symbols',sub:'ℝ = ℚ ∪ ℚ′ · ∈ ∉ ⊂ ⊄',c:'#0f766e',d:'#134e4a',l:'#ccfbf1',say:{key:'t3'},
   cards:T3C,tip:'One number → ∈ ∉ · A set → ⊂ ⊄',
   chain:[['ℕ','⊂ ℤ'],['ℤ','⊂ ℚ'],['ℚ','⊂ ℝ'],['ℚ′','⊂ ℝ']],
   flash:[['ℝ','Real numbers = ℚ ∪ ℚ′'],['ℕ ⊂ ? ⊂ ? ⊂ ℝ','ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ'],['∈ / ∉ vs ⊂ / ⊄','∈ ∉ for one element · ⊂ ⊄ for a set'],['√(−9) … ℝ','∉ : not a real number']],
   sort:{bins:['✅ true','❌ false'],items:[['ℕ ⊂ ℤ',0,'Every natural number is an integer.'],['π ∈ ℝ',0,'π is irrational, and irrational numbers are real.'],['∛8 ∈ ℤ',0,'∛8 = 2, an integer.'],['ℚ ∩ ℚ′ = ∅',0,'No number is both.'],
    ['√7 ∈ ℚ',1,'√7 is irrational: √7 ∈ ℚ′.'],['ℚ′ ⊂ ℚ',1,'They share nothing.'],['√(−4) ∈ ℝ',1,'No real number squared is −4.'],['{0, −3} ⊂ ℕ',1,'−3 is not a natural number.']]},
   q:{E:[factSet],H:[gSym,factSet],X:[gSym,factSet]}},
- {grp:G1,num:'1.4',e:'⚖️',t:'Solving equations',sub:'x² = a · x³ = a in ℚ, ℚ′, ℝ',c:'#115e59',d:'#134e4a',l:'#ccfbf1',say:{key:'t4'},
+ {unit:U1,grp:G1,num:'1.4',e:'⚖️',t:'Solving equations',sub:'x² = a · x³ = a in ℚ, ℚ′, ℝ',c:'#115e59',d:'#134e4a',l:'#ccfbf1',say:{key:'t4'},
   cards:T4C,tip:'x² → two roots (±) · x³ → one root · x² = negative → ∅ in ℝ',
   chain:[['➡️','move the number'],['➗','divide'],['√','root'],['🔍','check the set']],
   flash:[['x² = 5 in ℝ','{−√5, √5}: two roots'],['x² = 9 in ℚ′','∅ (±3 are rational)'],['x³ = −27 in ℝ','{−3}: one root'],['x² = −1 in ℝ','∅: no real solution']],
   sort:{bins:['two roots','one root','∅ no real root'],items:[['x² = 16',0,'x = ±4'],['x² = 7',0,'x = ±√7'],['x³ = −8',1,'x = −2 only'],['x³ = 10',1,'x = ∛10 only'],['x² = −9',2,'No real number squared is negative.'],['x² + 1 = 0',2,'x² = −1: no real root.']]},
   q:{E:[gSolve2],H:[gSolve2,gSolve3],X:[gSolve3,gSolve2]}},
- {grp:'Lesson 2',e:'[ ]',t:'Intervals',sub:'closed · open · half-open · ∪ ∩ −',c:'#7c3aed',d:'#5b21b6',l:'#ede9fe',num:'2',locked:LOCKED('Intervals')},
- {grp:'Lesson 3',e:'±',t:'Operations on real numbers',sub:'add · subtract · multiply roots',c:'#2563eb',d:'#1e40af',l:'#dbeafe',num:'3',locked:LOCKED('Operations on real numbers')},
- {grp:'Lesson 4',e:'∛',t:'Square & cube roots',sub:'laws of √ and ∛',c:'#d97706',d:'#92400e',l:'#fef3c7',num:'4',locked:LOCKED('Square & cube roots')},
- {grp:'Lesson 5',e:'xⁿ',t:'Laws of exponents',sub:'powers in ℝ',c:'#dc2626',d:'#991b1b',l:'#fee2e2',num:'5',locked:LOCKED('Laws of exponents')}];
+ {unit:U1,e:'[ ]',t:'Intervals',sub:'closed · open · half-open · ∪ ∩ −',c:'#7c3aed',d:'#5b21b6',l:'#ede9fe',num:'2',locked:LOCKED('Intervals')},
+ {unit:U1,e:'±',t:'Operations on real numbers',sub:'add · subtract · multiply roots',c:'#2563eb',d:'#1e40af',l:'#dbeafe',num:'3',locked:LOCKED('Operations on real numbers')},
+ {unit:U1,e:'∛',t:'Square & cube roots',sub:'laws of √ and ∛',c:'#d97706',d:'#92400e',l:'#fef3c7',num:'4',locked:LOCKED('Square & cube roots')},
+ {unit:U1,e:'xⁿ',t:'Laws of exponents',sub:'powers in ℝ',c:'#dc2626',d:'#991b1b',l:'#fee2e2',num:'5',locked:LOCKED('Laws of exponents')},
+ ...LATER('Unit 2 · Algebra','#9333ea','#6b21a8','#f3e8ff',[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of two squares · perfect square'],['a³±b³','Continue factorizing special cases','sum and difference of two cubes'],['( )( )','Factorizing by grouping','group, then take out']]),
+ ...LATER('Unit 3 · Geometry','#16a34a','#166534','#dcfce7',[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles'],['🔻','Continue the isosceles triangle','bisector · symmetry'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°']]),
+ ...LATER('Unit 4 · Statistics','#2563eb','#1e40af','#dbeafe',[['📈','Ascending cumulative frequency table','table and curve'],['📊','Measures of central tendency','mean · median · mode']])];
 const LEARN=`<style>
 .story{border-radius:12px;padding:8px;margin:4px 0}html.fl-teen #flow .story{background:#f0fdfa;color:#134e4a;border-left:5px solid #0d9488}html.dk.fl-teen #flow .story{background:#134e4a;color:#ccfbf1}
 .leaf{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:8px 10px;margin:6px 0;border-left:5px solid var(--bc)}.leaf .ic{font-size:22px;line-height:1.2}
@@ -203,16 +208,16 @@ const LEARN=`<style>
 .nl{margin-top:14px;border-top:2px dashed #99f6e4;padding-top:10px}.nlsvg{width:100%;max-width:420px;display:block;margin:6px auto;color:#1e293b}html.dk .nlsvg{color:#e2e8f0}
 .nl input[type=range]{width:100%;height:44px;accent-color:#0d9488}.nlv{margin:4px 0 8px}
 </style>
-<h2>🛰️ Unit 1: Numbers and their operations</h2>
+<h2>🛰️ Math G8 · Term 1</h2>
 <div id="flHead"><p>Guess first, then follow the map: one lesson after the other, and the Big Challenge at the end.</p></div>
 <div id="flow"></div>`;
 function learnInit(){
   lessonFlow({root:'flow',theme:'teen',pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
-    txt:{lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Look at the card, answer in your head, then tap to flip it.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
+    txt:{mapT:'🗺️ Math G8 · Term 1',lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Look at the card, answer in your head, then tap to flip it.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
     stk:[[[0,1],'aE',0],[[0,1],'aH',1],[[2,3],'bE',0],[[2,3],'bH',1],[[0,1,2,3],'cE',2]]});
 }
 const LESSON={ui:'en',child:'Champ',key:'math8_u1_v1',flowNav:true,backT:'🗺️ Back to the map',
- title:'📐 Math G8 · Unit 1: Numbers',
+ title:'📐 Math G8 · Term 1',
  mX:'Finish the guessing game, the 4 parts of Lesson 1 and the number-line lab',labs:['pre','L0','L1','L2','L3','line'],
  stkHint:{aE:'Finish Easy in 1.1 and 1.2',aH:'Finish Medium in 1.1 and 1.2',bE:'Finish Easy in 1.3 and 1.4',bH:'Finish Medium in 1.3 and 1.4',cE:'Finish Hard in all 4 parts of Lesson 1',cH:'Coming with Lesson 2'},
  tabs:['🗺️ Lessons','√ Real numbers','📏 Estimate','⚖️ Solve'],
