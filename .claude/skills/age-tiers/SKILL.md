@@ -32,6 +32,10 @@ Every lesson screen must match its student's grade. Pick the tier FIRST, from th
 - Gender markers `{{girl|boy}}` stay as they are; the tier changes look and tone, not content rules in CLAUDE.md.
 - Do not change narration, voice or scripts for a tier change: that is CLAUDE.md territory (Gemini only).
 
+## How this works with the other UI skills in .claude/skills
+- `frontend-design` (Anthropic) and `no-ui-slop` (UXKIN): general design taste. Where they conflict with this table, THIS skill wins for students. Example: no-ui-slop says "no emoji as icons"; for primary tiers emoji/stickers are allowed and wanted.
+- `ux-ui-audit` (UXBYISSA): measured audit (contrast, tap targets, focus, Hick/Fitts, RTL). Its Arabic engine flags "dialect and register mixing": in our courses MSA on screen + Egyptian narration is INTENDED (CLAUDE.md), so do not report or fix that.
+
 ## Workflow
 1. Name the tier and say why in one line.
 2. For a new look or a big restyle, also follow the `frontend-design` skill (plan tokens first, then build), inside the tier's limits above.
