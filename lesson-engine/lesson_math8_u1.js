@@ -213,7 +213,7 @@ const LEARN=`<style>
 <div id="flow"></div>`;
 function learnInit(){
   lessonFlow({root:'flow',theme:'teen',grpFold:true,pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
-    txt:{mapT:'🗺️ Math G8 · Term 1',lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Read the question, answer it in your head, then tap the card to check.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
+    txt:{right:'✅ Correct!',mapT:'🗺️ Math G8 · Term 1',lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Read the question, answer it in your head, then tap the card to check.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
     stk:[[[0,1],'aE',0],[[0,1],'aH',1],[[2,3],'bE',0],[[2,3],'bH',1],[[0,1,2,3],'cE',2]]});
 }
 const LESSON={ui:'en',child:'Champ',key:'math8_u1_v1',flowNav:true,backT:'🗺️ Back to the map',
