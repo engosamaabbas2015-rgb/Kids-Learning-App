@@ -56,19 +56,22 @@ function lessonFlow(cfg){
   function map(){F.at=null;save();
     showHead(true);if(cfg.mind)return mind();
     stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
-    const OU=F.ou!==undefined?F.ou:(LS[cur>=0?cur:0]||{}).unit;   // units (L.unit): only the open unit shows its stops; tap a unit bar to open or close it
+    const OU=F.ou!==undefined?F.ou:(LS[cur>=0?cur:0]||{}).unit;
+    const OG=F.og!==undefined?F.og:(LS[cur>=0?cur:0]||{}).grp;   // cfg.grpFold: lesson headers (L.grp) are buttons too; only the open lesson shows its topic stops   // units (L.unit): only the open unit shows its stops; tap a unit bar to open or close it
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
      <div class="fl-bar"><i style="width:${Math.round(100*nd/LS.length)}%"></i></div>
      <div class="fl-st start ${F.pre?'ok':''}"><button class="fl-node" id="flGuess" style="--c:#a855f7;--l:#f3e8ff">🔮</button><div class="fl-lab"><b>${T.guessT.replace(/^\S+\s/,'')}</b><small>${F.pre?'✅':''}</small></div></div>
      ${LS.map((L,i)=>{const st=isDone(i)?'ok':open(i)?(i===cur?'cur':'open'):'lock';
        const uHead=L.unit&&(i===0||LS[i-1].unit!==L.unit),uOn=L.unit===OU,uL=LS.filter(x=>x.unit===L.unit),uD=LS.filter((x,k)=>x.unit===L.unit&&isDone(k)).length;
-       const body=(L.grp&&(i===0||LS[i-1].grp!==L.grp)?`<div class="fl-grp" style="--c:${L.c}">${L.grp}</div>`:'')+`<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
+       const gHead=L.grp&&(i===0||LS[i-1].grp!==L.grp),gOn=!cfg.grpFold||L.grp===OG,gL=LS.filter(x=>x.grp===L.grp),gD=LS.filter((x,k)=>x.grp===L.grp&&isDone(k)).length;
+       const body=(gHead?(cfg.grpFold?`<button class="fl-grp fl-gbtn${gOn?' on':''}" data-g="${L.grp}" style="--c:${L.c}" aria-expanded="${gOn}"><span>${L.grp}</span><small>${gL.every(x=>x.locked)?'🔒 ':gD+' / '+gL.length+' '}${gOn?'▾':'▸'}</small></button>`:`<div class="fl-grp" style="--c:${L.c}">${L.grp}</div>`):'')+(L.grp&&!gOn?'':`<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
         <span class="fl-num">${L.num||i+1}</span>${st==='lock'?'🔒':L.e}${i===cur?'<span class="fl-owl">🦉</span>':''}</button>
-        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`;
+        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`);
        return (uHead?`<button class="fl-unit${uOn?' on':''}" data-u="${L.unit}" style="--c:${L.d}" aria-expanded="${uOn}"><b>${L.unit}</b><span>${uL.every(x=>x.locked)?'🔒 ':uD+' / '+uL.length+' '}${uOn?'▾':'▸'}</span></button>`:'')+(L.unit&&!uOn?'':body);}).join('')}
      <div class="fl-path ${LS.length%2?'r':'l'}"></div><div class="fl-st end ${nd>=NOPEN()?'ok cur':''}"><button class="fl-node" id="flFinal" style="--c:#f59e0b;--l:#fef3c7" aria-label="${T.final}">🏆</button><div class="fl-lab"><b>${T.final}</b>${nd>=NOPEN()&&cfg.final?'<span class="fl-stars"><em>'+T.start+'</em></span>':''}</div></div></div>
      <div id="flMsg"></div>`;
     $('flGuess').onclick=guess;
+    root.querySelectorAll('.fl-gbtn').forEach(b=>b.onclick=()=>{F.og=b.dataset.g===OG?'':b.dataset.g;save();map();});
     root.querySelectorAll('.fl-unit').forEach(b=>b.onclick=()=>{F.ou=b.dataset.u===OU?'':b.dataset.u;save();map();});
     $('flFinal').onclick=()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();};
     root.querySelectorAll('.fl-node[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
@@ -315,6 +318,7 @@ const FLOW_CSS=`
 .fl-mhead{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#92400e;flex-wrap:wrap;gap:6px}.fl-mhead span{font-weight:800;font-size:14px;background:#fff;border-radius:999px;padding:3px 10px}
 .fl-bar{height:12px;background:#fff;border-radius:999px;margin:8px 0 6px;border:2px solid #fcd34d;overflow:hidden}.fl-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:999px;transition:width .6s}
 .fl-unit{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:52px;margin:12px 0 4px;padding:10px 16px;border-radius:16px;border:0;background:var(--c);color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:start;cursor:pointer;box-shadow:0 3px 0 #0003}.fl-unit span{font-size:14px;white-space:nowrap}.fl-unit:not(.on){filter:saturate(.55)}
+.fl-gbtn{text-align:start!important;display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 16px)!important;min-height:48px;font:inherit;font-weight:800;cursor:pointer;color:#1e293b}.fl-gbtn small{font-size:13px;white-space:nowrap}.fl-gbtn.on{background:color-mix(in srgb,var(--c) 14%,#fff)}html.dk .fl-gbtn{color:#e2e8f0}html.dk .fl-gbtn.on{background:#1e293b}
 .fl-grp{margin:14px auto 2px;width:fit-content;max-width:100%;text-align:center;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;background:#fff;color:#1e293b;border:2px solid var(--c)}html.dk .fl-grp{background:#1e293b;color:#e2e8f0}
 .fl-st{display:flex;align-items:center;gap:12px;position:relative;z-index:1}.fl-st.r{flex-direction:row-reverse;text-align:right}.fl-st.start,.fl-st.end{justify-content:center}
 .fl-node{width:86px;height:86px;flex:none;border-radius:50%;border:5px solid var(--c);background:radial-gradient(circle at 35% 30%,#fff,var(--l));font-size:40px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;box-shadow:0 6px 0 var(--c);padding:0}

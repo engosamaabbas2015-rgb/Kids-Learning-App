@@ -164,7 +164,7 @@ function numLine(box){
 }
 const LOCKED=t=>`<div class="fb hint" style="text-align:center">🔜 <b>${t}</b> comes next, after the pilot lesson is approved.</div>`;
 // the rest of the book (term 1 contents): shown on the map so the whole book is visible; built unit by unit
-const LATER=(unit,c,d,l,list)=>list.map((x,k)=>({unit,e:x[0],t:x[1],sub:x[2],c,d,l,num:String(k+1),locked:LOCKED(x[1])}));
+const LATER=(unit,c,d,l,list)=>list.map((x,k)=>({unit,grp:'Lesson '+(k+1)+' · '+x[1],e:x[0],t:x[1],sub:x[2],c,d,l,num:String(k+1),locked:LOCKED(x[1])}));
 const U1='Unit 1 · Numbers and their operations',G1='Lesson 1 · Real numbers';
 const FL=[
  {unit:U1,grp:G1,num:'1.1',e:'ℚ',t:'Rational or irrational?',sub:'ℚ · ℚ′ · π · φ',c:'#0d9488',d:'#115e59',l:'#ccfbf1',say:{key:'t1'},
@@ -194,10 +194,10 @@ const FL=[
   flash:[['Solve x² = 5 in ℝ','{−√5, √5}: two roots'],['Solve x² = 9 in ℚ′','∅ (±3 are rational)'],['Solve x³ = −27 in ℝ','{−3}: one root'],['Solve x² = −1 in ℝ','∅: no real solution']],
   sort:{bins:['two roots','one root','∅ no real root'],items:[['x² = 16',0,'x = ±4'],['x² = 7',0,'x = ±√7'],['x³ = −8',1,'x = −2 only'],['x³ = 10',1,'x = ∛10 only'],['x² = −9',2,'No real number squared is negative.'],['x² + 1 = 0',2,'x² = −1: no real root.']]},
   q:{E:[gSolve2],H:[gSolve2,gSolve3],X:[gSolve3,gSolve2]}},
- {unit:U1,e:'[ ]',t:'Intervals',sub:'closed · open · half-open · ∪ ∩ −',c:'#7c3aed',d:'#5b21b6',l:'#ede9fe',num:'2',locked:LOCKED('Intervals')},
- {unit:U1,e:'±',t:'Operations on real numbers',sub:'add · subtract · multiply roots',c:'#2563eb',d:'#1e40af',l:'#dbeafe',num:'3',locked:LOCKED('Operations on real numbers')},
- {unit:U1,e:'∛',t:'Square & cube roots',sub:'laws of √ and ∛',c:'#d97706',d:'#92400e',l:'#fef3c7',num:'4',locked:LOCKED('Square & cube roots')},
- {unit:U1,e:'xⁿ',t:'Laws of exponents',sub:'powers in ℝ',c:'#dc2626',d:'#991b1b',l:'#fee2e2',num:'5',locked:LOCKED('Laws of exponents')},
+ {unit:U1,grp:'Lesson 2 · Intervals',e:'[ ]',t:'Intervals',sub:'closed · open · half-open · ∪ ∩ −',c:'#7c3aed',d:'#5b21b6',l:'#ede9fe',num:'2',locked:LOCKED('Intervals')},
+ {unit:U1,grp:'Lesson 3 · Operations on real numbers',e:'±',t:'Operations on real numbers',sub:'add · subtract · multiply roots',c:'#2563eb',d:'#1e40af',l:'#dbeafe',num:'3',locked:LOCKED('Operations on real numbers')},
+ {unit:U1,grp:'Lesson 4 · Square & cube roots',e:'∛',t:'Square & cube roots',sub:'laws of √ and ∛',c:'#d97706',d:'#92400e',l:'#fef3c7',num:'4',locked:LOCKED('Square & cube roots')},
+ {unit:U1,grp:'Lesson 5 · Laws of exponents',e:'xⁿ',t:'Laws of exponents',sub:'powers in ℝ',c:'#dc2626',d:'#991b1b',l:'#fee2e2',num:'5',locked:LOCKED('Laws of exponents')},
  ...LATER('Unit 2 · Algebra','#9333ea','#6b21a8','#f3e8ff',[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of two squares · perfect square'],['a³±b³','Continue factorizing special cases','sum and difference of two cubes'],['( )( )','Factorizing by grouping','group, then take out']]),
  ...LATER('Unit 3 · Geometry','#16a34a','#166534','#dcfce7',[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles'],['🔻','Continue the isosceles triangle','bisector · symmetry'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°']]),
  ...LATER('Unit 4 · Statistics','#2563eb','#1e40af','#dbeafe',[['📈','Ascending cumulative frequency table','table and curve'],['📊','Measures of central tendency','mean · median · mode']])];
@@ -212,7 +212,7 @@ const LEARN=`<style>
 <div id="flHead"><p>Guess first, then follow the map: one lesson after the other, and the Big Challenge at the end.</p></div>
 <div id="flow"></div>`;
 function learnInit(){
-  lessonFlow({root:'flow',theme:'teen',pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
+  lessonFlow({root:'flow',theme:'teen',grpFold:true,pre:PRE,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
     txt:{mapT:'🗺️ Math G8 · Term 1',lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Read the question, answer it in your head, then tap the card to check.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
     stk:[[[0,1],'aE',0],[[0,1],'aH',1],[[2,3],'bE',0],[[2,3],'bH',1],[[0,1,2,3],'cE',2]]});
 }
