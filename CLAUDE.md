@@ -7,6 +7,9 @@ Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/`
 If Gemini returns 429 (daily quota), stop, keep the finished clips, tell Osama, and rerun the same command later (or schedule a reminder). Never fall back to another engine. One engine per lesson; engines.json must be all 'gemini'.
 (Older notes in git history say "Edge only": that decision is cancelled.)
 
+## Textbook PDF → text (any new book)
+Use `tools/book_digitizer/` (skill `book-digitizer`): `bash tools/book_digitizer/run.sh BOOK.pdf OUT --title "..."` = local OCR, lessons split from the contents page, figures cropped, exercises summarized. Read `OUT/OUTLINE.md` first, never the pages. Ministry books only. Math G8 T1 outputs: `/mnt/project-files/math_prep2/book/`.
+
 ## Two kinds of work
 1. **Personal lesson for one child**: `lesson_<child>.js`, normal build. If Osama did not name the child, ASK in one question (the same subject can belong to several children):
    - **Lara**, Grade 4 (primary), girl: German (beginner, e.g. "Lektion 1-4: Ich und du"), colourful kid style.
