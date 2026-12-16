@@ -8,6 +8,11 @@
 // L={e,t,sub,unit (optional: stops with the same unit string sit under one tappable unit bar; only the open unit shows its stops), grp (optional group header shown on the journey map above its first stop, e.g. 'Lesson 1 · Real numbers'), num (optional stop label, e.g. '1.2'),c(colour),l(light),d(dark), say:{key:'b0'}, story, cards:[[icon,html]], tip, chain:[[icon,label]], x,y (mind map), extra:box=>{} (after boxes),
 //    hear:[[phrase,'AUDIO key']], sort:{bins:[...],items:[[text,bin,why]]}, q:{E:[gen],H:[gen],X:[gen]}, locked:'html (demo)'}
 // word normaliser for read-along matching (Latin + Arabic). align_flow.py has the same rules.
+// data: mp3 -> blob: URL once (some embedded viewers play blob: audio more reliably than long data: URIs)
+const flBlob={};
+function flSrc(u){if(typeof u!=='string'||!u.startsWith('data:'))return u;if(flBlob[u])return flBlob[u];
+  try{const i=u.indexOf(','),b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);
+    return flBlob[u]=URL.createObjectURL(new Blob([a],{type:u.slice(5,u.indexOf(';'))||'audio/mpeg'}));}catch(e){return u;}}
 function flNz(t){
   t=String(t).toLowerCase().replace(/اً|ًا/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'')
    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ء/g,'')
@@ -184,9 +189,9 @@ function lessonFlow(cfg){
     const btn=()=>$('flPlay');
     function play(at){
       if(!AUDIO[L.say.key]){btn().disabled=true;return;}
-      if(!aud){aud=new Audio(AUDIO[L.say.key]);aud.onended=()=>{cancelAnimationFrame(raf);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
+      if(!aud){aud=new Audio(flSrc(AUDIO[L.say.key]));aud.onended=()=>{cancelAnimationFrame(raf);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
       if(at!=null){const seek=()=>{aud.currentTime=at;};aud.readyState>0?seek():aud.addEventListener('loadedmetadata',seek,{once:true});}
-      aud.play().catch(()=>{});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+      aud.play().catch(()=>{cancelAnimationFrame(raf);if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     }
     btn().onclick=()=>{if(aud&&!aud.paused){aud.pause();cancelAnimationFrame(raf);btn().textContent=T.listen;btn().classList.remove('on');}else play();};
     $('flRe').onclick=()=>{stopAud();reset();play();};
