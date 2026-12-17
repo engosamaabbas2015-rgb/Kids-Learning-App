@@ -35,7 +35,7 @@
   story:'🧩 <b>Mission:</b> two clubs, two sets. Who is in <b>both</b>? Who is in <b>at least one</b>? Intervals can be combined too.',
   cards:[
    ['🤝','<b>Intersection X ∩ Y</b>: the numbers in <b>both</b> X and Y (the overlap). <b>Union X ∪ Y</b>: the numbers in <b>X or Y or both</b> (everything covered).'],
-   ['🖍️','Example: X = [1, 5[ and Y = ]3, 8]. <b>X ∩ Y = ]3, 5[</b> (3 is not in Y, 5 is not in X). <b>X ∪ Y = [1, 8]</b> (1 is in X, 8 is in Y).'+ivLine([[[1,5,1,0]],[[3,8,0,1]],[[3,5,0,0]],[[1,8,1,1]]],['#0d9488','#7c3aed','#f59e0b','#2563eb'],-1,10)],
+   ['🖍️','Example: X = [1, 5[ and Y = ]3, 8]. <b>X ∩ Y = ]3, 5[</b> (3 is not in Y, 5 is not in X). <b>X ∪ Y = [1, 8]</b> (1 is in X, 8 is in Y).'+BD.svg(330,230,BD.iv(30,[1,5,1,0],'#0d9488',0,.3,-1,10,330,'X = [1, 5[')+BD.iv(80,[3,8,0,1],'#7c3aed',.3,.55,-1,10,330,'Y = ]3, 8]')+BD.iv(135,[3,5,0,0],'#f59e0b',.55,.78,-1,10,330,'X ∩ Y = ]3, 5[')+BD.iv(190,[1,8,1,1],'#2563eb',.78,1,-1,10,330,'X ∪ Y = [1, 8]'))],
    ['🚧','If the intervals do not touch, <b>X ∩ Y = ∅</b> and the union stays in two pieces: [0, 2] ∪ ]4, 6[. <b>Check every end</b>: is it in the set or not?']],
   tip:'Draw both on one line first, then check each end',
   chain:[['✏️','draw X and Y'],['🔍','overlap? → ∩'],['🧲','cover all → ∪'],['⚠️','check the ends']],

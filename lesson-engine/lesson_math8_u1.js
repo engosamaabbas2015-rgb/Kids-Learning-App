@@ -224,6 +224,22 @@ const gPowAlg=n=>{const t=ri(0,2),x=pick(['x','a','y']),a=ri(2,6),b=ri(2,5),c=ri
  else{if(a*b===a+b)return gPowAlg(n);q='('+pw(x,a)+')'+sup(b)+' × '+pw(x,c);ans=pw(x,a*b+c);w=[[pw(x,a+b+c),'Power of a power: MULTIPLY the exponents ('+a+' × '+b+').'],[pw(x,a*b*c),'Multiply first, then ADD for the product: '+a*b+' + '+c+'.'],[pw(x,a**b+c),'(xᵃ)ᵇ = xᵃᵇ, not a to the power b.']];h=['(xᵃ)ᵇ = xᵃᵇ then x^m × x^n = x^(m+n)'];}
  return mk('Simplify: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),h,n);};
 
+
+// ================= whiteboard pieces (flow.js draws them with a pen, in time with the narration of the card) =================
+// a,b = start/end as a fraction (0..1) of the card's narration segment. Use inside a card: BD.svg(330,150, BD.iv(...), BD.text(...))
+const BD={
+ svg:(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="nlsvg bdsvg" role="img" aria-label="whiteboard drawing">${body}<text class="bdpen" x="0" y="0" font-size="20" style="opacity:0">✏️</text></svg>`,
+ line:(x1,y1,x2,y2,a,b,c,w)=>`<path class="bd" data-a="${a}" data-b="${b}" pathLength="1" d="M${x1} ${y1}L${x2} ${y2}" stroke="${c||'currentColor'}" stroke-width="${w||3}" fill="none" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="0"/>`,
+ text:(x,y,s,a,b,c,sz)=>`<text class="bd bdt" data-a="${a}" data-b="${b}" x="${x}" y="${y}" fill="${c||'currentColor'}" font-size="${sz||16}" font-weight="700" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive">${s}</text>`,
+ dot:(x,y,filled,a,b,c)=>`<circle class="bd" data-a="${a}" data-b="${b}" cx="${x}" cy="${y}" r="6" fill="${filled?c:'#fff'}" stroke="${c}" stroke-width="3"/>`,
+ // one interval row: ticks, axis, thick segment, end dots, label. seg=[lo,hi,lc,hc]; lo..hi mapped to x=20..W-20
+ iv(y,seg,c,a,b,lo,hi,W,label){const px=v=>20+(v-lo)/(hi-lo)*(W-40),d=b-a;
+  const ticks=[...Array(hi-lo+1)].map((_,k)=>`<line x1="${px(lo+k)}" y1="${y-4}" x2="${px(lo+k)}" y2="${y+4}" stroke="currentColor" opacity=".5"/>`+((lo+k)%2===0?`<text x="${px(lo+k)}" y="${y+20}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${sg(lo+k)}</text>`:'')).join('');
+  const x0=px(Math.max(seg[0],lo)),x1=px(Math.min(seg[1],hi));
+  return ticks+BD.line(10,y,W-10,y,a,a+d*.25,'currentColor',2)+BD.line(x0,y,x1,y,a+d*.25,a+d*.7,c,7)
+   +BD.dot(x0,y,seg[2],a+d*.7,a+d*.8,c)+BD.dot(x1,y,seg[3],a+d*.8,a+d*.9,c)+(label?BD.text(10,y-14,label,a+d*.85,b,c,15):'');}
+};
+
 // ================= generator registry =================
 const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
  ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
@@ -440,7 +456,7 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
   story:'🧩 <b>Mission:</b> two clubs, two sets. Who is in <b>both</b>? Who is in <b>at least one</b>? Intervals can be combined too.',
   cards:[
    ['🤝','<b>Intersection X ∩ Y</b>: the numbers in <b>both</b> X and Y (the overlap). <b>Union X ∪ Y</b>: the numbers in <b>X or Y or both</b> (everything covered).'],
-   ['🖍️','Example: X = [1, 5[ and Y = ]3, 8]. <b>X ∩ Y = ]3, 5[</b> (3 is not in Y, 5 is not in X). <b>X ∪ Y = [1, 8]</b> (1 is in X, 8 is in Y).'+ivLine([[[1,5,1,0]],[[3,8,0,1]],[[3,5,0,0]],[[1,8,1,1]]],['#0d9488','#7c3aed','#f59e0b','#2563eb'],-1,10)],
+   ['🖍️','Example: X = [1, 5[ and Y = ]3, 8]. <b>X ∩ Y = ]3, 5[</b> (3 is not in Y, 5 is not in X). <b>X ∪ Y = [1, 8]</b> (1 is in X, 8 is in Y).'+BD.svg(330,230,BD.iv(30,[1,5,1,0],'#0d9488',0,.3,-1,10,330,'X = [1, 5[')+BD.iv(80,[3,8,0,1],'#7c3aed',.3,.55,-1,10,330,'Y = ]3, 8]')+BD.iv(135,[3,5,0,0],'#f59e0b',.55,.78,-1,10,330,'X ∩ Y = ]3, 5[')+BD.iv(190,[1,8,1,1],'#2563eb',.78,1,-1,10,330,'X ∪ Y = [1, 8]'))],
    ['🚧','If the intervals do not touch, <b>X ∩ Y = ∅</b> and the union stays in two pieces: [0, 2] ∪ ]4, 6[. <b>Check every end</b>: is it in the set or not?']],
   tip:'Draw both on one line first, then check each end',
   chain:[['✏️','draw X and Y'],['🔍','overlap? → ∩'],['🧲','cover all → ∪'],['⚠️','check the ends']],

@@ -153,7 +153,7 @@ function lessonFlow(cfg){
     const parts={};
     $('flBody').querySelectorAll('.fl-part').forEach(el=>{parts[el.dataset.p]=el;const units=[];
       el.querySelectorAll('.w').forEach(c=>{c.classList.add('fl-k');c._t=c.textContent.split(/\s+/).map(nz).filter(Boolean).slice(-1);});   // coloured word chips = one unit (match the noun)
-      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())if(!tw.currentNode.parentNode.closest('.w'))nodes.push(tw.currentNode);
+      const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())if(!tw.currentNode.parentNode.closest('.w,svg'))nodes.push(tw.currentNode);
       nodes.forEach(n=>{if(!n.textContent.trim())return;const f=document.createDocumentFragment();
         n.textContent.split(/(\s+|·|\/|←)/).forEach(t=>{if(!t)return;if(!nz(t)){f.appendChild(document.createTextNode(t));return;}const sp=document.createElement('span');sp.className='fl-k';sp.textContent=t;sp._t=[nz(t)];f.appendChild(sp);});
         n.parentNode.replaceChild(f,n);});
@@ -162,7 +162,7 @@ function lessonFlow(cfg){
       ks.forEach((k,i)=>{const prev=U[U.length-1];let glued=false;
         if(prev&&!k.classList.contains('w')&&!prev.el.classList.contains('w')){const r=document.createRange();r.setStartAfter(ks[i-1]);r.setEndBefore(k);glued=r.toString()==='';}
         if(glued){prev.g.push(k);prev._t=[nz(prev.g.map(x=>x.textContent).join(''))];}else U.push({el:k,g:[k],_t:k._t});});
-      el._k=U;});
+      el._k=U;el._bd=[...el.querySelectorAll('.bd')];});
     // which written word lights up when: script words of a segment, in order, matched to the words of that card
     const lights=[];
     TM.s.forEach(([p,t0],si)=>{const el=parts[p];if(!el)return;
@@ -177,19 +177,27 @@ function lessonFlow(cfg){
     });
     let curP=null,curK=null;
     const cls=(u,c,on)=>u.g.forEach(x=>x.classList.toggle(c,on));
-    function reset(){curP=null;curK=null;Object.values(parts).forEach(el=>{el.classList.remove('live');el._k.forEach(u=>{cls(u,'lit',false);cls(u,'now',false);});});}
+    function reset(){board(1e9);curP=null;curK=null;Object.values(parts).forEach(el=>{el.classList.remove('live');el._k.forEach(u=>{cls(u,'lit',false);cls(u,'now',false);});});}
     function show(now){
       const sg=TM.s.find(x=>now>=x[1]&&now<x[2]),el=sg?parts[sg[0]]:null;
       if(el!==curP){if(curP)curP.classList.remove('live');curP=el;
         if(el){el.classList.add('live');const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)el.scrollIntoView({behavior:'smooth',block:'center'});}}
+      board(now);
       let k=null,kt=-1;lights.forEach(([t,u])=>{const on=t<=now+.05;cls(u,'lit',on);if(on&&t>=kt){k=u;kt=t;}});
       if(k!==curK){if(curK)cls(curK,'now',false);curK=k;if(k&&el&&el.contains(k.el))cls(k,'now',true);}
     }
+    // whiteboard (opt-in): svg elements with class "bd" data-a/data-b (fractions 0..1 of this card's narration segment) are drawn by a pen while the card is spoken
+    function board(now){Object.entries(parts).forEach(([p,el])=>{const bs=el._bd;if(!bs||!bs.length)return;const sg=TM.s.find(x=>String(x[0])===p);if(!sg)return;
+      const f=now<sg[1]?0:now>=sg[2]?1:(now-sg[1])/(sg[2]-sg[1]);let pen=null;
+      bs.forEach(b=>{const a=+b.dataset.a,e=+b.dataset.b,pr=Math.max(0,Math.min(1,(f-a)/((e-a)||1e-6)));
+        if(b.tagName==='path'){b.style.strokeDashoffset=1-pr;if(pr>0&&pr<1){const L=b.getTotalLength(),pt=b.getPointAtLength(L*pr);pen=pt;}}
+        else{b.style.opacity=pr>0?1:0;if(b.classList.contains('bdt')){b.style.clipPath='inset(-4px '+((1-pr)*100)+'% -4px 0)';if(pr>0&&pr<1){const bb=b.getBBox();pen={x:bb.x+bb.width*pr,y:bb.y+bb.height*.8};}}}});
+      const pe=el.querySelector('.bdpen');if(pe){if(pen){pe.setAttribute('x',pen.x);pe.setAttribute('y',pen.y);pe.style.opacity=1;}else pe.style.opacity=0;}});}
     function tick(){if(!aud)return;show(aud.currentTime);raf=requestAnimationFrame(tick);}
     const btn=()=>$('flPlay');
     function play(at){
       if(!AUDIO[L.say.key]){btn().disabled=true;return;}
-      if(!aud){aud=new Audio(flSrc(AUDIO[L.say.key]));aud.onended=()=>{cancelAnimationFrame(raf);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
+      if(!aud){aud=new Audio(flSrc(AUDIO[L.say.key]));aud.onended=()=>{cancelAnimationFrame(raf);board(1e9);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
       if(at!=null){const seek=()=>{aud.currentTime=at;};aud.readyState>0?seek():aud.addEventListener('loadedmetadata',seek,{once:true});}
       aud.play().catch(()=>{cancelAnimationFrame(raf);if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     }
