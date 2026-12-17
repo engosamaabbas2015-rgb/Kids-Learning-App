@@ -75,6 +75,7 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
 //@include math8/u1_l3.js
 //@include math8/u1_l4.js
 //@include math8/u1_l5.js
+ ],
  later:[
  {unit:'Unit 2 · Algebra',pal:['#9333ea','#6b21a8','#f3e8ff'],list:[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of two squares · perfect square'],['a³±b³','Continue factorizing special cases','sum and difference of two cubes'],['( )( )','Factorizing by grouping','group, then take out']]},
  {unit:'Unit 3 · Geometry',pal:['#16a34a','#166534','#dcfce7'],list:[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles'],['🔻','Continue the isosceles triangle','bisector · symmetry'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°']]},

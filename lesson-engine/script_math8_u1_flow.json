@@ -262,5 +262,77 @@
 2,
 "The method: write the formula, put in the radicals, simplify each root, combine the like radicals, and write the unit."
 ]
+],
+"u1_5_1": [
+[
+-1,
+"A plant doubles every day. After five days? Writing two times two times two times two times two is long. Powers make it short."
+],
+[
+0,
+"Repeated multiplication is written as a power. A to the n means a multiplied n times. A is the base, n is the exponent, and the whole thing is called the power."
+],
+[
+1,
+"Two to the five is two times two, five times, which is thirty two. Careful: two to the five is not two times five."
+],
+[
+2,
+"With a negative base, count the minus signs. Minus two squared is positive four. Minus two cubed is minus eight. An even exponent gives a positive result, and an odd exponent keeps the minus. For a fraction, raise the top and the bottom."
+]
+],
+"u1_5_2": [
+[
+-1,
+"What could two to the zero, or two to the minus three, mean? Follow the pattern and the answer appears."
+],
+[
+0,
+"Two cubed is eight, two squared is four, two to the one is two. Each time the exponent goes down by one, we divide by two. So two to the zero is one. In general, a to the zero is one, for any a that is not zero."
+],
+[
+1,
+"Keep dividing by two. Two to the minus one is one half, two to the minus two is one quarter, two to the minus three is one eighth. So a to the minus n is one over a to the n. A negative exponent means the inverse, not a negative number."
+],
+[
+2,
+"It works both ways. One over a to the n is a to the minus n. Five to the minus two is one over twenty five. And one half to the minus three is two cubed, which is eight: flip the fraction and drop the minus."
+]
+],
+"u1_5_3": [
+[
+-1,
+"Three laws turn long expressions into short ones. Learn them once, use them everywhere."
+],
+[
+0,
+"Product law: with the same base, add the exponents. Two cubed times two to the four is two to the seven. Quotient law: with the same base, subtract the exponents. Five to the six divided by five squared is five to the four."
+],
+[
+1,
+"Power of a power: multiply the exponents. Three squared, cubed, is three to the six. Do not mix them up: x squared times x cubed is x to the five, but x squared, cubed, is x to the six."
+],
+[
+2,
+"Power of a product: two x, cubed, is eight x cubed, because the exponent also applies to the two. Power of a quotient: x over three, squared, is x squared over nine. These laws need the same base, or the same exponent."
+]
+],
+"u1_5_4": [
+[
+-1,
+"Real questions mix the laws. Follow a calm order and nothing can go wrong."
+],
+[
+0,
+"First brackets and powers of powers. Then multiply or divide the same bases. Finish with zero and negative exponents. Example: x squared, cubed, times x to the minus two, is x to the six times x to the minus two, which is x to the four."
+],
+[
+1,
+"It works with numbers too. Two cubed times two to the minus one is two squared, which is four. Three squared, to the minus one, is three to the minus two, which is one ninth. And five to the four divided by five to the six is one over twenty five."
+],
+[
+2,
+"In real life: bacteria triple every hour. Start with five, and after n hours there are five times three to the n. After four hours: five times eighty one, which is four hundred and five."
+]
 ]
 }
