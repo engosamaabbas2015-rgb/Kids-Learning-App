@@ -135,15 +135,17 @@ const IV={
  rnd(){const lo=ri(-6,2),hi=lo+ri(3,7);return [lo,hi,ri(0,1),ri(0,1)];},
  pair(){const a=ri(-6,0),c=a+ri(2,4),b=c+ri(2,4),d=b+ri(2,4);return [[[a,b,ri(0,1),ri(0,1)]],[[c,d,ri(0,1),ri(0,1)]]];}   // a<c<b<d: overlapping
 };
-const gIvNot=n=>{const k=ri(0,3),a=ri(-6,3),b=a+ri(2,7),lc=ri(0,1),hc=ri(0,1);let x,ans,w;
+const gIvNot=(n,mode)=>{const k=mode==='b'?ri(0,1):mode==='u'?ri(2,3):ri(0,3),a=ri(-6,3),b=a+ri(2,7),lc=ri(0,1),hc=ri(0,1);let x,ans,w;
  if(k<2){x=[a,b,lc,hc];ans=IV.fmt([x]);w=[[IV.fmt([[a,b,1-lc,1-hc]]),'Both ends are the opposite of what the inequality says.'],[IV.fmt([[a,b,1-lc,hc]]),'Check the left end: '+(lc?'≤ means the end IS included → [':'< means the end is NOT included → ]')+'.'],[IV.fmt([[a,b,lc,1-hc]]),'Check the right end: '+(hc?'≤ means included → ]':'< means not included → [')+'.'],[IV.fmt([[b,a,hc,lc]]),'The smaller number goes first.']];}
  else{const right=k===2,v=ri(-5,5),c=ri(0,1);x=right?[v,Infinity,c,0]:[-Infinity,v,0,c];ans=IV.fmt([x]);
-  w=[[IV.fmt([right?[-Infinity,v,0,c]:[v,Infinity,c,0]]),'Look at the direction: which way does the set go?'],[IV.fmt([right?[v,Infinity,1-c,0]:[-Infinity,v,0,1-c]]),'The end '+v+' is '+(c?'included (≤ / ≥)':'not included (< / >)')+'.'],[(right?(c?'[':']')+sg(v)+', ∞]':']−∞, '+sg(v)+(c?']':'[')),'∞ is never included: its bracket always faces outwards.']];}
+  w=[[IV.fmt([right?[-Infinity,v,0,c]:[v,Infinity,c,0]]),'Look at the direction: which way does the set go?'],[IV.fmt([right?[v,Infinity,1-c,0]:[-Infinity,v,0,1-c]]),'The end '+IV.num(v)+' is '+(c?'included (≤ / ≥)':'not included (< / >)')+'.'],[(right?(c?'[':']')+sg(v)+', ∞]':']−∞, '+sg(v)+(c?']':'[')),'∞ is never included: its bracket always faces outwards.']];}
  return mk('Write as an interval: <b>{x : x ∈ ℝ, '+IV.setb(x)+'}</b>',ans,w,['≤ or ≥ → the end is included (closed bracket [ ]). < or > → not included (open bracket ] [ ).','Answer: '+ans],n);};
-const gIvSet=n=>{const x=IV.rnd();if(Math.random()<.3){x[Math.random()<.5?0:1]=Math.random()<.5?-Infinity:Infinity;if(x[0]===Infinity)x[0]=-Infinity;if(x[1]===-Infinity)x[1]=Infinity;if(x[0]===-Infinity&&x[1]===Infinity)x[1]=3;}
- const ans=IV.setb(x),alt=[[x[0],x[1],1-x[2],x[3]],[x[0],x[1],x[2],1-x[3]],[x[0],x[1],1-x[2],1-x[3]]].map(y=>IV.setb(y.map((v,i)=>i<2?v:(x[i-2]===undefined?v:v))));
- const fl=[0,1,2].map(i=>{const y=x.slice();if(i===0&&y[0]!==-Infinity)y[2]=1-y[2];else if(i===1&&y[1]!==Infinity)y[3]=1-y[3];else{if(y[0]!==-Infinity)y[2]=1-y[2];if(y[1]!==Infinity)y[3]=1-y[3];}return IV.setb(y);});
- return mk('Which inequality describes the interval <b>'+IV.fmt([x])+'</b>?','x ∈ ℝ, '+ans,fl.map(s=>['x ∈ ℝ, '+s,'Check each end: a closed bracket [ ] means ≤ / ≥, an open bracket ] [ means < / >.']),['[ ] = included (≤ ≥) · ] [ = not included (< >)'],n);};
+const gIvSet=(n,mode)=>{let x=IV.rnd();if(mode==='u'||(mode!=='b'&&Math.random()<.3))x=Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];
+ const S=y=>'x ∈ ℝ, '+IV.setb(y),ans=S(x),W=new Set(),fl=(y,a,b)=>{y=y.slice();if(a&&y[0]!==-Infinity)y[2]=1-y[2];if(b&&y[1]!==Infinity)y[3]=1-y[3];return y;};
+ [[1,0],[0,1],[1,1]].forEach(([p,q])=>W.add(S(fl(x,p,q))));
+ if(x[0]===-Infinity||x[1]===Infinity){const v=x[0]===-Infinity?x[1]:x[0],c=x[0]===-Infinity?x[3]:x[2];[c,1-c].forEach(cc=>W.add('x ∈ ℝ, x '+(x[0]===-Infinity?(cc?'≥':'>'):(cc?'≤':'<'))+' '+IV.num(v)));}
+ W.delete(ans);
+ return mk('Which inequality describes the interval <b>'+IV.fmt([x])+'</b>?',ans,[...W].map(w=>[w,'Check each end: a closed bracket [ ] means ≤ / ≥, an open bracket ] [ means < / >. And watch the direction.']),['[ ] = included (≤ ≥) · ] [ = not included (< >)'],n);};
 const gIvMem=n=>{const a=ri(-5,1),b=a+ri(3,6),lc=ri(0,1),hc=ri(0,1),x=[a,b,lc,hc],t=ri(0,3);const mid=a+1,ans=t===0?(hc?b:a+1):t===1?(lc?a:mid):mid;
  const want=t===2?'not':'in';let inn,out;
  if(t<2){const el=t===0?b:a,inc=t===0?hc:lc;const q='Which number belongs to <b>'+IV.fmt([x])+'</b>?';
@@ -151,7 +153,7 @@ const gIvMem=n=>{const a=ri(-5,1),b=a+ri(3,6),lc=ri(0,1),hc=ri(0,1),x=[a,b,lc,hc
   return mk(q,sg(el),[sg(a-1),sg(b+1),sg(a-2),sg(b+2)].filter(v=>v!==sg(el)).map(v=>[v,v+' is outside the interval.']),['A closed bracket means the end IS in the set.'],n);}
  return mk('Which number belongs to <b>'+IV.fmt([x])+'</b>?',sg(mid),[sg(a-1),sg(b+1),sg(a-3),sg(b+2)].map(v=>[v,v+' is outside the interval.']),['The number must be between '+sg(a)+' and '+sg(b)+'.'],n);};
 const OPS={'∪':[(x,y)=>IV.union(x,y),'union: everything in X or in Y (or both)'],'∩':[(x,y)=>IV.inter(x,y),'intersection: only what is in both X and Y'],'−':[(x,y)=>IV.diff(x,y),'difference X − Y: in X but not in Y'],'Y−X':[(x,y)=>IV.diff(y,x),'difference Y − X: in Y but not in X']};
-const gIvOps=n=>{const [X,Y]=IV.pair(),k=pick(Object.keys(OPS)),r=a=>IV.fmt(a),res={};Object.keys(OPS).forEach(o=>res[o]=r(OPS[o][0](X,Y)));
+const gIvOps=(n,mode)=>{const [X,Y]=IV.pair(),k=pick(mode==='ui'?['∪','∩']:mode==='dc'?['−','Y−X']:Object.keys(OPS)),r=a=>IV.fmt(a),res={};Object.keys(OPS).forEach(o=>res[o]=r(OPS[o][0](X,Y)));
  const name=k==='−'?'X − Y':k==='Y−X'?'Y − X':'X '+k+' Y',ans=res[k];
  return mk('X = <b>'+r(X)+'</b> and Y = <b>'+r(Y)+'</b>.<br>Find <b>'+name+'</b>',ans,Object.keys(OPS).filter(o=>o!==k&&res[o]!==ans).map(o=>[res[o],'That is the '+OPS[o][1]+'.']).concat([[r(IV.comp(X)),'That is the complement of X, not '+name+'.']]),
   ['Draw both on one number line. '+OPS[k][1].replace(/^[^:]*: ?/,'').replace(/^./,c=>c.toUpperCase())+'.','Watch each end: open or closed?'],n);};
@@ -160,22 +162,24 @@ const gIvComp=n=>{const X=IV.rnd();X[0]=X[0];const ans=IV.fmt(IV.comp([X])),same
   ['X′ = U − X = everything in ℝ that is not in X.','Left piece ]−∞, a· and right piece ·b, ∞[, with the ends flipped.'],n);};
 
 // ================= radicals, laws, exponents (compact generators; spec can also use tpl) =================
-const gRadAdd=n=>{const r=pick([2,3,5,6,7]),a=ri(-6,7)||2,b=ri(-6,7)||3,s=ri(0,1),v=a+(s?-b:b);if(v===0)return gRadAdd(n);
- return mk('Simplify: <b>'+rad(a,r)+' '+(s?NEG:'+')+' '+rad(Math.abs(b),r).replace(/^√/,'√')+'</b>',rad(v,r),[[rad(a+b+1,r),'Add the coefficients only: '+a+(s?' − ':' + ')+Math.abs(b)+' = '+v+'.'],[rad(v,r*r),'The radicand stays the same: only the coefficients are added.'],[sg(v)+'√'+(r+r),'Never add the numbers under the root.'],[rad(a*b,r),'Add or subtract like radicals: do not multiply the coefficients.']].filter(x=>x[0]!==rad(v,r)),
-  ['Like radicals: same index and same number under the root.','Treat √'+r+' like x: '+a+'x '+(s?'−':'+')+' '+Math.abs(b)+'x = '+v+'x'],n);};
-const gRatDen=n=>{const k=ri(2,9),r=pick([2,3,5,6,7,10]);return mk('Make the denominator an integer: <b>'+k+'/√'+r+'</b>',rad(k,r)+'/'+r,[[k+'/'+r,'Multiply the top by √'+r+' too, not only the bottom.'],[rad(k,r),'You also multiplied the bottom: divide by '+r+'.'],[k+'√'+r,'√'+r+' × √'+r+' = '+r+', so the bottom becomes '+r+'.'],['√'+(k*r)+'/'+r,'Keep the coefficient: '+k+'√'+r+'.']].map(x=>[x[0].replace(/^(\d+)\/(\d+)$/,'$1/$2'),x[1]]),
+const gRadAdd=n=>{const r=pick([2,3,5,6,7]),a=ri(1,8),b=ri(1,8),s=pick([1,-1]),v=a+s*b;if(v===0)return gRadAdd(n);
+ const sym=s>0?'+':NEG,co=(x,y)=>x+(y<0?' − '+(-y):' + '+y);
+ return mk('Simplify: <b>'+rad(a,r)+' '+sym+' '+rad(b,r)+'</b>',rad(v,r),[[rad(a-s*b,r),'Use the sign in the question: '+a+' '+sym+' '+b+' = '+v+'.'],[rad(v,r*2),'Never add the numbers under the root: the radicand stays '+r+'.'],[rad(v,r*r),'The radicand stays '+r+'. Only the coefficients change.'],[rad(a*b*s,r),'Add or subtract the coefficients: do not multiply them.']].filter(x=>x[0]!==rad(v,r)),
+  ['Like radicals: same index and same number under the root.','Treat √'+r+' like x: '+a+'x '+sym+' '+b+'x = '+v+'x'],n);};
+const gRatDen=n=>{const r=pick([2,3,5,7]);let k=ri(2,9);while(gcd(k,r)>1)k=ri(2,9);
+ return mk('Make the denominator an integer: <b>'+k+'/√'+r+'</b>',k+'√'+r+'/'+r,[[k+'/'+r,'Multiply the top by √'+r+' too, not only the bottom.'],[k+'√'+r,'You multiplied the bottom too, so divide by '+r+'.'],[k+'√'+r+'/'+2*r,'√'+r+' × √'+r+' = '+r+', not '+2*r+'.'],['√'+r+'/'+k,'Do not flip the fraction.']],
   ['Multiply top and bottom by √'+r+'.','√'+r+' × √'+r+' = '+r],n);};
 const gConj=n=>{const a=ri(1,6),b=pick([2,3,5,6,7,10,11]),ans=a*a-b;return mk('Simplify: <b>('+a+' + √'+b+')('+a+' '+NEG+' √'+b+')</b>',sg(ans),[[sg(a*a+b),'The middle terms cancel, and (√'+b+')(−√'+b+') = −'+b+', not +'+b+'.'],[sg(a*a),'Do not forget the second part: −('+b+').'],[sg(a-b),'Square the first number: '+a+'² = '+a*a+'.'],[sg(2*a),'The √ terms cancel each other.']],['(a + b)(a − b) = a² − b²','a² = '+a*a+', b² = '+b],n);};
-const gInv=n=>{const t=ri(0,2),a=ri(2,7),b=ri(2,7);
+const gInv=n=>{const t=ri(0,2),a=ri(2,7);let b=ri(2,7);while(b===a||gcd(a,b)>1)b=ri(2,9);
  if(t===0)return mk('The <b>additive inverse</b> of <b>'+sg(a)+'/'+b+'</b> is…',sg(-a)+'/'+b,[[b+'/'+sg(a),'That is the multiplicative inverse (flip).'],[a+'/'+b,'The additive inverse changes the SIGN.'],[sg(-b)+'/'+a,'Flip AND sign changed: too much.']],['a + (−a) = 0','Change only the sign.'],n);
  if(t===1)return mk('The <b>multiplicative inverse</b> of <b>'+a+'/'+b+'</b> is…',b+'/'+a,[[sg(-a)+'/'+b,'That is the additive inverse (sign change).'],[a+'/'+b,'The number itself, not its inverse.'],[sg(-b)+'/'+a,'Flip only: do not change the sign.']],['a × (1/a) = 1','Flip the fraction.'],n);
  const r=pick([2,3,5,7]);return mk('The <b>multiplicative inverse</b> of <b>√'+r+'</b> in simplest form is…','√'+r+'/'+r,[['1/√'+r,'Correct but not simplest: make the denominator an integer.'],[NEG+'√'+r,'That is the additive inverse.'],['√'+r,'The number itself, not its inverse.']],['The inverse of a is 1/a.','Then multiply top and bottom by √'+r+'.'],n);};
-const gSqSimp=n=>{const k=ri(2,7),m=pick([2,3,5,6,7,10]),N=k*k*m,s=ri(0,1);return mk('Simplify: <b>√'+N+'</b>',rad(k,m),[[rad(m,k*k>1?k:2),'The big number comes OUT of the root: √'+N+' = '+k+'√'+m+'.'],[rad(k*k,m),'√'+(k*k)+' = '+k+', not '+(k*k)+'.'],[rad(k+m,1).replace('√1',''),'Roots multiply: √'+(k*k)+' × √'+m+'.'],['√'+N,'It can be simplified: '+N+' = '+(k*k)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m)),['Find the largest perfect square factor of '+N+': '+(k*k)+'.',N+' = '+(k*k)+' × '+m+' → √'+(k*k)+' × √'+m],n);};
-const gCbSimp=n=>{const k=ri(2,4),m=pick([2,3,5,6,7]),N=k**3*m;return mk('Simplify: <b>∛'+N+'</b>',rad(k,m,3),[[rad(k*k,m,3),'∛'+(k**3)+' = '+k+', not '+(k*k)+'.'],[rad(k**3,m,3),'The cube root of '+(k**3)+' is '+k+'.'],[rad(m,k,3),'The perfect cube comes OUT: ∛'+N+' = '+k+'∛'+m+'.'],['∛'+N,'It can be simplified: '+N+' = '+(k**3)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m,3)),['Find the largest perfect CUBE factor of '+N+': '+(k**3)+'.',N+' = '+(k**3)+' × '+m],n);};
+const gSqSimp=n=>{const k=ri(2,7),m=pick([2,3,5,6,7,10]),N=k*k*m,s=ri(0,1);return mk('Simplify: <b>√'+N+'</b>',rad(k,m),[[rad(m,k),'Only the perfect square comes out: √'+(k*k)+' = '+k+', and √'+m+' stays inside.'],[rad(k*k,m),'√'+(k*k)+' = '+k+', not '+(k*k)+'.'],[sg(k*m),'The √'+m+' cannot disappear: √'+N+' = √'+(k*k)+' × √'+m+' = '+k+'√'+m+'.'],['√'+N,'It can be simplified: '+N+' = '+(k*k)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m)),['Find the largest perfect square factor of '+N+': '+(k*k)+'.',N+' = '+(k*k)+' × '+m+' → √'+(k*k)+' × √'+m],n);};
+const gCbSimp=n=>{const k=ri(2,4),m=pick([2,3,5,6,7]),N=k**3*m;return mk('Simplify: <b>∛'+N+'</b>',rad(k,m,3),[[rad(k*k,m,3),'∛'+(k**3)+' = '+k+', not '+(k*k)+'.'],[rad(k**3,m,3),'The cube root of '+(k**3)+' is '+k+'.'],[rad(m,k,3),'Only the perfect cube comes out: ∛'+(k**3)+' = '+k+', and ∛'+m+' stays inside.'],['∛'+N,'It can be simplified: '+N+' = '+(k**3)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m,3)),['Find the largest perfect CUBE factor of '+N+': '+(k**3)+'.',N+' = '+(k**3)+' × '+m],n);};
 const gRootMul=n=>{const a=pick([2,3,5,6,7]),b=pick([2,3,5,6,7,8,10,12,18,20,27,32]),cube=Math.random()<.3,ix=cube?3:2,P=a*b,[k,m]=cube?cbF(P):sqF(P),ans=k===1?(cube?'∛':'√')+m:rad(k,m,ix);
  return mk('Simplify: <b>'+(cube?'∛':'√')+a+' × '+(cube?'∛':'√')+b+'</b>',ans,[[(cube?'∛':'√')+(a+b),'Roots multiply: the numbers under the root are MULTIPLIED, not added.'],[(cube?'∛':'√')+P+' (not simplified)',''],[sg(a*b),'The root sign stays after multiplying.']].filter(x=>x[0]!==ans&&x[1]).concat([[(cube?'∛':'√')+(P*2),'Multiply once: '+a+' × '+b+' = '+P+'.']]),['√a × √b = √(ab)','Then simplify '+(cube?'∛':'√')+P+'.'],n);};
-const gPowMul=n=>{const b=pick([2,3,5,'x','a']),m=ri(2,6),k=ri(2,6),t=ri(0,3);
- if(t===0)return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,k)+'</b>',pw(b,m+k),[[pw(b,m*k),'Same base, multiplying: ADD the exponents, not multiply.'],[pw(b+'×'+b,m+k),'Keep the base.'],[pw(b,m+k-1),'Add: '+m+' + '+k+' = '+(m+k)+'.']].map(x=>[x[0].replace('×',''),x[1]]),['Same base: keep the base, add the exponents.'],n);
+const gPowMul=n=>{const b=pick([2,3,5,'x','a']),m=ri(2,6);let k=ri(2,6);while(k===m)k=ri(2,6);const t=ri(0,3);
+ if(t===0)return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,k)+'</b>',pw(b,m+k),[[pw(b,m*k),'Same base, multiplying: ADD the exponents, not multiply.'],[pw(b,m+k+1),'Add the exponents exactly: '+m+' + '+k+' = '+(m+k)+'.'],[pw(b,m+k-1),'Add: '+m+' + '+k+' = '+(m+k)+'.']],['Same base: keep the base, add the exponents.'],n);
  if(t===1){const a=Math.max(m,k)+1,c=Math.min(m,k);return mk('Simplify: <b>'+pw(b,a)+' ÷ '+pw(b,c)+'</b>',pw(b,a-c),[[pw(b,a+c),'Dividing: SUBTRACT the exponents.'],[pw(b,a/c>1?Math.round(a/c):1),'Do not divide the exponents.'],[pw(b,c-a),'Top exponent minus bottom exponent: '+a+' − '+c+'.']],['Same base: keep the base, subtract the exponents.'],n);}
  if(t===2)return mk('Simplify: <b>('+pw(b,m)+')'+sup(k)+'</b>',pw(b,m*k),[[pw(b,m+k),'Power of a power: MULTIPLY the exponents.'],[pw(b,m**k),'Multiply the exponents: '+m+' × '+k+'.'],[pw(b,k)+'',m+' × '+k+' = '+m*k+'.']].filter(x=>x[0]!==pw(b,m*k)),['(aᵐ)ⁿ = aᵐⁿ'],n);
  return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,-k)+'</b>',pw(b,m-k),[[pw(b,m+k),'A negative exponent is subtracted when you add: m + (−k) = m − k.'],[pw(b,k-m),'Add the exponents in order: '+m+' + ('+sg(-k)+').'],[pw(b,m*-k),'Add, do not multiply.']].filter(x=>x[0]!==pw(b,m-k)),['Same base: add the exponents, even when one is negative.'],n);};
@@ -183,12 +187,12 @@ const gNegExp=n=>{const b=pick([2,3,4,5,10]),e=ri(1,4),t=ri(0,2);
  if(t===0)return mk('Evaluate: <b>'+pw(b,-e)+'</b>','1/'+b**e,[[sg(-(b**e)),'A negative exponent does NOT make the number negative.'],[String(b**e),'A negative exponent means the INVERSE: 1 over the power.'],['1/'+b*e,'First find the power: '+b+sup(e)+' = '+b**e+'.']],['a⁻ⁿ = 1/aⁿ'],n);
  if(t===1)return mk('Evaluate: <b>'+pw(b,0)+'</b>','1',[['0','Any non-zero number to the power 0 is 1.'],[String(b),'Power 0 gives 1, not the base.'],['Undefined','a⁰ = 1 for every a ≠ 0.']],['a⁰ = 1 (a ≠ 0)'],n);
  return mk('Write with a positive exponent: <b>1/'+pw(b,e)+'</b>',pw(b,-e),[[pw(b,e),'1 over a power is the NEGATIVE exponent.'],[sg(-(b**e)),'Use the exponent rule, not a minus sign.'],[pw(b,-e*2),'1/aⁿ = a⁻ⁿ exactly.']],['1/aⁿ = a⁻ⁿ'],n);};
-const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(2,6),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
+const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(3,7),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
  return mk('Evaluate: <b>(√'+r+')'+sup(e)+'</b>',ans,[[String(r*e),'(√'+r+')² = '+r+'. Pairs of roots become the number.'],[String(r**e),'Each pair of √'+r+' gives '+r+', not every root.'],[e%2?String(r**((e+1)/2)):String(r**(e/2+1)),'Count the pairs: '+e+' roots → '+Math.floor(e/2)+' pairs.']].filter(x=>x[0]!==ans),['(√a)² = a','Group the roots in pairs.'],n);};
 
 // ================= generator registry =================
 const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
- ivNotation:gIvNot,ivSet:gIvSet,ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
+ ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
  radAdd:gRadAdd,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
 
 // ================= labs (interactive drawings) =================
@@ -225,7 +229,7 @@ const LAB={
   draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('nlR');r.value=String(Math.round(T[k].x*20)/20);r.oninput();$('nlC').click();if(k<T.length-1)$('nlN').click();}};
  },
  intervalLab(box,cfg){
-  const N=cfg.n||3,T=[...Array(N)].map((_,k)=>{const x=IV.rnd();if(k===N-1&&N>2)return Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];return x;});
+  const N=cfg.n||3,T=[...Array(N)].map((_,k)=>{const x=IV.rnd();if(cfg.unb||(k===N-1&&N>2&&!cfg.bounded))return Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];return x;});
   let i=0,S;
   const cur=()=>{const l=S.il?-Infinity:S.lo,h=S.ih?Infinity:S.hi;return [l,h,l===-Infinity?0:S.lc,h===Infinity?0:S.hc];};
   const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3];

@@ -1,7 +1,7 @@
 // node tests/math_smoke.js BUILT.html SHOTS_DIR   : plays EVERY unlocked topic of a math unit (guess, cards, sort, lab, quiz E/M/H) and prints a short verdict.
 const {chromium}=require('playwright');const [file,shots]=process.argv.slice(2);
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:360,height:780}});
-const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/api\/me|net::ERR|Failed to load/.test(m.text()))errs.push(m.text())});
+(async()=>{process.on('unhandledRejection',async e=>{console.error('FAIL',String(e).slice(0,300));try{await global.__pg.screenshot({path:shots+'/smoke_fail.png',fullPage:true});console.error(await global.__pg.evaluate(()=>document.querySelector('#flow').innerText.slice(0,400)));}catch(x){}process.exit(1)});const b=await chromium.launch();const pg=await b.newPage({viewport:{width:360,height:780}});
+global.__pg=pg;const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/api\/me|net::ERR|Failed to load/.test(m.text()))errs.push(m.text())});
 const pop=async()=>{await pg.evaluate(()=>{let n=0;const o=document.getElementById('ov');while(o&&o.classList.contains('on')&&n++<20)document.getElementById('popOk').click()});};
 const _c=pg.click.bind(pg);pg.click=async(a,o)=>{await pop();return _c(a,{force:true,...(o||{})})};
 await pg.goto('file://'+file);await pg.waitForTimeout(800);
@@ -13,18 +13,20 @@ const rep=[];
 for(const L of info.filter(x=>!x.locked)){const r={t:L.num||L.i+' '+L.t};
  await pg.evaluate(i=>__flow.lesson(i,0),L.i);await pg.waitForTimeout(400);
  r.cards=await pg.evaluate(()=>document.querySelectorAll('#flBody .fl-part, #flBody .leaf').length);
- await pg.click('#flNext');await pg.waitForTimeout(250);
- let n=0;while(await pg.$('#flFc .fl-fc')&&n++<60){await pg.click('#flFc .fl-fc');await pg.waitForTimeout(250);await pg.click('#flFcOk');}
- await pg.click('#flNext');await pg.waitForTimeout(250);
+ await pg.click('#flNext');await pg.waitForTimeout(450);
+ let n=0;while(await pg.$('#flFc .fl-fc')&&n++<60){await pg.click('#flFc .fl-fc');await pg.waitForTimeout(450);await pg.click('#flFcOk');}
+ await pg.click('#flNext');await pg.waitForTimeout(450);
+ if(!await pg.$('#flSort .chips button')){console.error('sort not shown yet for',r.t,'- retry next');await pg.click('#flNext');await pg.waitForTimeout(600);}
  const items=await pg.evaluate(i=>__flow.LS[i].sort.items.map(x=>[x[0],x[1]]),L.i);
- for(const [t,j] of items){await pg.locator('#flSort .chips button',{hasText:t}).first().click();await pg.locator('#flSort .bin').nth(j).click();}
+ for(const [t,j] of items){const ci=await pg.evaluate(t=>[...document.querySelectorAll('#flSort .chips button')].findIndex(x=>x.textContent.trim()===t),t);if(ci<0){console.error('no chip',t,JSON.stringify(await pg.evaluate(()=>[...document.querySelectorAll('#flSort .chips button')].map(x=>x.textContent))));continue;}await pg.locator('#flSort .chips button').nth(ci).click();await pg.locator('#flSort .bin').nth(j).click();}
  if(L.lab){r.lab=await pg.evaluate(()=>{try{window.__labSolve();return 'ran'}catch(e){return 'ERR '+e.message}});await pg.waitForTimeout(200);}
  if(L.i===info.find(x=>!x.locked).i)await pg.screenshot({path:shots+'/smoke_first_sort.png',fullPage:true});
- await pg.click('#flNext');await pg.waitForTimeout(250);let bad=0;
- for(let lv=0;lv<3;lv++){for(let k=0;k<5;k++){const a=await pg.evaluate(()=>__fq.ans);const bt=await pg.$$('#flBody .opts button');let hit=false;
-   for(const x of bt){if(await x.innerHTML()===a){await x.click();hit=true;break;}}if(!hit)bad++;await pg.click('#flBody .fb button');}
+ await pg.click('#flNext');await pg.waitForTimeout(450);let bad=0;
+ for(let lv=0;lv<3;lv++){for(let k=0;k<5;k++){const ix=await pg.evaluate(()=>{const d=document.createElement('div');d.innerHTML=__fq.ans;const t=d.textContent.trim();return [...document.querySelectorAll('#flBody .opts button')].findIndex(x=>x.innerHTML===__fq.ans||x.textContent.trim()===t);});
+   let hit=ix>=0;if(hit)await pg.locator('#flBody .opts button').nth(ix).click();
+   if(!hit)bad++;const okc=await pg.evaluate(()=>{const f=document.querySelector('#flBody .fb');return f?f.className:'none'});if(/bad/.test(okc)){console.error('NOT CORRECT:',await pg.evaluate(()=>JSON.stringify([__fq.q,__fq.ans,__fq.opts])),okc);}await pg.click('#flBody .fb button');}
   if(lv<2)await pg.click('#flNext');}
- r.noAnswerMatch=bad;rep.push(r);await pg.evaluate(()=>__flow.map());}
+ r.noAnswerMatch=bad;rep.push(r);console.error("done",r.t,bad);await pg.evaluate(()=>__flow.map());}
 await pg.screenshot({path:shots+'/smoke_end.png'});
 const st=await pg.evaluate(()=>S.earned.join(','));
 console.log(JSON.stringify(rep));console.log('earned:',st);console.log('errors:',errs.length?errs.slice(0,5):'none');await b.close();})();

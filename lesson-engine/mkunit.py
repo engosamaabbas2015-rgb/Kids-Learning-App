@@ -7,6 +7,7 @@ import sys,re,json,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 n=sys.argv[1];out=f'lesson_math8_{n}.js'
 spec=open(f'math8/{n}.spec.js',encoding='utf8').read()
+spec=re.sub(r'^[ \t]*//@include (\S+)[ \t]*$',lambda m:open(m.group(1),encoding='utf8').read(),spec,flags=re.M)   # one file per lesson: //@include math8/u1_l2.js
 old=open(out,encoding='utf8').read() if os.path.exists(out) else ''
 flt=dict(re.findall(r'^FLT\.(\w+)=(.*;)$',old,flags=re.M))
 keys=re.findall(r"\bkey:'(\w+)'",spec)

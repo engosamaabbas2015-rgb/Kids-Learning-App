@@ -46,5 +46,77 @@
 1,
 "A cube has only one root: 3 x cubed equals minus 24, so x cubed equals minus 8, and x equals minus 2. And if x squared equals minus 4, there is no solution in R."
 ]
+],
+"u1_2_1": [
+[
+-1,
+"Your mission: a lift carries from one to eight people, and a thermometer reads between twenty and twenty five degrees. Real life is full of parts of the number line, so let's learn to write them."
+],
+[
+0,
+"An interval is a part of the real number line between two numbers. It is a subset of R. A bounded interval has two ends, a and b, with a smaller than b."
+],
+[
+1,
+"A closed interval includes both ends, and we draw filled dots. An open interval leaves both ends out, and we draw empty dots. Closed uses square brackets facing in. Open uses brackets turned away."
+],
+[
+2,
+"A half open interval keeps one end and leaves out the other. The rule is simple: less than or equal, or greater than or equal, means the end is included, so use a square bracket. Strictly less or strictly greater means it is not included."
+]
+],
+"u1_2_2": [
+[
+-1,
+"Some sets never stop: all numbers bigger than three. For these we need a symbol for keeps going. That symbol is infinity."
+],
+[
+0,
+"Infinity is not a number. It means keeps going without end. So it is never included, and its bracket always turns away. For example, from a to infinity is written with a square bracket on a, and an open bracket on infinity."
+],
+[
+1,
+"The interval from two to infinity is every number greater than or equal to two. The interval from minus infinity to five, with an open bracket, is every number smaller than five."
+],
+[
+2,
+"The whole real line is the interval from minus infinity to infinity. The positive real numbers are from zero to infinity, with zero excluded, and the negative real numbers are from minus infinity to zero. Zero is neither positive nor negative."
+]
+],
+"u1_2_3": [
+[
+-1,
+"Two clubs, two sets. Who is in both, and who is in at least one? Intervals can be combined in the same way."
+],
+[
+0,
+"The intersection of X and Y contains the numbers that are in both sets, the overlap. The union contains the numbers in X, or in Y, or in both, everything that is covered."
+],
+[
+1,
+"Take X from one, included, to five, excluded, and Y from three, excluded, to eight, included. The intersection is from three to five, with both ends open. The union is from one to eight, closed on both ends."
+],
+[
+2,
+"If the intervals do not touch, the intersection is the empty set, and the union stays in two pieces. Always check every end: is it in the set or not?"
+]
+],
+"u1_2_4": [
+[
+-1,
+"Sometimes we want what is left after removing something. Difference and complement do exactly that."
+],
+[
+0,
+"The difference X minus Y is the set of numbers in X that are not in Y. And Y minus X is the numbers in Y but not in X. They are usually different, so be careful with the order."
+],
+[
+1,
+"With X from one, included, to five, excluded, and Y from three, excluded, to eight, included, X minus Y is from one to three, closed, because three is in X but not in Y. Y minus X is from five to eight, closed."
+],
+[
+2,
+"The complement of X is the universal set minus X. Here the universal set is R, all real numbers. The complement of one to five is minus infinity to one, union five to infinity. Two pieces, and the ends flip."
+]
 ]
 }

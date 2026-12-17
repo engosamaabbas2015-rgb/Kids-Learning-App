@@ -136,15 +136,17 @@ const IV={
  rnd(){const lo=ri(-6,2),hi=lo+ri(3,7);return [lo,hi,ri(0,1),ri(0,1)];},
  pair(){const a=ri(-6,0),c=a+ri(2,4),b=c+ri(2,4),d=b+ri(2,4);return [[[a,b,ri(0,1),ri(0,1)]],[[c,d,ri(0,1),ri(0,1)]]];}   // a<c<b<d: overlapping
 };
-const gIvNot=n=>{const k=ri(0,3),a=ri(-6,3),b=a+ri(2,7),lc=ri(0,1),hc=ri(0,1);let x,ans,w;
+const gIvNot=(n,mode)=>{const k=mode==='b'?ri(0,1):mode==='u'?ri(2,3):ri(0,3),a=ri(-6,3),b=a+ri(2,7),lc=ri(0,1),hc=ri(0,1);let x,ans,w;
  if(k<2){x=[a,b,lc,hc];ans=IV.fmt([x]);w=[[IV.fmt([[a,b,1-lc,1-hc]]),'Both ends are the opposite of what the inequality says.'],[IV.fmt([[a,b,1-lc,hc]]),'Check the left end: '+(lc?'≤ means the end IS included → [':'< means the end is NOT included → ]')+'.'],[IV.fmt([[a,b,lc,1-hc]]),'Check the right end: '+(hc?'≤ means included → ]':'< means not included → [')+'.'],[IV.fmt([[b,a,hc,lc]]),'The smaller number goes first.']];}
  else{const right=k===2,v=ri(-5,5),c=ri(0,1);x=right?[v,Infinity,c,0]:[-Infinity,v,0,c];ans=IV.fmt([x]);
-  w=[[IV.fmt([right?[-Infinity,v,0,c]:[v,Infinity,c,0]]),'Look at the direction: which way does the set go?'],[IV.fmt([right?[v,Infinity,1-c,0]:[-Infinity,v,0,1-c]]),'The end '+v+' is '+(c?'included (≤ / ≥)':'not included (< / >)')+'.'],[(right?(c?'[':']')+sg(v)+', ∞]':']−∞, '+sg(v)+(c?']':'[')),'∞ is never included: its bracket always faces outwards.']];}
+  w=[[IV.fmt([right?[-Infinity,v,0,c]:[v,Infinity,c,0]]),'Look at the direction: which way does the set go?'],[IV.fmt([right?[v,Infinity,1-c,0]:[-Infinity,v,0,1-c]]),'The end '+IV.num(v)+' is '+(c?'included (≤ / ≥)':'not included (< / >)')+'.'],[(right?(c?'[':']')+sg(v)+', ∞]':']−∞, '+sg(v)+(c?']':'[')),'∞ is never included: its bracket always faces outwards.']];}
  return mk('Write as an interval: <b>{x : x ∈ ℝ, '+IV.setb(x)+'}</b>',ans,w,['≤ or ≥ → the end is included (closed bracket [ ]). < or > → not included (open bracket ] [ ).','Answer: '+ans],n);};
-const gIvSet=n=>{const x=IV.rnd();if(Math.random()<.3){x[Math.random()<.5?0:1]=Math.random()<.5?-Infinity:Infinity;if(x[0]===Infinity)x[0]=-Infinity;if(x[1]===-Infinity)x[1]=Infinity;if(x[0]===-Infinity&&x[1]===Infinity)x[1]=3;}
- const ans=IV.setb(x),alt=[[x[0],x[1],1-x[2],x[3]],[x[0],x[1],x[2],1-x[3]],[x[0],x[1],1-x[2],1-x[3]]].map(y=>IV.setb(y.map((v,i)=>i<2?v:(x[i-2]===undefined?v:v))));
- const fl=[0,1,2].map(i=>{const y=x.slice();if(i===0&&y[0]!==-Infinity)y[2]=1-y[2];else if(i===1&&y[1]!==Infinity)y[3]=1-y[3];else{if(y[0]!==-Infinity)y[2]=1-y[2];if(y[1]!==Infinity)y[3]=1-y[3];}return IV.setb(y);});
- return mk('Which inequality describes the interval <b>'+IV.fmt([x])+'</b>?','x ∈ ℝ, '+ans,fl.map(s=>['x ∈ ℝ, '+s,'Check each end: a closed bracket [ ] means ≤ / ≥, an open bracket ] [ means < / >.']),['[ ] = included (≤ ≥) · ] [ = not included (< >)'],n);};
+const gIvSet=(n,mode)=>{let x=IV.rnd();if(mode==='u'||(mode!=='b'&&Math.random()<.3))x=Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];
+ const S=y=>'x ∈ ℝ, '+IV.setb(y),ans=S(x),W=new Set(),fl=(y,a,b)=>{y=y.slice();if(a&&y[0]!==-Infinity)y[2]=1-y[2];if(b&&y[1]!==Infinity)y[3]=1-y[3];return y;};
+ [[1,0],[0,1],[1,1]].forEach(([p,q])=>W.add(S(fl(x,p,q))));
+ if(x[0]===-Infinity||x[1]===Infinity){const v=x[0]===-Infinity?x[1]:x[0],c=x[0]===-Infinity?x[3]:x[2];[c,1-c].forEach(cc=>W.add('x ∈ ℝ, x '+(x[0]===-Infinity?(cc?'≥':'>'):(cc?'≤':'<'))+' '+IV.num(v)));}
+ W.delete(ans);
+ return mk('Which inequality describes the interval <b>'+IV.fmt([x])+'</b>?',ans,[...W].map(w=>[w,'Check each end: a closed bracket [ ] means ≤ / ≥, an open bracket ] [ means < / >. And watch the direction.']),['[ ] = included (≤ ≥) · ] [ = not included (< >)'],n);};
 const gIvMem=n=>{const a=ri(-5,1),b=a+ri(3,6),lc=ri(0,1),hc=ri(0,1),x=[a,b,lc,hc],t=ri(0,3);const mid=a+1,ans=t===0?(hc?b:a+1):t===1?(lc?a:mid):mid;
  const want=t===2?'not':'in';let inn,out;
  if(t<2){const el=t===0?b:a,inc=t===0?hc:lc;const q='Which number belongs to <b>'+IV.fmt([x])+'</b>?';
@@ -152,7 +154,7 @@ const gIvMem=n=>{const a=ri(-5,1),b=a+ri(3,6),lc=ri(0,1),hc=ri(0,1),x=[a,b,lc,hc
   return mk(q,sg(el),[sg(a-1),sg(b+1),sg(a-2),sg(b+2)].filter(v=>v!==sg(el)).map(v=>[v,v+' is outside the interval.']),['A closed bracket means the end IS in the set.'],n);}
  return mk('Which number belongs to <b>'+IV.fmt([x])+'</b>?',sg(mid),[sg(a-1),sg(b+1),sg(a-3),sg(b+2)].map(v=>[v,v+' is outside the interval.']),['The number must be between '+sg(a)+' and '+sg(b)+'.'],n);};
 const OPS={'∪':[(x,y)=>IV.union(x,y),'union: everything in X or in Y (or both)'],'∩':[(x,y)=>IV.inter(x,y),'intersection: only what is in both X and Y'],'−':[(x,y)=>IV.diff(x,y),'difference X − Y: in X but not in Y'],'Y−X':[(x,y)=>IV.diff(y,x),'difference Y − X: in Y but not in X']};
-const gIvOps=n=>{const [X,Y]=IV.pair(),k=pick(Object.keys(OPS)),r=a=>IV.fmt(a),res={};Object.keys(OPS).forEach(o=>res[o]=r(OPS[o][0](X,Y)));
+const gIvOps=(n,mode)=>{const [X,Y]=IV.pair(),k=pick(mode==='ui'?['∪','∩']:mode==='dc'?['−','Y−X']:Object.keys(OPS)),r=a=>IV.fmt(a),res={};Object.keys(OPS).forEach(o=>res[o]=r(OPS[o][0](X,Y)));
  const name=k==='−'?'X − Y':k==='Y−X'?'Y − X':'X '+k+' Y',ans=res[k];
  return mk('X = <b>'+r(X)+'</b> and Y = <b>'+r(Y)+'</b>.<br>Find <b>'+name+'</b>',ans,Object.keys(OPS).filter(o=>o!==k&&res[o]!==ans).map(o=>[res[o],'That is the '+OPS[o][1]+'.']).concat([[r(IV.comp(X)),'That is the complement of X, not '+name+'.']]),
   ['Draw both on one number line. '+OPS[k][1].replace(/^[^:]*: ?/,'').replace(/^./,c=>c.toUpperCase())+'.','Watch each end: open or closed?'],n);};
@@ -161,22 +163,24 @@ const gIvComp=n=>{const X=IV.rnd();X[0]=X[0];const ans=IV.fmt(IV.comp([X])),same
   ['X′ = U − X = everything in ℝ that is not in X.','Left piece ]−∞, a· and right piece ·b, ∞[, with the ends flipped.'],n);};
 
 // ================= radicals, laws, exponents (compact generators; spec can also use tpl) =================
-const gRadAdd=n=>{const r=pick([2,3,5,6,7]),a=ri(-6,7)||2,b=ri(-6,7)||3,s=ri(0,1),v=a+(s?-b:b);if(v===0)return gRadAdd(n);
- return mk('Simplify: <b>'+rad(a,r)+' '+(s?NEG:'+')+' '+rad(Math.abs(b),r).replace(/^√/,'√')+'</b>',rad(v,r),[[rad(a+b+1,r),'Add the coefficients only: '+a+(s?' − ':' + ')+Math.abs(b)+' = '+v+'.'],[rad(v,r*r),'The radicand stays the same: only the coefficients are added.'],[sg(v)+'√'+(r+r),'Never add the numbers under the root.'],[rad(a*b,r),'Add or subtract like radicals: do not multiply the coefficients.']].filter(x=>x[0]!==rad(v,r)),
-  ['Like radicals: same index and same number under the root.','Treat √'+r+' like x: '+a+'x '+(s?'−':'+')+' '+Math.abs(b)+'x = '+v+'x'],n);};
-const gRatDen=n=>{const k=ri(2,9),r=pick([2,3,5,6,7,10]);return mk('Make the denominator an integer: <b>'+k+'/√'+r+'</b>',rad(k,r)+'/'+r,[[k+'/'+r,'Multiply the top by √'+r+' too, not only the bottom.'],[rad(k,r),'You also multiplied the bottom: divide by '+r+'.'],[k+'√'+r,'√'+r+' × √'+r+' = '+r+', so the bottom becomes '+r+'.'],['√'+(k*r)+'/'+r,'Keep the coefficient: '+k+'√'+r+'.']].map(x=>[x[0].replace(/^(\d+)\/(\d+)$/,'$1/$2'),x[1]]),
+const gRadAdd=n=>{const r=pick([2,3,5,6,7]),a=ri(1,8),b=ri(1,8),s=pick([1,-1]),v=a+s*b;if(v===0)return gRadAdd(n);
+ const sym=s>0?'+':NEG,co=(x,y)=>x+(y<0?' − '+(-y):' + '+y);
+ return mk('Simplify: <b>'+rad(a,r)+' '+sym+' '+rad(b,r)+'</b>',rad(v,r),[[rad(a-s*b,r),'Use the sign in the question: '+a+' '+sym+' '+b+' = '+v+'.'],[rad(v,r*2),'Never add the numbers under the root: the radicand stays '+r+'.'],[rad(v,r*r),'The radicand stays '+r+'. Only the coefficients change.'],[rad(a*b*s,r),'Add or subtract the coefficients: do not multiply them.']].filter(x=>x[0]!==rad(v,r)),
+  ['Like radicals: same index and same number under the root.','Treat √'+r+' like x: '+a+'x '+sym+' '+b+'x = '+v+'x'],n);};
+const gRatDen=n=>{const r=pick([2,3,5,7]);let k=ri(2,9);while(gcd(k,r)>1)k=ri(2,9);
+ return mk('Make the denominator an integer: <b>'+k+'/√'+r+'</b>',k+'√'+r+'/'+r,[[k+'/'+r,'Multiply the top by √'+r+' too, not only the bottom.'],[k+'√'+r,'You multiplied the bottom too, so divide by '+r+'.'],[k+'√'+r+'/'+2*r,'√'+r+' × √'+r+' = '+r+', not '+2*r+'.'],['√'+r+'/'+k,'Do not flip the fraction.']],
   ['Multiply top and bottom by √'+r+'.','√'+r+' × √'+r+' = '+r],n);};
 const gConj=n=>{const a=ri(1,6),b=pick([2,3,5,6,7,10,11]),ans=a*a-b;return mk('Simplify: <b>('+a+' + √'+b+')('+a+' '+NEG+' √'+b+')</b>',sg(ans),[[sg(a*a+b),'The middle terms cancel, and (√'+b+')(−√'+b+') = −'+b+', not +'+b+'.'],[sg(a*a),'Do not forget the second part: −('+b+').'],[sg(a-b),'Square the first number: '+a+'² = '+a*a+'.'],[sg(2*a),'The √ terms cancel each other.']],['(a + b)(a − b) = a² − b²','a² = '+a*a+', b² = '+b],n);};
-const gInv=n=>{const t=ri(0,2),a=ri(2,7),b=ri(2,7);
+const gInv=n=>{const t=ri(0,2),a=ri(2,7);let b=ri(2,7);while(b===a||gcd(a,b)>1)b=ri(2,9);
  if(t===0)return mk('The <b>additive inverse</b> of <b>'+sg(a)+'/'+b+'</b> is…',sg(-a)+'/'+b,[[b+'/'+sg(a),'That is the multiplicative inverse (flip).'],[a+'/'+b,'The additive inverse changes the SIGN.'],[sg(-b)+'/'+a,'Flip AND sign changed: too much.']],['a + (−a) = 0','Change only the sign.'],n);
  if(t===1)return mk('The <b>multiplicative inverse</b> of <b>'+a+'/'+b+'</b> is…',b+'/'+a,[[sg(-a)+'/'+b,'That is the additive inverse (sign change).'],[a+'/'+b,'The number itself, not its inverse.'],[sg(-b)+'/'+a,'Flip only: do not change the sign.']],['a × (1/a) = 1','Flip the fraction.'],n);
  const r=pick([2,3,5,7]);return mk('The <b>multiplicative inverse</b> of <b>√'+r+'</b> in simplest form is…','√'+r+'/'+r,[['1/√'+r,'Correct but not simplest: make the denominator an integer.'],[NEG+'√'+r,'That is the additive inverse.'],['√'+r,'The number itself, not its inverse.']],['The inverse of a is 1/a.','Then multiply top and bottom by √'+r+'.'],n);};
-const gSqSimp=n=>{const k=ri(2,7),m=pick([2,3,5,6,7,10]),N=k*k*m,s=ri(0,1);return mk('Simplify: <b>√'+N+'</b>',rad(k,m),[[rad(m,k*k>1?k:2),'The big number comes OUT of the root: √'+N+' = '+k+'√'+m+'.'],[rad(k*k,m),'√'+(k*k)+' = '+k+', not '+(k*k)+'.'],[rad(k+m,1).replace('√1',''),'Roots multiply: √'+(k*k)+' × √'+m+'.'],['√'+N,'It can be simplified: '+N+' = '+(k*k)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m)),['Find the largest perfect square factor of '+N+': '+(k*k)+'.',N+' = '+(k*k)+' × '+m+' → √'+(k*k)+' × √'+m],n);};
-const gCbSimp=n=>{const k=ri(2,4),m=pick([2,3,5,6,7]),N=k**3*m;return mk('Simplify: <b>∛'+N+'</b>',rad(k,m,3),[[rad(k*k,m,3),'∛'+(k**3)+' = '+k+', not '+(k*k)+'.'],[rad(k**3,m,3),'The cube root of '+(k**3)+' is '+k+'.'],[rad(m,k,3),'The perfect cube comes OUT: ∛'+N+' = '+k+'∛'+m+'.'],['∛'+N,'It can be simplified: '+N+' = '+(k**3)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m,3)),['Find the largest perfect CUBE factor of '+N+': '+(k**3)+'.',N+' = '+(k**3)+' × '+m],n);};
+const gSqSimp=n=>{const k=ri(2,7),m=pick([2,3,5,6,7,10]),N=k*k*m,s=ri(0,1);return mk('Simplify: <b>√'+N+'</b>',rad(k,m),[[rad(m,k),'Only the perfect square comes out: √'+(k*k)+' = '+k+', and √'+m+' stays inside.'],[rad(k*k,m),'√'+(k*k)+' = '+k+', not '+(k*k)+'.'],[sg(k*m),'The √'+m+' cannot disappear: √'+N+' = √'+(k*k)+' × √'+m+' = '+k+'√'+m+'.'],['√'+N,'It can be simplified: '+N+' = '+(k*k)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m)),['Find the largest perfect square factor of '+N+': '+(k*k)+'.',N+' = '+(k*k)+' × '+m+' → √'+(k*k)+' × √'+m],n);};
+const gCbSimp=n=>{const k=ri(2,4),m=pick([2,3,5,6,7]),N=k**3*m;return mk('Simplify: <b>∛'+N+'</b>',rad(k,m,3),[[rad(k*k,m,3),'∛'+(k**3)+' = '+k+', not '+(k*k)+'.'],[rad(k**3,m,3),'The cube root of '+(k**3)+' is '+k+'.'],[rad(m,k,3),'Only the perfect cube comes out: ∛'+(k**3)+' = '+k+', and ∛'+m+' stays inside.'],['∛'+N,'It can be simplified: '+N+' = '+(k**3)+' × '+m+'.']].filter(x=>x[0]!==rad(k,m,3)),['Find the largest perfect CUBE factor of '+N+': '+(k**3)+'.',N+' = '+(k**3)+' × '+m],n);};
 const gRootMul=n=>{const a=pick([2,3,5,6,7]),b=pick([2,3,5,6,7,8,10,12,18,20,27,32]),cube=Math.random()<.3,ix=cube?3:2,P=a*b,[k,m]=cube?cbF(P):sqF(P),ans=k===1?(cube?'∛':'√')+m:rad(k,m,ix);
  return mk('Simplify: <b>'+(cube?'∛':'√')+a+' × '+(cube?'∛':'√')+b+'</b>',ans,[[(cube?'∛':'√')+(a+b),'Roots multiply: the numbers under the root are MULTIPLIED, not added.'],[(cube?'∛':'√')+P+' (not simplified)',''],[sg(a*b),'The root sign stays after multiplying.']].filter(x=>x[0]!==ans&&x[1]).concat([[(cube?'∛':'√')+(P*2),'Multiply once: '+a+' × '+b+' = '+P+'.']]),['√a × √b = √(ab)','Then simplify '+(cube?'∛':'√')+P+'.'],n);};
-const gPowMul=n=>{const b=pick([2,3,5,'x','a']),m=ri(2,6),k=ri(2,6),t=ri(0,3);
- if(t===0)return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,k)+'</b>',pw(b,m+k),[[pw(b,m*k),'Same base, multiplying: ADD the exponents, not multiply.'],[pw(b+'×'+b,m+k),'Keep the base.'],[pw(b,m+k-1),'Add: '+m+' + '+k+' = '+(m+k)+'.']].map(x=>[x[0].replace('×',''),x[1]]),['Same base: keep the base, add the exponents.'],n);
+const gPowMul=n=>{const b=pick([2,3,5,'x','a']),m=ri(2,6);let k=ri(2,6);while(k===m)k=ri(2,6);const t=ri(0,3);
+ if(t===0)return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,k)+'</b>',pw(b,m+k),[[pw(b,m*k),'Same base, multiplying: ADD the exponents, not multiply.'],[pw(b,m+k+1),'Add the exponents exactly: '+m+' + '+k+' = '+(m+k)+'.'],[pw(b,m+k-1),'Add: '+m+' + '+k+' = '+(m+k)+'.']],['Same base: keep the base, add the exponents.'],n);
  if(t===1){const a=Math.max(m,k)+1,c=Math.min(m,k);return mk('Simplify: <b>'+pw(b,a)+' ÷ '+pw(b,c)+'</b>',pw(b,a-c),[[pw(b,a+c),'Dividing: SUBTRACT the exponents.'],[pw(b,a/c>1?Math.round(a/c):1),'Do not divide the exponents.'],[pw(b,c-a),'Top exponent minus bottom exponent: '+a+' − '+c+'.']],['Same base: keep the base, subtract the exponents.'],n);}
  if(t===2)return mk('Simplify: <b>('+pw(b,m)+')'+sup(k)+'</b>',pw(b,m*k),[[pw(b,m+k),'Power of a power: MULTIPLY the exponents.'],[pw(b,m**k),'Multiply the exponents: '+m+' × '+k+'.'],[pw(b,k)+'',m+' × '+k+' = '+m*k+'.']].filter(x=>x[0]!==pw(b,m*k)),['(aᵐ)ⁿ = aᵐⁿ'],n);
  return mk('Simplify: <b>'+pw(b,m)+' × '+pw(b,-k)+'</b>',pw(b,m-k),[[pw(b,m+k),'A negative exponent is subtracted when you add: m + (−k) = m − k.'],[pw(b,k-m),'Add the exponents in order: '+m+' + ('+sg(-k)+').'],[pw(b,m*-k),'Add, do not multiply.']].filter(x=>x[0]!==pw(b,m-k)),['Same base: add the exponents, even when one is negative.'],n);};
@@ -184,12 +188,12 @@ const gNegExp=n=>{const b=pick([2,3,4,5,10]),e=ri(1,4),t=ri(0,2);
  if(t===0)return mk('Evaluate: <b>'+pw(b,-e)+'</b>','1/'+b**e,[[sg(-(b**e)),'A negative exponent does NOT make the number negative.'],[String(b**e),'A negative exponent means the INVERSE: 1 over the power.'],['1/'+b*e,'First find the power: '+b+sup(e)+' = '+b**e+'.']],['a⁻ⁿ = 1/aⁿ'],n);
  if(t===1)return mk('Evaluate: <b>'+pw(b,0)+'</b>','1',[['0','Any non-zero number to the power 0 is 1.'],[String(b),'Power 0 gives 1, not the base.'],['Undefined','a⁰ = 1 for every a ≠ 0.']],['a⁰ = 1 (a ≠ 0)'],n);
  return mk('Write with a positive exponent: <b>1/'+pw(b,e)+'</b>',pw(b,-e),[[pw(b,e),'1 over a power is the NEGATIVE exponent.'],[sg(-(b**e)),'Use the exponent rule, not a minus sign.'],[pw(b,-e*2),'1/aⁿ = a⁻ⁿ exactly.']],['1/aⁿ = a⁻ⁿ'],n);};
-const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(2,6),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
+const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(3,7),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
  return mk('Evaluate: <b>(√'+r+')'+sup(e)+'</b>',ans,[[String(r*e),'(√'+r+')² = '+r+'. Pairs of roots become the number.'],[String(r**e),'Each pair of √'+r+' gives '+r+', not every root.'],[e%2?String(r**((e+1)/2)):String(r**(e/2+1)),'Count the pairs: '+e+' roots → '+Math.floor(e/2)+' pairs.']].filter(x=>x[0]!==ans),['(√a)² = a','Group the roots in pairs.'],n);};
 
 // ================= generator registry =================
 const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
- ivNotation:gIvNot,ivSet:gIvSet,ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
+ ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
  radAdd:gRadAdd,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
 
 // ================= labs (interactive drawings) =================
@@ -226,7 +230,7 @@ const LAB={
   draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('nlR');r.value=String(Math.round(T[k].x*20)/20);r.oninput();$('nlC').click();if(k<T.length-1)$('nlN').click();}};
  },
  intervalLab(box,cfg){
-  const N=cfg.n||3,T=[...Array(N)].map((_,k)=>{const x=IV.rnd();if(k===N-1&&N>2)return Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];return x;});
+  const N=cfg.n||3,T=[...Array(N)].map((_,k)=>{const x=IV.rnd();if(cfg.unb||(k===N-1&&N>2&&!cfg.bounded))return Math.random()<.5?[-Infinity,x[1],0,x[3]]:[x[0],Infinity,x[2],0];return x;});
   let i=0,S;
   const cur=()=>{const l=S.il?-Infinity:S.lo,h=S.ih?Infinity:S.hi;return [l,h,l===-Infinity?0:S.lc,h===Infinity?0:S.hc];};
   const same=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3];
@@ -308,7 +312,7 @@ const T4C=[
 const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',title:'🛰️ Math G8 · Term 1',mapT:'🗺️ Math G8 · Term 1',pre:PRE,pool:POOL,
  practice:[{h:'√ Rational or irrational?',short:'Real numbers',intro:'ℚ, ℚ′ and ℝ: spot the family of every number.'},{h:'📏 Locate and estimate',short:'Estimate',intro:'Between which integers? Closer to which one?'},{h:'⚖️ Solve x² and x³',short:'Solve',intro:'Solution sets in ℚ, ℚ′ and ℝ.'}],
  lessons:[
- {name:'Real numbers',topics:[
+ {name:'Real numbers',e:'ℝ',topics:[
  {e:'ℚ',t:'Rational or irrational?',sub:'ℚ · ℚ′ · π · φ',key:'t1',
   story:'🛰️ <b>Mission:</b> every number in the universe belongs to a family. Some can be written as a fraction, some never can. Find out who is who.',
   cards:T1C,tip:'√ perfect square → rational · √ not perfect square → irrational · √(negative) → not real',
@@ -336,7 +340,72 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
   flash:[['Solve x² = 5 in ℝ','{−√5, √5}: two roots'],['Solve x² = 9 in ℚ′','∅ (±3 are rational)'],['Solve x³ = −27 in ℝ','{−3}: one root'],['Solve x² = −1 in ℝ','∅: no real solution']],
   sort:{bins:['two roots','one root','∅ no real root'],items:[['x² = 16',0,'x = ±4'],['x² = 7',0,'x = ±√7'],['x³ = −8',1,'x = −2 only'],['x³ = 10',1,'x = ∛10 only'],['x² = −9',2,'No real number squared is negative.'],['x² + 1 = 0',2,'x² = −1: no real root.']]},
   q:{E:['solve2'],H:['solve2','solve3'],X:['solve3','solve2']}}]},
- {name:'Intervals',locked:1,e:'[ ]',sub:'closed · open · half-open · ∪ ∩ −'},
+ {name:'Intervals and their operations',e:'[ ]',topics:[
+ {e:'[ ]',t:'Bounded intervals',sub:'closed · open · half-open',key:'u1_2_1',
+  story:'🧭 <b>Mission:</b> a lift can carry from 1 to 8 people, a thermometer reads between 20° and 25°… Real life is full of <b>parts of the number line</b>. Learn to write them.',
+  cards:[
+   ['📏','<b>Interval</b>: a part of the real number line between two numbers (a subset of ℝ). A <b>bounded</b> interval has two ends, a and b, with a < b.'],
+   ['🔒','<b>Closed [a, b]</b> = {x ∈ ℝ : a ≤ x ≤ b}: both ends are <b>included</b> (filled dots). <b>Open ]a, b[</b> = {x ∈ ℝ : a < x < b}: both ends are <b>not included</b> (empty dots).'+ivLine([[[1,4,1,1]],[[1,4,0,0]]],['#0d9488','#7c3aed'],-1,6)],
+   ['↔️','<b>Half-open</b>: one end in, one end out. <b>[a, b[</b> = a ≤ x < b · <b>]a, b]</b> = a < x ≤ b. <b>Rule:</b> ≤ or ≥ → square bracket facing the number · < or > → bracket turned away.']],
+  tip:'≤ ≥ → included → [ ] · < > → not included → ] [',
+  chain:[['①','find the two ends'],['②','included? ≤ ≥ yes'],['③','choose the brackets']],
+  flash:[['What does the interval <b>[2, 7]</b> mean?','{x ∈ ℝ : 2 ≤ x ≤ 7}: both ends included (closed)'],['Write <b>{x : −1 < x < 4}</b> as an interval',']−1, 4[ : open, both ends excluded'],['Write <b>0 ≤ x < 3</b> as an interval','[0, 3[ : half-open'],['Is 5 in the interval <b>]2, 5[</b>?','No: an open end is not included'],['What is the difference between [a, b] and ]a, b[?','[a, b] includes a and b, ]a, b[ does not']],
+  sort:{bins:['Closed [ ]','Open ] [','Half-open'],items:[['2 ≤ x ≤ 5',0,'Both ends included: closed [2, 5].'],['−3 ≤ x ≤ 0',0,'Both ≤: closed [−3, 0].'],['1 < x < 6',1,'Both <: open ]1, 6[.'],['−2 < x < 2',1,'Both <: open ]−2, 2[.'],['0 ≤ x < 4',2,'≤ on the left, < on the right: [0, 4[.'],['−1 < x ≤ 3',2,'< on the left, ≤ on the right: ]−1, 3].']]},
+  lab:{type:'intervalLab',n:3,bounded:true,name:'iv1'},
+  narr:[[-1,"Your mission: a lift carries from one to eight people, and a thermometer reads between twenty and twenty five degrees. Real life is full of parts of the number line, so let's learn to write them."],
+   [0,"An interval is a part of the real number line between two numbers. It is a subset of R. A bounded interval has two ends, a and b, with a smaller than b."],
+   [1,"A closed interval includes both ends, and we draw filled dots. An open interval leaves both ends out, and we draw empty dots. Closed uses square brackets facing in. Open uses brackets turned away."],
+   [2,"A half open interval keeps one end and leaves out the other. The rule is simple: less than or equal, or greater than or equal, means the end is included, so use a square bracket. Strictly less or strictly greater means it is not included."]],
+  q:{E:['ivNotB','ivMember'],H:['ivSetB','ivMember',{facts:[{q:'A lift carries from 1 to 8 people, both numbers allowed. Which interval describes the number of people?',a:'[1, 8]',w:[['[1, 8[','8 people are allowed, so 8 is included.'],[']1, 8]','1 person is allowed, so 1 is included.'],[']1, 8[','Both ends are allowed: closed brackets.']],h:['"From 1 to 8" with both allowed → closed.']},{q:'A temperature is <b>strictly</b> between 20° and 25°. Which interval describes it?',a:']20, 25[',w:[['[20, 25]','Strictly between means the ends are NOT included.'],['[20, 25[','Both ends are excluded.'],[']20, 25]','Both ends are excluded.']],h:['"Strictly between" → open ] [.']}]}],X:['ivNotB','ivSetB']}},
+ {e:'∞',t:'Unbounded intervals and ∞',sub:'rays · ]−∞, a] · [a, ∞[ · ℝ',key:'u1_2_2',
+  story:'🚀 <b>Mission:</b> some sets never stop: “all numbers bigger than 3”. We need a symbol for “keeps going”: <b>∞</b>.',
+  cards:[
+   ['♾️','<b>∞</b> (infinity) is <b>not a number</b>: it means “keeps going without end”. So it is <b>never included</b>: its bracket always turns away: <b>[a, ∞[</b> and <b>]−∞, b]</b>.'],
+   ['➡️','<b>[2, ∞[</b> = {x : x ≥ 2} (all numbers from 2 going right) · <b>]−∞, 5[</b> = {x : x < 5} (all numbers left of 5).'+ivLine([[[2,Infinity,1,0]],[[-Infinity,5,0,0]]],['#0d9488','#7c3aed'],-2,8)],
+   ['🌍','<b>ℝ = ]−∞, ∞[</b> (the whole line). Positive real numbers: <b>]0, ∞[</b>. Negative real numbers: <b>]−∞, 0[</b>. Careful: 0 is neither positive nor negative.']],
+  tip:'∞ and −∞ always get an open bracket',
+  chain:[['①','which way does it go?'],['②','is the number included?'],['③','∞ → open bracket']],
+  flash:[['Write <b>x ≥ 3</b> as an interval','[3, ∞[ : 3 is included, ∞ never is'],['Write <b>x < −1</b> as an interval',']−∞, −1['],['Write the set of positive real numbers',']0, ∞[ : 0 is not positive'],['Write ℝ as an interval',']−∞, ∞['],['Why is ∞ always next to an open bracket?','∞ is not a number, so it can never be an element of the set']],
+  sort:{bins:['Bounded','Unbounded'],items:[['[1, 6]',0,'Two real ends: bounded.'],[']−4, 0[',0,'Two real ends: bounded.'],['[0, 3[',0,'Two real ends: bounded.'],['[2, ∞[',1,'It goes on forever to the right.'],[']−∞, 7]',1,'It goes on forever to the left.'],[']0, ∞[',1,'Positive real numbers: unbounded.']]},
+  lab:{type:'intervalLab',n:3,unb:true,name:'iv2'},
+  narr:[[-1,"Some sets never stop: all numbers bigger than three. For these we need a symbol for keeps going. That symbol is infinity."],
+   [0,"Infinity is not a number. It means keeps going without end. So it is never included, and its bracket always turns away. For example, from a to infinity is written with a square bracket on a, and an open bracket on infinity."],
+   [1,"The interval from two to infinity is every number greater than or equal to two. The interval from minus infinity to five, with an open bracket, is every number smaller than five."],
+   [2,"The whole real line is the interval from minus infinity to infinity. The positive real numbers are from zero to infinity, with zero excluded, and the negative real numbers are from minus infinity to zero. Zero is neither positive nor negative."]],
+  q:{E:['ivNotU','ivSetU'],H:['ivSetU','ivNotU'],X:['ivSetU','ivNotation',{facts:[{q:'Which interval is the set of <b>negative</b> real numbers?',a:']−∞, 0[',w:[[']−∞, 0]','0 is not negative, so it is excluded.'],['[−∞, 0[','∞ is never included: use an open bracket.'],[']0, ∞[','That is the positive real numbers.']],h:['Negative numbers are smaller than 0, and 0 is not negative.']}]}]}},
+ {e:'∩∪',t:'Union and intersection',sub:'X ∪ Y · X ∩ Y',key:'u1_2_3',
+  story:'🧩 <b>Mission:</b> two clubs, two sets. Who is in <b>both</b>? Who is in <b>at least one</b>? Intervals can be combined too.',
+  cards:[
+   ['🤝','<b>Intersection X ∩ Y</b>: the numbers in <b>both</b> X and Y (the overlap). <b>Union X ∪ Y</b>: the numbers in <b>X or Y or both</b> (everything covered).'],
+   ['🖍️','Example: X = [1, 5[ and Y = ]3, 8]. <b>X ∩ Y = ]3, 5[</b> (3 is not in Y, 5 is not in X). <b>X ∪ Y = [1, 8]</b> (1 is in X, 8 is in Y).'+ivLine([[[1,5,1,0]],[[3,8,0,1]],[[3,5,0,0]],[[1,8,1,1]]],['#0d9488','#7c3aed','#f59e0b','#2563eb'],-1,10)],
+   ['🚧','If the intervals do not touch, <b>X ∩ Y = ∅</b> and the union stays in two pieces: [0, 2] ∪ ]4, 6[. <b>Check every end</b>: is it in the set or not?']],
+  tip:'Draw both on one line first, then check each end',
+  chain:[['✏️','draw X and Y'],['🔍','overlap? → ∩'],['🧲','cover all → ∪'],['⚠️','check the ends']],
+  flash:[['What is <b>X ∩ Y</b>?','The numbers in both X and Y'],['What is <b>X ∪ Y</b>?','The numbers in X or in Y (or both)'],['[1, 5[ ∩ ]3, 8] = ?',']3, 5[ : the overlap, with both ends excluded'],['[1, 5[ ∪ ]3, 8] = ?','[1, 8] : everything covered'],['[0, 2] ∩ ]4, 6[ = ?','∅ : they do not overlap']],
+  sort:{bins:['In X ∩ Y','In X ∪ Y only','In neither'],items:[['4',0,'4 is in X = [1, 5[ and in Y = ]3, 8]: both.'],['3.5',0,'3.5 is in both sets.'],['3',1,'3 is in X, but ]3, 8] does not include 3: only in the union.'],['5',1,'5 is in Y, but [1, 5[ does not include 5: only in the union.'],['2',1,'2 is only in X.'],['8',1,'8 is only in Y.'],['0',2,'0 is in neither.'],['9',2,'9 is in neither.']]},
+  lab:{type:'intervalOpsLab',name:'ops1'},
+  narr:[[-1,"Two clubs, two sets. Who is in both, and who is in at least one? Intervals can be combined in the same way."],
+   [0,"The intersection of X and Y contains the numbers that are in both sets, the overlap. The union contains the numbers in X, or in Y, or in both, everything that is covered."],
+   [1,"Take X from one, included, to five, excluded, and Y from three, excluded, to eight, included. The intersection is from three to five, with both ends open. The union is from one to eight, closed on both ends."],
+   [2,"If the intervals do not touch, the intersection is the empty set, and the union stays in two pieces. Always check every end: is it in the set or not?"]],
+  q:{E:['ivOpsUI','ivMember'],H:['ivOpsUI','ivSetB'],X:['ivOpsUI','ivOpsUI']}},
+ {e:'−′',t:'Difference and complement',sub:'X − Y · Y − X · X′',key:'u1_2_4',
+  story:'🔍 <b>Mission:</b> sometimes we want what is left <b>after removing</b> something. Difference and complement do exactly that.',
+  cards:[
+   ['➖','<b>Difference X − Y</b>: the numbers in X that are <b>not</b> in Y. And <b>Y − X</b>: in Y but not in X. Careful: X − Y and Y − X are usually different.'],
+   ['🖍️','X = [1, 5[ and Y = ]3, 8]. <b>X − Y = [1, 3]</b> (3 is in X but not in Y, so it stays). <b>Y − X = [5, 8]</b> (5 is in Y but not in X).'+ivLine([[[1,5,1,0]],[[3,8,0,1]],[[1,3,1,1]],[[5,8,1,1]]],['#0d9488','#7c3aed','#f59e0b','#2563eb'],-1,10)],
+   ['🌐','<b>Complement X′ = U − X</b>, where the <b>universal set U</b> = ℝ (everything we work in). If X = [1, 5[, then <b>X′ = ]−∞, 1[ ∪ [5, ∞[</b>: two pieces, and the ends flip.']],
+  tip:'X − Y: in X, not in Y · X′: everything in ℝ outside X',
+  chain:[['✏️','draw both'],['✂️','remove the overlap'],['🔄','flip the ends'],['🌐','complement = ℝ − X']],
+  flash:[['What is <b>X − Y</b>?','The numbers in X that are not in Y'],['Is X − Y always equal to Y − X?','No: they are usually different'],['What is the <b>universal set U</b> here?','ℝ (all real numbers)'],['[1, 5[ − ]3, 8] = ?','[1, 3] : 3 is in X and not in Y, so it stays'],['The complement of [1, 5[ is…',']−∞, 1[ ∪ [5, ∞[ : two pieces, ends flipped']],
+  sort:{bins:['In X − Y','In Y − X','In neither'],items:[['1',0,'1 ∈ X = [1, 5[ and 1 ∉ Y.'],['2',0,'2 is in X only.'],['3',0,'3 ∈ X, but ]3, 8] does not include 3: so 3 ∈ X − Y.'],['5',1,'5 ∈ Y = ]3, 8], but [1, 5[ does not include 5.'],['6',1,'6 is in Y only.'],['8',1,'8 ∈ Y and 8 ∉ X.'],['4',2,'4 is in both sets: removed from both differences.'],['0',2,'0 is in neither set.']]},
+  lab:{type:'intervalOpsLab',name:'ops2'},
+  narr:[[-1,"Sometimes we want what is left after removing something. Difference and complement do exactly that."],
+   [0,"The difference X minus Y is the set of numbers in X that are not in Y. And Y minus X is the numbers in Y but not in X. They are usually different, so be careful with the order."],
+   [1,"With X from one, included, to five, excluded, and Y from three, excluded, to eight, included, X minus Y is from one to three, closed, because three is in X but not in Y. Y minus X is from five to eight, closed."],
+   [2,"The complement of X is the universal set minus X. Here the universal set is R, all real numbers. The complement of one to five is minus infinity to one, union five to infinity. Two pieces, and the ends flip."]],
+  q:{E:['ivOpsDC','ivComp'],H:['ivComp','ivOpsDC'],X:['ivComp','ivOps']}}]},
+
  {name:'Operations on real numbers',locked:1,e:'±',sub:'add · subtract · multiply roots'},
  {name:'Square & cube roots',locked:1,e:'∛',sub:'laws of √ and ∛'},
  {name:'Laws of exponents',locked:1,e:'xⁿ',sub:'powers in ℝ'}],
@@ -349,7 +418,10 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
 // SPEC={key,title,mapT,pre,pool,lessons:[{name,pal,locked?,e,t,sub,topics:[{num?,e,t,sub,key,story,cards,tip,chain,flash,sort,lab,q:{E,H,X},narr}]}],later:[{unit,pal,list}]}
 // q lists: names from GEN | {tpl..} template | {q,a,w,h} fixed | {facts:[..]} | functions.   lab: {type:'numLine'|'intervalLab'|'intervalOpsLab',...}
 const PAL=[['#0d9488','#115e59','#ccfbf1'],['#7c3aed','#5b21b6','#ede9fe'],['#2563eb','#1e40af','#dbeafe'],['#d97706','#92400e','#fef3c7'],['#dc2626','#991b1b','#fee2e2'],['#16a34a','#166534','#dcfce7']];
-const toGen=q=>typeof q==='function'?q:typeof q==='string'?(GEN[q]||(()=>{throw new Error('unknown generator '+q);})()):q.facts?factsGen(q.facts):q.tpl?tplGen(q):staticGen(q);
+// the game compares button.innerHTML with q.ans, and innerHTML turns < and > into &lt; &gt;: escape them in answers and options (not in the question text)
+const escLt=t=>String(t).replace(/<(?![a-zA-Z\/])/g,'&lt;').replace(/(?<=[\s\d])>/g,'&gt;');
+const safeQ=g=>n=>{const q=g(n),tr={};Object.keys(q.trap||{}).forEach(k=>tr[escLt(k)]=q.trap[k]);return Object.assign(q,{ans:escLt(q.ans),opts:q.opts.map(escLt),trap:tr});};
+const toGen=q=>safeQ(toGen0(q)),toGen0=q=>typeof q==='function'?q:typeof q==='string'?(GEN[q]||(()=>{throw new Error('unknown generator '+q);})()):q.facts?factsGen(q.facts):q.tpl?tplGen(q):staticGen(q);
 const LOCKED=t=>`<div class="fb hint" style="text-align:center">🔜 <b>${t}</b> is coming next.</div>`;
 const TOPICS=[],FL=[];
 SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.length],grp='Lesson '+(li+1)+' · '+Ls.name;
@@ -392,3 +464,7 @@ FLT.t1={"s":[[-1,0.0,10.28],[0,10.28,26.56],[1,26.56,39.44],[2,39.44,54.38]],"w"
 FLT.t2={"s":[[0,0.0,17.6],[1,17.6,33.07]],"w":[["Where",0.0,0],["does",0.28,0],["the",0.48,0],["square",0.64,0],["root",0.96,0],["of",1.2,0],["29",1.38,0],["live?",1.78,0],["Find",2.44,0],["the",2.94,0],["two",3.08,0],["perfect",3.24,0],["squares",3.54,0],["around",3.86,0],["29:",4.14,0],["25",4.88,0],["and",5.32,0],["36.",5.8,0],["So",6.64,0],["root",7.04,0],["29",7.28,0],["is",7.66,0],["between",8.06,0],["5",8.36,0],["and",8.76,0],["6.",9.0,0],["And",9.64,0],["29",10.1,0],["is",10.42,0],["closer",10.66,0],["to",10.98,0],["25,",11.16,0],["so",11.68,0],["root",12.38,0],["29",12.72,0],["is",13.06,0],["closer",13.26,0],["to",13.44,0],["5.",13.6,0],["The",14.08,0],["calculator",14.64,0],["says",15.08,0],["about",15.4,0],["5.39.",16.5,0],["Cube",17.6,1],["roots",17.78,1],["work",17.96,1],["the",18.14,1],["same",18.26,1],["way.",18.44,1],["30",19.0,1],["is",19.46,1],["between",19.78,1],["27",20.06,1],["and",20.58,1],["64,",20.88,1],["so",21.76,1],["the",22.0,1],["cube",22.14,1],["root",22.42,1],["of",22.58,1],["30",22.72,1],["is",23.0,1],["between",23.24,1],["3",23.5,1],["and",23.8,1],["4,",24.02,1],["closer",24.46,1],["to",24.74,1],["3.",24.9,1],["With",25.38,1],["a",25.86,1],["minus",25.96,1],["sign:",26.16,1],["40",26.66,1],["is",27.18,1],["between",27.48,1],["36",27.72,1],["and",28.16,1],["49,",28.46,1],["so",28.88,1],["minus",29.42,1],["root",30.06,1],["40",30.3,1],["is",30.64,1],["between",30.86,1],["minus",31.14,1],["7",31.42,1],["and",31.74,1],["minus",32.0,1],["6.",32.24,1]]};
 FLT.t3={"s":[[0,0.0,13.92],[1,13.92,27.74]],"w":[["Put",0.0,0],["the",0.18,0],["two",0.32,0],["families",0.42,0],["together",0.82,0],["and",1.22,0],["you",1.84,0],["get",2.06,0],["the",2.26,0],["real",2.44,0],["numbers,",2.7,0],["with",3.18,0],["the",3.64,0],["symbol",3.82,0],["R.",4.06,0],["The",4.66,0],["natural",5.18,0],["numbers",5.48,0],["are",5.84,0],["inside",6.1,0],["the",6.54,0],["integers,",6.84,0],["the",7.58,0],["integers",7.98,0],["are",8.36,0],["inside",8.68,0],["the",8.92,0],["rational",9.1,0],["numbers,",9.42,0],["and",10.0,0],["rational",10.36,0],["and",10.72,0],["irrational",11.02,0],["numbers",11.42,0],["are",11.8,0],["both",12.0,0],["inside",12.22,0],["the",12.62,0],["real",12.94,0],["numbers.",13.18,0],["Which",13.92,1],["symbol",14.44,1],["do",14.66,1],["we",14.78,1],["use?",14.92,1],["For",15.4,1],["one",15.92,1],["number,",16.1,1],["we",16.46,1],["use",16.5,1],["belongs",16.8,1],["to,",17.32,1],["or",17.62,1],["does",18.06,1],["not",18.32,1],["belong",18.48,1],["to.",18.74,1],["For",19.22,1],["a",19.66,1],["set,",19.82,1],["we",20.22,1],["use",20.28,1],["is",20.58,1],["a",21.0,1],["subset",21.16,1],["of,",21.48,1],["or",21.84,1],["is",22.16,1],["not",22.46,1],["a",22.64,1],["subset",22.8,1],["of.",23.06,1],["And",23.58,1],["remember:",23.96,1],["the",24.5,1],["square",24.78,1],["root",25.04,1],["of",25.24,1],["a",25.4,1],["negative",25.5,1],["number",25.74,1],["is",26.04,1],["not",26.36,1],["a",26.6,1],["real",26.84,1],["number.",27.06,1]]};
 FLT.t4={"s":[[0,0.0,17.36],[1,17.36,30.82]],"w":[["To",0.0,0],["solve",0.16,0],["2",0.45,0],["x",0.73,0],["squared",1.02,0],["plus",1.32,0],["1",1.66,0],["equals",2.02,0],["19,",2.44,0],["move",3.3,0],["the",3.7,0],["1",3.86,0],["and",4.12,0],["divide",4.36,0],["by",4.64,0],["2:",4.82,0],["x",5.4,0],["squared",5.86,0],["equals",6.16,0],["9.",6.58,0],["So",7.08,0],["x",7.5,0],["equals",7.84,0],["3",8.14,0],["or",8.5,0],["minus",8.94,0],["3.",9.26,0],["In",9.76,0],["R,",10.2,0],["the",10.76,0],["solution",11.02,0],["set",11.38,0],["is",11.74,0],["minus",11.98,0],["3",12.32,0],["and",12.66,0],["3.",12.86,0],["In",13.3,0],["Q",13.74,0],["dash,",13.93,0],["it",14.12,0],["is",14.78,0],["the",14.9,0],["empty",15.02,0],["set,",15.24,0],["because",15.68,0],["3",16.08,0],["is",16.32,0],["rational.",16.5,0],["A",17.36,1],["cube",17.8,1],["has",18.12,1],["only",18.38,1],["one",18.68,1],["root:",18.94,1],["3",19.34,1],["x",19.74,1],["cubed",20.14,1],["equals",20.46,1],["minus",20.94,1],["24,",21.2,1],["so",22.08,1],["x",22.36,1],["cubed",22.64,1],["equals",22.98,1],["minus",23.44,1],["8,",23.68,1],["and",24.1,1],["x",24.44,1],["equals",24.72,1],["minus",25.1,1],["2.",25.38,1],["And",25.66,1],["if",26.76,1],["x",27.06,1],["squared",27.36,1],["equals",27.62,1],["minus",27.98,1],["4,",28.28,1],["there",28.92,1],["is",29.16,1],["no",29.32,1],["solution",29.54,1],["in",29.98,1],["R.",30.18,1]]};
+FLT.u1_2_1=null;
+FLT.u1_2_2=null;
+FLT.u1_2_3=null;
+FLT.u1_2_4=null;

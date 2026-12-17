@@ -2,7 +2,10 @@
 // SPEC={key,title,mapT,pre,pool,lessons:[{name,pal,locked?,e,t,sub,topics:[{num?,e,t,sub,key,story,cards,tip,chain,flash,sort,lab,q:{E,H,X},narr}]}],later:[{unit,pal,list}]}
 // q lists: names from GEN | {tpl..} template | {q,a,w,h} fixed | {facts:[..]} | functions.   lab: {type:'numLine'|'intervalLab'|'intervalOpsLab',...}
 const PAL=[['#0d9488','#115e59','#ccfbf1'],['#7c3aed','#5b21b6','#ede9fe'],['#2563eb','#1e40af','#dbeafe'],['#d97706','#92400e','#fef3c7'],['#dc2626','#991b1b','#fee2e2'],['#16a34a','#166534','#dcfce7']];
-const toGen=q=>typeof q==='function'?q:typeof q==='string'?(GEN[q]||(()=>{throw new Error('unknown generator '+q);})()):q.facts?factsGen(q.facts):q.tpl?tplGen(q):staticGen(q);
+// the game compares button.innerHTML with q.ans, and innerHTML turns < and > into &lt; &gt;: escape them in answers and options (not in the question text)
+const escLt=t=>String(t).replace(/<(?![a-zA-Z\/])/g,'&lt;').replace(/(?<=[\s\d])>/g,'&gt;');
+const safeQ=g=>n=>{const q=g(n),tr={};Object.keys(q.trap||{}).forEach(k=>tr[escLt(k)]=q.trap[k]);return Object.assign(q,{ans:escLt(q.ans),opts:q.opts.map(escLt),trap:tr});};
+const toGen=q=>safeQ(toGen0(q)),toGen0=q=>typeof q==='function'?q:typeof q==='string'?(GEN[q]||(()=>{throw new Error('unknown generator '+q);})()):q.facts?factsGen(q.facts):q.tpl?tplGen(q):staticGen(q);
 const LOCKED=t=>`<div class="fb hint" style="text-align:center">🔜 <b>${t}</b> is coming next.</div>`;
 const TOPICS=[],FL=[];
 SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.length],grp='Lesson '+(li+1)+' · '+Ls.name;

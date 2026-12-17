@@ -43,7 +43,7 @@ const T4C=[
 const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',title:'🛰️ Math G8 · Term 1',mapT:'🗺️ Math G8 · Term 1',pre:PRE,pool:POOL,
  practice:[{h:'√ Rational or irrational?',short:'Real numbers',intro:'ℚ, ℚ′ and ℝ: spot the family of every number.'},{h:'📏 Locate and estimate',short:'Estimate',intro:'Between which integers? Closer to which one?'},{h:'⚖️ Solve x² and x³',short:'Solve',intro:'Solution sets in ℚ, ℚ′ and ℝ.'}],
  lessons:[
- {name:'Real numbers',topics:[
+ {name:'Real numbers',e:'ℝ',topics:[
  {e:'ℚ',t:'Rational or irrational?',sub:'ℚ · ℚ′ · π · φ',key:'t1',
   story:'🛰️ <b>Mission:</b> every number in the universe belongs to a family. Some can be written as a fraction, some never can. Find out who is who.',
   cards:T1C,tip:'√ perfect square → rational · √ not perfect square → irrational · √(negative) → not real',
@@ -71,7 +71,7 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
   flash:[['Solve x² = 5 in ℝ','{−√5, √5}: two roots'],['Solve x² = 9 in ℚ′','∅ (±3 are rational)'],['Solve x³ = −27 in ℝ','{−3}: one root'],['Solve x² = −1 in ℝ','∅: no real solution']],
   sort:{bins:['two roots','one root','∅ no real root'],items:[['x² = 16',0,'x = ±4'],['x² = 7',0,'x = ±√7'],['x³ = −8',1,'x = −2 only'],['x³ = 10',1,'x = ∛10 only'],['x² = −9',2,'No real number squared is negative.'],['x² + 1 = 0',2,'x² = −1: no real root.']]},
   q:{E:['solve2'],H:['solve2','solve3'],X:['solve3','solve2']}}]},
- {name:'Intervals',locked:1,e:'[ ]',sub:'closed · open · half-open · ∪ ∩ −'},
+//@include math8/u1_l2.js
  {name:'Operations on real numbers',locked:1,e:'±',sub:'add · subtract · multiply roots'},
  {name:'Square & cube roots',locked:1,e:'∛',sub:'laws of √ and ∛'},
  {name:'Laws of exponents',locked:1,e:'xⁿ',sub:'powers in ℝ'}],
