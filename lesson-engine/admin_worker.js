@@ -77,7 +77,12 @@ async function api(req,env,path){
   if(path==='/api/list'){
     const c=new URL(req.url).searchParams.get('c');if(!CONF.courses[c])return J({err:'course'},400);
     let out=[],cur;do{const r=await env.DB.list({prefix:'st:'+c+':',cursor:cur});out=out.concat(r.keys.map(k=>Object.assign({p:k.name.split(':')[2]},k.metadata||{})));cur=r.list_complete?null:r.cursor;}while(cur);
+    const pg={};cur=undefined;do{const r=await env.DB.list({prefix:'prog:'+c+':',cursor:cur});r.keys.forEach(k=>pg[k.name.split(':')[2]]=k.metadata||{});cur=r.list_complete?null:r.cursor;}while(cur);
+    out.forEach(x=>{if(pg[x.p])x.pg=pg[x.p];});
     return J({list:out.sort((a,b)=>b.t-a.t)});}
+  if(path==='/api/prog'){   // one student's progress report texts (one per unit), for the WhatsApp button
+    const q=new URL(req.url).searchParams,c=q.get('c'),p=normPhone(q.get('p'));if(!CONF.courses[c]||!p)return J({err:'bad'},400);
+    return J({prog:await env.DB.get('prog:'+c+':'+p,'json')||{}});}
   if(req.method!=='POST')return J({err:'method'},405);
   if(req.headers.get('origin')!==new URL(req.url).origin)return J({err:'origin'},403);
   const b=await req.json().catch(()=>({})),c=b.c,p=normPhone(b.phone);
@@ -134,10 +139,14 @@ $('add').onclick=async()=>{$('err').textContent='';const d=await post('/api/add'
 async function act(p,a,ask){if(ask&&!confirm(ask))return;const d=await post('/api/act',{phone:p,a});if(d.code)show(d.phone,d.code);load();}
 function draw(){const q=$('q').value.trim(),f=L.filter(s=>!q||s.p.includes(q)||(s.n||'').includes(q));
  $('cnt').textContent=L.length;
- $('list').innerHTML=f.map(s=>'<div class="st'+(s.on?'':' off')+'"><div><b dir="ltr">'+s.p+'</b> '+esc(s.n||'')+'<div class="mut">اتفعّل '+new Date(s.t).toLocaleDateString('ar-EG')+' · أجهزة '+(s.dc||0)+'/2'+(s.last?' · آخر دخول '+new Date(s.last).toLocaleDateString('ar-EG'):' · لسه ما دخلش')+(s.on?'':' · ⛔ متوقف')+'</div></div><div class="a" data-p="'+s.p+'">'
-  +'<button data-a="code">🔑 كود جديد</button><button data-a="reset">📱 مسح الأجهزة</button><button data-a="toggle">'+(s.on?'⛔ إيقاف':'✅ تشغيل')+'</button><button data-a="del" class="r">🗑️ حذف</button></div></div>').join('')||'<p class="mut">مفيش طلاب لسه.</p>';
+ $('list').innerHTML=f.map(s=>'<div class="st'+(s.on?'':' off')+'"><div><b dir="ltr">'+s.p+'</b> '+esc(s.n||'')+'<div class="mut">اتفعّل '+new Date(s.t).toLocaleDateString('ar-EG')+' · أجهزة '+(s.dc||0)+'/2'+(s.last?' · آخر دخول '+new Date(s.last).toLocaleDateString('ar-EG'):' · لسه ما دخلش')+(s.on?'':' · ⛔ متوقف')+'</div>'+(s.pg?'<div class="mut">📊 خلّص '+s.pg.d+' من '+s.pg.n+' موضوع'+(s.pg.pct!=null?' · '+s.pg.pct+'% · '+LV(s.pg.pct):'')+' · '+new Date(s.pg.t).toLocaleDateString('ar-EG')+'</div>':'<div class="mut">📊 لسه مفيش تقدّم متسجّل</div>')+'</div><div class="a" data-p="'+s.p+'">'
+  +(s.pg?'<button data-a="rep">📩 تقرير لولي الأمر</button>':'')+'<button data-a="code">🔑 كود جديد</button><button data-a="reset">📱 مسح الأجهزة</button><button data-a="toggle">'+(s.on?'⛔ إيقاف':'✅ تشغيل')+'</button><button data-a="del" class="r">🗑️ حذف</button></div></div>').join('')||'<p class="mut">مفيش طلاب لسه.</p>';
  $('list').querySelectorAll('.a button').forEach(b=>b.onclick=()=>{const p=b.parentNode.dataset.p,a=b.dataset.a;
+  if(a==='rep')return rep(p);
   act(p,a,{code:'الكود القديم هيبطل ويخرج من كل الأجهزة. متأكد؟',reset:'هيخرج من كل الأجهزة ويقدر يدخل من جهازين جداد. متأكد؟',del:'هيتمسح الطالب ده خالص. متأكد؟'}[a]);});}
+const LV=p=>p>=85?'ممتاز':p>=60?'جيد':'ضعيف';
+async function rep(p){const d=await fetch('/api/prog?c='+cur+'&p='+p).then(r=>r.json());const t=Object.values(d.prog||{}).sort((a,b)=>a.u<b.u?-1:1).map(x=>x.txt).join('\\n\\n───────\\n\\n');if(!t)return;
+ $('out').innerHTML='<div class="msg">'+esc(t)+'</div><div class="row"><a class="btn" style="text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/2'+p+'?text='+encodeURIComponent(t)+'">💬 ابعته واتساب للرقم المسجّل</a></div>';$('out').scrollIntoView({behavior:'smooth'});}
 async function load(){const r=await fetch('/api/list?c='+cur);if(r.status===401){location.replace('/login');return;}const d=await r.json();L=d.list||[];draw();}
 $('chg').onclick=async()=>{const r=await fetch('/api/mycode',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({old:$('oc').value,code:$('nc').value})}).then(r=>r.json());
  $('cm').textContent=r.ok?'✔ اتغيّر. الأجهزة التانية خرجت.':r.err==='old'?'الكود الحالي غلط':'الكود الجديد لازم 8 أرقام أو أكتر ومش سهل (زي 12345678)';if(r.ok){$('oc').value='';$('nc').value='';}};

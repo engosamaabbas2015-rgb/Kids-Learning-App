@@ -85,6 +85,7 @@ function lessonFlow(cfg){
       lesson(i,0);top();});
     root.querySelectorAll('.fl-st').forEach(st=>{const n=st.querySelector('.fl-node'),lab=st.querySelector('.fl-lab');   // the whole station is tappable (label + Start), not only the circle
       if(n&&lab&&n.onclick){lab.style.cursor='pointer';lab.setAttribute('role','button');lab.tabIndex=0;lab.onclick=()=>n.onclick();lab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.onclick();}};}});
+    if(cfg.onMap)cfg.onMap(root);   // e.g. the parent report button (unit.js)
   }
 
   // ---------- 2b) the mind map (keeps the chapter's map, made clearer: numbers, order, status, progress) ----------
@@ -281,7 +282,7 @@ function lessonFlow(cfg){
       let i=0,first=0;
       function draw(){
         const box=$('flBody');if(!box)return;
-        if(i>=qs.length){const s=first;F.score=F.score||{};F.score[LI+'_'+lv]=s;F.lvd=F.lvd||{};F.lvd[LI+'_'+lv]=1;save();
+        if(i>=qs.length){const s=first;F.score=F.score||{};F.score[LI+'_'+lv]=s;F.lvd=F.lvd||{};F.lvd[LI+'_'+lv]=1;F.qn=F.qn||{};F.qn[LI+'_'+lv]=qs.length;save();if(cfg.onProg)cfg.onProg();
           (cfg.stk||[]).forEach(([ids,key,l])=>{if(l===lv&&ids.every(k=>F.lvd[k+'_'+l]))award(key);});   // section stickers: level done in every lesson of the group
           box.innerHTML=`<div class="fl-lv">${T.lv[lv]}</div><div class="done" style="text-align:center;font-size:20px">${s>=qs.length-1?'🌟':'👍'} ${T.lvDone(s,qs.length)}</div>
            <div class="fl-next">${lv<2?`<button class="big g" id="flNext">${T.nextLv}</button>`:''}</div>`;
@@ -306,7 +307,7 @@ function lessonFlow(cfg){
   // ---------- lesson done → straight into the next lesson ----------
   function finish(){
     const i=LI,sc=F.score||{},tot=[0,1,2].reduce((a,l)=>a+(sc[i+'_'+l]||0),0);
-    F.done[i]=true;F.stars[i]=Math.max(F.stars[i]||0,tot>=13?3:tot>=8?2:1);F.lv[i]=0;F.reach[i]=LAST;save();
+    F.done[i]=true;F.stars[i]=Math.max(F.stars[i]||0,tot>=13?3:tot>=8?2:1);F.lv[i]=0;F.reach[i]=LAST;save();if(cfg.onProg)cfg.onProg();   // cfg.onProg: progress sync / parent report (unit.js)
     labDone('L'+i);if(typeof confetti==='function')confetti();
     const n=i+1;
     if(n<LS.length&&!LS[n].locked){lesson(n,0,`${T.lDone(LS[i].t)}<br>${T.nextL(LS[n].e+' '+LS[n].t)}`);top();return;}

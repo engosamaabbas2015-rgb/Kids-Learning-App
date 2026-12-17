@@ -3,6 +3,7 @@
 //   st:<course>:<phone> = {h: sha256(code:phone), n: name, on, v: code version, dev: [device ids], t, last}
 //   asset:<sha256 32 hex> = an audio clip (put there by deploy_worker.py --auth, served at /a/<hash>.mp3 to logged-in students)
 //   adm:<phone> = admin (admin_worker.js): its 8-digit admin code also opens every course, without the device limit
+//   prog:<course>:<phone> = {<unit key>: {u,n,d,pct,txt,items,t}} student progress (POST /api/progress from unit.js), shown on the admin page
 //   fail:<course>:<phone> = failed tries (15 min TTL) · cfg:secret = HMAC key for session cookies (made on first use)
 const MAXDEV=2,DAYS=200,MAXFAIL=5;
 const enc=new TextEncoder();
@@ -59,6 +60,18 @@ async function login(req,env){
   h.append('set-cookie','fs='+pl+'.'+(await sign(env,pl))+SEC+'; Max-Age='+DAYS*86400);
   h.append('set-cookie','fd='+did+SEC+'; Max-Age='+5*365*86400);
   return new Response('{"ok":1}',{headers:h});}
+async function saveProg(req,env,s,u){
+  if(s.a)return J({ok:1});   // admin preview: not a student
+  if(req.headers.get('origin')!==u.origin)return J({err:'origin'},403);
+  const t=await req.text();if(t.length>8000)return J({err:'big'},413);
+  let b;try{b=JSON.parse(t);}catch(e){return J({err:'bad'},400);}
+  const uk=String(b.c||'u').replace(/[^\w-]/g,'').slice(0,40)||'u',num=x=>Number.isFinite(+x)?Math.max(0,Math.min(1000,Math.round(+x))):null;
+  const rec={u:String(b.u||'').slice(0,120),n:num(b.n),d:num(b.d),pct:b.pct==null?null:num(b.pct),txt:String(b.txt||'').slice(0,3000),
+    items:Array.isArray(b.items)?b.items.slice(0,80).map(x=>[String(x[0]).slice(0,12),x[1]?1:0,x[2]==null?null:num(x[2])]):[],t:Date.now()};
+  const k='prog:'+CONF.course+':'+s.p,all=await env.DB.get(k,'json')||{};all[uk]=rec;
+  const U=Object.values(all),n=U.reduce((a,x)=>a+(x.n||0),0),d=U.reduce((a,x)=>a+(x.d||0),0),P=U.filter(x=>x.pct!=null),pct=P.length?Math.round(P.reduce((a,x)=>a+x.pct,0)/P.length):null;
+  await env.DB.put(k,JSON.stringify(all),{metadata:{n,d,pct,t:rec.t}});
+  return J({ok:1});}
 const LOGIN=()=>`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول · ${CONF.title}</title>
 <style>:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--ac:#16a34a;--bd:#cbd5e1;--err:#dc2626}
 @media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--bd:#334155;--err:#f87171}}
@@ -86,6 +99,7 @@ export default{async fetch(req,env){
   if(path==='/logout'){const h=new Headers({location:'/login'});h.append('set-cookie','fs=; Max-Age=0'+SEC);return new Response(null,{status:302,headers:h});}
   const s=await session(req,env);
   if(path==='/api/me')return s?J({email:s.p}):J({},401);
+  if(path==='/api/progress'&&req.method==='POST')return s?saveProg(req,env,s,u):J({},401);
   if(!s)return new Response(null,{status:302,headers:{location:'/login?next='+encodeURIComponent(path),'cache-control':'no-store'}});
   const am=path.match(/^\/a\/([a-f0-9]{32})\.mp3$/);
   if(am){const b=await env.DB.get('asset:'+am[1],'arrayBuffer');return b?new Response(b,{headers:{'content-type':'audio/mpeg','cache-control':'private, max-age=31536000, immutable'}}):new Response('Not found',{status:404});}

@@ -45,8 +45,43 @@ const LEARN=`<style>
 <h2>${SPEC.title}</h2>
 <div id="flHead"><p>${W8.head}</p></div>
 <div id="flow"></div>`;
+// ---------- progress: sync to the server (paid --auth sites) + the parent's WhatsApp report (Osama, Dec 17) ----------
+// levels: >=85 excellent, 60-84 good, <60 needs practice (first-try answers in the finished quiz levels)
+const RPT=UAR?{btn:'📩 تقرير التقدّم لولي الأمر',title:'📊 تقرير التقدّم',done:(d,n)=>`✅ المواضيع المنتهية: ${d} من ${n}`,score:p=>`🎯 الإجابات الصحيحة من أول مرة: ${p}%`,lv:'المستوى',
+  ex:'ممتاز 🌟',good:'جيد 👍',weak:'ضعيف، يحتاج تدريباً 💪',none:'لم يبدأ الأسئلة بعد',strong:'💪 قوي في',need:'📌 يحتاج مراجعة',todo:'⏳ لم يبدأ بعد',ph:'رقم واتساب ولي الأمر',send:'💬 افتح واتساب وأرسل',close:'إغلاق',note:'سيفتح واتساب والرسالة جاهزة، اضغط إرسال.'}
+ :{btn:'📩 Progress report for parents',title:'📊 Progress report',done:(d,n)=>`✅ Topics finished: ${d} of ${n}`,score:p=>`🎯 Right on the first try: ${p}%`,lv:'Level',
+  ex:'Excellent 🌟',good:'Good 👍',weak:'Needs more practice 💪',none:'No quiz answers yet',strong:'💪 Strong in',need:'📌 Needs review',todo:'⏳ Not started yet',ph:"Parent's WhatsApp number",send:'💬 Open WhatsApp and send',close:'Close',note:'WhatsApp opens with the message ready. Tap send.'};
+const LVL=p=>p==null?RPT.none:p>=85?RPT.ex:p>=60?RPT.good:RPT.weak;
+function progSum(){const F=S.flow||{},sc=F.score||{},qn=F.qn||{},dn=F.done||{};let R=0,N=0;
+  const items=TOPICS.map(x=>{const i=x.idx;let r=0,n=0;[0,1,2].forEach(l=>{if(qn[i+'_'+l]){r+=sc[i+'_'+l]||0;n+=qn[i+'_'+l];}});R+=r;N+=n;
+    return{num:FL[i].num,t:FL[i].t,d:!!dn[i],p:n?Math.round(100*r/n):null};});
+  return{c:SPEC.key,u:SPEC.unit,n:items.length,d:items.filter(x=>x.d).length,pct:N?Math.round(100*R/N):null,items};}
+function progText(s){const st=s.items.filter(x=>x.p!=null&&x.p>=85),nd=s.items.filter(x=>x.p!=null&&x.p<60),td=s.items.filter(x=>!x.d&&x.p==null);
+  const L=[RPT.title+' · '+SPEC.title.replace(/^\S+\s/,''),s.u,'',RPT.done(s.d,s.n)];
+  if(s.pct!=null)L.push(RPT.score(s.pct));L.push('⭐ '+RPT.lv+': '+LVL(s.pct));
+  if(st.length)L.push('',RPT.strong+': '+st.map(x=>x.num).join(UAR?'، ':', '));
+  if(nd.length)L.push('',RPT.need+':',...nd.map(x=>'• '+x.num+' '+x.t+' ('+x.p+'%)'));
+  if(td.length)L.push('',RPT.todo+': '+td.map(x=>x.num).join(UAR?'، ':', '));
+  return L.join('\n');}
+let SYNC=null,SYT=0,SYQ=0;   // SYNC: null = not checked, false = open site (no login), true = logged in
+async function progSync(){if(SYNC===false||!/^https:/.test(location.protocol))return;
+  if(SYNC===null){try{const r=await fetch('/api/me',{credentials:'include'});SYNC=r.ok&&!!(await r.json()).email;}catch(e){SYNC=false;}if(!SYNC)return;}
+  const now=Date.now();if(now-SYT<120000){if(!SYQ)SYQ=setTimeout(()=>{SYQ=0;progSync();},120000-(now-SYT));return;}   // KV free plan: few writes, at most one every 2 minutes
+  SYT=now;const s=progSum();s.txt=progText(s);s.items=s.items.map(x=>[x.num,x.d?1:0,x.p]);
+  try{await fetch('/api/progress',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(s)});}catch(e){}}
+function waNum(x){let d=String(x||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^01\d{9}$/.test(d))d='2'+d;return d;}
+function repBtn(root){const m=root.querySelector('.fl-map');if(!m||root.querySelector('#flRep'))return;
+  m.insertAdjacentHTML('afterend',`<div style="text-align:center;margin:10px 0"><button class="big gr" id="flRep">${RPT.btn}</button></div><div id="flRepBox"></div>`);
+  $('flRep').onclick=async()=>{const t=progText(progSum()),b=$('flRepBox');let ph='';
+    try{const r=await fetch('/api/me',{credentials:'include'});if(r.ok)ph=(await r.json()).email||'';}catch(e){}
+    b.innerHTML=`<div class="fl-card" style="text-align:start"><div style="white-space:pre-wrap;line-height:1.7" id="flRepT"></div>
+      <label for="flRepP" style="display:block;font-weight:700;margin-top:10px">${RPT.ph}</label><input id="flRepP" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" style="width:100%;font:inherit;font-size:18px;padding:10px;border:2px solid #cbd5e1;border-radius:12px;background:transparent;color:inherit;min-height:44px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="big g" id="flRepGo" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px">${RPT.send}</a><button class="big gr" id="flRepX">${RPT.close}</button></div><small>${RPT.note}</small></div>`;
+    $('flRepT').textContent=t;$('flRepP').value=ph;
+    const go=()=>{$('flRepGo').href='https://wa.me/'+waNum($('flRepP').value)+'?text='+encodeURIComponent(t);};go();$('flRepP').oninput=go;
+    $('flRepX').onclick=()=>{b.innerHTML='';};progSync();b.scrollIntoView({behavior:'smooth',block:'nearest'});};}
 function learnInit(){
-  lessonFlow({root:'flow',theme:'teen',grpFold:true,freeOrder:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
+  lessonFlow({root:'flow',theme:'teen',grpFold:true,freeOrder:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),onProg:progSync,onMap:repBtn,
     txt:Object.assign({},FTX[UAR?'ar':'en'],{mapT:SPEC.mapT},SPEC.txt||{}),stop:FSTOP,
     stk:[...GR.flatMap((g,i)=>[[g,'abc'[i]+'E',0],[g,'abc'[i]+'H',1]]),[TOPICS.map(x=>x.idx),'cE',2]]});
 }
