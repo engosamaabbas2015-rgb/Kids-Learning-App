@@ -711,7 +711,7 @@ const LEARN=`<style>
 <div id="flHead"><p>Guess first, then follow the map: one lesson after the other, and the Big Challenge at the end.</p></div>
 <div id="flow"></div>`;
 function learnInit(){
-  lessonFlow({root:'flow',theme:'teen',grpFold:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
+  lessonFlow({root:'flow',theme:'teen',grpFold:true,freeOrder:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),
     txt:{right:'✅ Correct!',mapT:SPEC.mapT,lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Read the question, answer it in your head, then tap the card to check.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
     stk:[...GR.flatMap((g,i)=>[[g,'abc'[i]+'E',0],[g,'abc'[i]+'H',1]]),[TOPICS.map(x=>x.idx),'cE',2]]});
 }
