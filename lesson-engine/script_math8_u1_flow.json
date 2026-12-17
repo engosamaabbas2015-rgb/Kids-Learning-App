@@ -1,20 +1,50 @@
 {
 "t1": [
- [-1, "Your mission today: every number in the universe belongs to a family. Some numbers can be written as a fraction, and some never can. Let's find out who is who."],
- [0, "The first family is the rational numbers, with the symbol Q. A rational number can be written as a over b, where a and b are integers and b is not zero. Fractions, integers, repeating decimals, and even the square root of 49, because it equals 7."],
- [1, "The second family is the irrational numbers, with the symbol Q dash. These numbers cannot be written as a over b. The two families are separate: Q intersection Q dash is the empty set."],
- [2, "How do we spot them? The square root of a number that is not a perfect square, like root 3. The cube root of a number that is not a perfect cube, like the cube root of 5. And constants like pi, and the golden ratio, phi."]
+[
+-1,
+"Your mission today: every number in the universe belongs to a family. Some numbers can be written as a fraction, and some never can. Let's find out who is who."
+],
+[
+0,
+"The first family is the rational numbers, with the symbol Q. A rational number can be written as a over b, where a and b are integers and b is not zero. Fractions, integers, repeating decimals, and even the square root of 49, because it equals 7."
+],
+[
+1,
+"The second family is the irrational numbers, with the symbol Q dash. These numbers cannot be written as a over b. The two families are separate: Q intersection Q dash is the empty set."
+],
+[
+2,
+"How do we spot them? The square root of a number that is not a perfect square, like root 3. The cube root of a number that is not a perfect cube, like the cube root of 5. And constants like pi, and the golden ratio, phi."
+]
 ],
 "t2": [
- [0, "Where does the square root of 29 live? Find the two perfect squares around 29: 25 and 36. So root 29 is between 5 and 6. And 29 is closer to 25, so root 29 is closer to 5. The calculator says about 5.39."],
- [1, "Cube roots work the same way. 30 is between 27 and 64, so the cube root of 30 is between 3 and 4, closer to 3. With a minus sign: 40 is between 36 and 49, so minus root 40 is between minus 7 and minus 6."]
+[
+0,
+"Where does the square root of 29 live? Find the two perfect squares around 29: 25 and 36. So root 29 is between 5 and 6. And 29 is closer to 25, so root 29 is closer to 5. The calculator says about 5.39."
+],
+[
+1,
+"Cube roots work the same way. 30 is between 27 and 64, so the cube root of 30 is between 3 and 4, closer to 3. With a minus sign: 40 is between 36 and 49, so minus root 40 is between minus 7 and minus 6."
+]
 ],
 "t3": [
- [0, "Put the two families together and you get the real numbers, with the symbol R. The natural numbers are inside the integers, the integers are inside the rational numbers, and rational and irrational numbers are both inside the real numbers."],
- [1, "Which symbol do we use? For one number, we use belongs to, or does not belong to. For a set, we use is a subset of, or is not a subset of. And remember: the square root of a negative number is not a real number."]
+[
+0,
+"Put the two families together and you get the real numbers, with the symbol R. The natural numbers are inside the integers, the integers are inside the rational numbers, and rational and irrational numbers are both inside the real numbers."
+],
+[
+1,
+"Which symbol do we use? For one number, we use belongs to, or does not belong to. For a set, we use is a subset of, or is not a subset of. And remember: the square root of a negative number is not a real number."
+]
 ],
 "t4": [
- [0, "To solve 2 x squared plus 1 equals 19, move the 1 and divide by 2: x squared equals 9. So x equals 3 or minus 3. In R, the solution set is minus 3 and 3. In Q dash, it is the empty set, because 3 is rational."],
- [1, "A cube has only one root: 3 x cubed equals minus 24, so x cubed equals minus 8, and x equals minus 2. And if x squared equals minus 4, there is no solution in R."]
+[
+0,
+"To solve 2 x squared plus 1 equals 19, move the 1 and divide by 2: x squared equals 9. So x equals 3 or minus 3. In R, the solution set is minus 3 and 3. In Q dash, it is the empty set, because 3 is rational."
+],
+[
+1,
+"A cube has only one root: 3 x cubed equals minus 24, so x cubed equals minus 8, and x equals minus 2. And if x squared equals minus 4, there is no solution in R."
+]
 ]
 }
