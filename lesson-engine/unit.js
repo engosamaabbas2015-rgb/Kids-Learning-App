@@ -81,7 +81,7 @@ function repBtn(root){const m=root.querySelector('.fl-map');if(!m||root.querySel
     const go=()=>{$('flRepGo').href='https://wa.me/'+waNum($('flRepP').value)+'?text='+encodeURIComponent(t);};go();$('flRepP').oninput=go;
     $('flRepX').onclick=()=>{b.innerHTML='';};progSync();b.scrollIntoView({behavior:'smooth',block:'nearest'});};}
 function learnInit(){
-  lessonFlow({root:'flow',theme:'teen',grpFold:true,freeOrder:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),onProg:progSync,onMap:repBtn,
+  lessonFlow({root:'flow',theme:'teen',grpFold:true,freeOrder:true,pre:SPEC.pre,lessons:FL,steps:['explain','recall','boxes','quiz'],head:['flHead'],final:()=>showSec('chal'),onProg:progSync,onMap:repBtn,stickyNav:true,
     txt:Object.assign({},FTX[UAR?'ar':'en'],{mapT:SPEC.mapT},SPEC.txt||{}),stop:FSTOP,
     stk:[...GR.flatMap((g,i)=>[[g,'abc'[i]+'E',0],[g,'abc'[i]+'H',1]]),[TOPICS.map(x=>x.idx),'cE',2]]});
 }

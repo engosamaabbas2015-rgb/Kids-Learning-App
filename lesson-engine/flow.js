@@ -200,7 +200,7 @@ function lessonFlow(cfg){
       if(!AUDIO[L.say.key]){btn().disabled=true;return;}
       if(!aud){aud=new Audio(flSrc(AUDIO[L.say.key]));aud.onended=()=>{cancelAnimationFrame(raf);board(1e9);if(curP)curP.classList.remove('live');if(curK)cls(curK,'now',false);curP=curK=null;if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}aud=null;};}
       if(at!=null){const seek=()=>{aud.currentTime=at;};aud.readyState>0?seek():aud.addEventListener('loadedmetadata',seek,{once:true});}
-      aud.play().catch(()=>{cancelAnimationFrame(raf);if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+      aud.play().catch(()=>{cancelAnimationFrame(raf);board(1e9);if(btn()){btn().textContent=T.listen;btn().classList.remove('on');}});btn().textContent=T.pause;btn().classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
     }
     btn().onclick=()=>{if(aud&&!aud.paused){aud.pause();cancelAnimationFrame(raf);btn().textContent=T.listen;btn().classList.remove('on');}else play();};
     $('flRe').onclick=()=>{stopAud();reset();play();};
@@ -316,11 +316,16 @@ function lessonFlow(cfg){
     $('flMap').onclick=()=>{map();top();};
   }
 
+  // cfg.stickyNav (single-page courses, unit.js): a 🏠 Home pill in the header (no course hub: it goes to the map), header + lesson bar stay on screen, a clearer Map button
+  if(cfg.stickyNav){document.documentElement.classList.add('fl-sticky');
+    const hd=document.querySelector('header .hud');
+    if(hd&&!$('homeBtn')){const a=document.createElement('a');a.id='homeBtn';a.className='pill';a.href='#';a.dataset.single='1';a.textContent=U.dir=='rtl'?'🏠 الرئيسية':'🏠 Home';hd.appendChild(a);}
+    const hdr=document.querySelector('header'),setH=()=>document.documentElement.style.setProperty('--flHdr',(hdr?hdr.offsetHeight:0)+'px');setH();addEventListener('resize',setH);if(hdr&&window.ResizeObserver)new ResizeObserver(setH).observe(hdr);}
   // header 🏠 Home: inside a lesson step, the sticker book or the challenge it goes back to this lesson's map first;
   // only from the map itself (or the opening guess) does it leave for the course page (index.html)
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#homeBtn');if(!a)return;
     const sec=$(cfg.root).closest('section'),onMap=(!sec||sec.classList.contains('on'))&&root.querySelector('.fl-map,.fl-mind,#flPre');
-    if(onMap)return;e.preventDefault();if(sec&&typeof showSec==='function')showSec(sec.id);map();top();},true);
+    if(onMap){if(a.dataset.single){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}return;}e.preventDefault();if(sec&&typeof showSec==='function')showSec(sec.id);map();top();},true);
   window.__flow={guess,map,lesson,finish,F,LS};   // test hook
   // a reload (page refreshed, app reopened, preview updated) goes back to the lesson step the student was on, not to the map
   const at=F.at;
@@ -434,6 +439,9 @@ html.dk.fl-teen body{background:#0b1220;color:#e5e7eb}
 html.dk.fl-teen header{background:#0f172a;border:1px solid #1f2937}
 html.dk.fl-teen section,html.dk.fl-teen .fl-mind,html.dk.fl-teen .fl-card{background:#111827;border-color:#1f2937}
 html.dk.fl-teen .fl-lhead{background:#111827;border-color:#1f2937;border-right-color:var(--c)}
+html.fl-sticky header{position:sticky;top:0;z-index:30}@media (max-width:560px){html.fl-sticky header{padding:8px 10px}html.fl-sticky header h1{font-size:16px}html.fl-sticky header .hud{gap:5px}html.fl-sticky header .pill{font-size:13px;padding:2px 9px}}html.fl-sticky #homeBtn{text-decoration:none;cursor:pointer}html.fl-sticky header h1{padding-inline-end:96px}html.fl-sticky #homeBtn[data-single]{position:absolute;top:6px;inset-inline-end:8px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px}
+html.fl-sticky .fl-lhead{position:sticky;top:calc(var(--flHdr,0px) + 4px);z-index:20;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+html.fl-sticky .fl-back{background:var(--c);color:#fff;border:0;border-radius:10px;min-height:44px;padding:8px 14px;font-size:15px;font-weight:800;white-space:nowrap}
 html.dk.fl-teen h2,html.dk.fl-teen .fl-mind .fl-mhead{color:#e2e8f0}html.dk.fl-teen h3,html.dk.fl-teen .fl-hint{color:#93c5fd}
 html.dk.fl-teen .fl-steps button.on{background:#1e3a8a;color:#fff;border-color:#3b82f6}
 html.dk.fl-teen .fl-leg{color:#94a3b8}
