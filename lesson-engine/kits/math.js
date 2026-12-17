@@ -1,3 +1,4 @@
+// kits/math.js: Math kit (generators, interval engine, labs). Needs kits/core.js first.
 // mathkit.js: shared helpers, question generators and interactive labs for the spec-driven math units.
 // Used by mathunit.js (the interpreter) via mkunit.py. A spec names generators from GEN, or writes template questions (see tplGen).
 // Runs after core.js/labs.js. Nothing here is lesson content: lesson content lives in math8/*.json.
@@ -101,21 +102,6 @@ const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d<0){n=-n;d=-d;}return d===1?sg(n
 const sqF=n=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)===0){n/=i*i;k*=i;}return [k,n];};     // n = k² × m  (m square-free)
 const cbF=n=>{let k=1;for(let i=2;i**3<=n;i++)while(n%(i**3)===0){n/=i**3;k*=i;}return [k,n];};   // n = k³ × m
 const lin=(a,b)=>(a===1?'':a===-1?NEG:sg(a))+'x'+(b?(b>0?' + '+b:' '+NEG+' '+(-b)):'');
-
-// ================= template generator =================
-// {tpl:'What is ${a} + ${b}?', v:{a:[2,9], b:{pick:['x','y']}}, pre:'var c=a*b', ok:'c<50', a:'expr', w:['expr',['expr','hint ${a}']], h:['hint ${a}']}
-// every string is evaluated as JS (tpl/hints as template literals) with the vars + helpers in scope.
-const HELP={ri,pick,shuffle,sg,rad,fr,gcd,sqF,cbF,pw,sup,lin,RT,CT,NEG,isSq,isCb,Math};
-function tplGen(S){
-  const names=Object.keys(S.v||{}),W=(S.w||[]).map(w=>Array.isArray(w)?`[${w[0]},\`${w[1]}\`]`:w);
-  const F=new Function('H','V','with(H){with(V){'+(S.pre||'')+';if(!('+(S.ok||'true')+'))return null;return {q:`'+S.tpl+'`,a:('+S.a+'),w:['+W.join(',')+'],h:['+(S.h||[]).map(h=>'`'+h+'`').join(',')+']};}}');
-  return n=>{for(let t=0;t<60;t++){const V={};names.forEach(k=>{const d=S.v[k];V[k]=Array.isArray(d)?ri(d[0],d[1]):pick(d.pick);});
-    const r=F(HELP,V);if(!r)continue;const a=String(r.a),w=r.w.map(x=>Array.isArray(x)?[String(x[0]),x[1]]:String(x)).filter(x=>(Array.isArray(x)?x[0]:x)!==a);
-    if(new Set(w.map(x=>Array.isArray(x)?x[0]:x)).size>=n-1)return mk(r.q,a,w,r.h,n);}
-    throw new Error('tplGen: cannot build '+S.tpl);};
-}
-const staticGen=S=>n=>mk(S.q,S.a,S.w,S.h||[],n);
-const factsGen=list=>factQ(list.map(S=>[S.q,S.a,S.w,S.h||[]]));
 
 // ================= intervals =================
 // a set = array of [lo,hi,lc,hc] (lc/hc: 1 = end included; lo/hi may be ±Infinity, never included)
@@ -224,25 +210,10 @@ const gPowAlg=n=>{const t=ri(0,2),x=pick(['x','a','y']),a=ri(2,6),b=ri(2,5),c=ri
  return mk('Simplify: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),h,n);};
 
 
-// ================= whiteboard pieces (flow.js draws them with a pen, in time with the narration of the card) =================
-// a,b = start/end as a fraction (0..1) of the card's narration segment. Use inside a card: BD.svg(330,150, BD.iv(...), BD.text(...))
-const BD={
- svg:(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="nlsvg bdsvg" role="img" aria-label="whiteboard drawing">${body}<text class="bdpen" x="0" y="0" font-size="20" style="opacity:0">✏️</text></svg>`,
- line:(x1,y1,x2,y2,a,b,c,w)=>`<path class="bd" data-a="${a}" data-b="${b}" pathLength="1" d="M${x1} ${y1}L${x2} ${y2}" stroke="${c||'currentColor'}" stroke-width="${w||3}" fill="none" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="0"/>`,
- text:(x,y,s,a,b,c,sz)=>`<text class="bd bdt" data-a="${a}" data-b="${b}" x="${x}" y="${y}" fill="${c||'currentColor'}" font-size="${sz||16}" font-weight="700" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive">${s}</text>`,
- dot:(x,y,filled,a,b,c)=>`<circle class="bd" data-a="${a}" data-b="${b}" cx="${x}" cy="${y}" r="6" fill="${filled?c:'#fff'}" stroke="${c}" stroke-width="3"/>`,
- // one interval row: ticks, axis, thick segment, end dots, label. seg=[lo,hi,lc,hc]; lo..hi mapped to x=20..W-20
- iv(y,seg,c,a,b,lo,hi,W,label){const px=v=>20+(v-lo)/(hi-lo)*(W-40),d=b-a;
-  const ticks=[...Array(hi-lo+1)].map((_,k)=>`<line x1="${px(lo+k)}" y1="${y-4}" x2="${px(lo+k)}" y2="${y+4}" stroke="currentColor" opacity=".5"/>`+((lo+k)%2===0?`<text x="${px(lo+k)}" y="${y+20}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${sg(lo+k)}</text>`:'')).join('');
-  const x0=px(Math.max(seg[0],lo)),x1=px(Math.min(seg[1],hi));
-  return ticks+BD.line(10,y,W-10,y,a,a+d*.25,'currentColor',2)+BD.line(x0,y,x1,y,a+d*.25,a+d*.7,c,7)
-   +BD.dot(x0,y,seg[2],a+d*.7,a+d*.8,c)+BD.dot(x1,y,seg[3],a+d*.8,a+d*.9,c)+(label?BD.text(10,y-14,label,a+d*.85,b,c,15):'');}
-};
-
 // ================= generator registry =================
-const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
+Object.assign(GEN,{classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
  ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
- radAdd:gRadAdd,radMix:gRadMix,rootDiv:gRootDiv,mulRad:gMulRad,prop:gProp,powEval:gPowEval,powAlg:gPowAlg,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
+ radAdd:gRadAdd,radMix:gRadMix,rootDiv:gRootDiv,mulRad:gMulRad,prop:gProp,powEval:gPowEval,powAlg:gPowAlg,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow});
 
 // ================= labs (interactive drawings) =================
 const SVGNS='http://www.w3.org/2000/svg';
@@ -256,7 +227,7 @@ function ivLine(sets,colors,lo,hi){      // number lines drawn from interval set
       +(x[0]===-Infinity?`<path d="M12 ${y} l9 -7 v14z" fill="${colors[r]}"/>`:`<circle cx="${a}" cy="${y}" r="7" fill="${x[2]?colors[r]:'#fff'}" stroke="${colors[r]}" stroke-width="3"/>`)
       +(x[1]===Infinity?`<path d="M${W-12} ${y} l-9 -7 v14z" fill="${colors[r]}"/>`:`<circle cx="${b}" cy="${y}" r="7" fill="${x[3]?colors[r]:'#fff'}" stroke="${colors[r]}" stroke-width="3"/>`);}).join('');}).join('')+'</svg>';
 }
-const LAB={
+Object.assign(LAB,{
  numLine(box,cfg){
   const T=(cfg.t||[{v:'√29',x:'Math.sqrt(29)',lo:3,hi:8,sq:'25 < 29 < 36'},{v:'∛30',x:'Math.cbrt(30)',lo:1,hi:6,sq:'27 < 30 < 64'},{v:'−√40',x:'-Math.sqrt(40)',lo:-9,hi:-4,sq:'36 < 40 < 49'}]).map(t=>Object.assign({},t,{x:typeof t.x==='string'?eval(t.x):t.x}));
   let i=0;
@@ -343,4 +314,14 @@ const LAB={
     if(ok&&i<T.length-1)$('elX').onclick=()=>{i++;draw();};if(ok&&i===T.length-1&&typeof labDone==='function')labDone(cfg.name||'exp');};};
   draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('elR');r.value=String(T[k].n);r.oninput({target:r});$('elC').click();if(k<T.length-1)$('elX').click();}};
  }
-};
+});
+
+Object.assign(HELP,{sg,rad,fr,gcd,sqF,cbF,pw,sup,lin,RT,CT,NEG,isSq,isCb});
+Object.assign(BD,{
+ // one interval row: ticks, axis, thick segment, end dots, label. seg=[lo,hi,lc,hc]; lo..hi mapped to x=20..W-20
+ iv(y,seg,c,a,b,lo,hi,W,label){const px=v=>20+(v-lo)/(hi-lo)*(W-40),d=b-a;
+  const ticks=[...Array(hi-lo+1)].map((_,k)=>`<line x1="${px(lo+k)}" y1="${y-4}" x2="${px(lo+k)}" y2="${y+4}" stroke="currentColor" opacity=".5"/>`+((lo+k)%2===0?`<text x="${px(lo+k)}" y="${y+20}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${sg(lo+k)}</text>`:'')).join('');
+  const x0=px(Math.max(seg[0],lo)),x1=px(Math.min(seg[1],hi));
+  return ticks+BD.line(10,y,W-10,y,a,a+d*.25,'currentColor',2)+BD.line(x0,y,x1,y,a+d*.25,a+d*.7,c,7)
+   +BD.dot(x0,y,seg[2],a+d*.7,a+d*.8,c)+BD.dot(x1,y,seg[3],a+d*.8,a+d*.9,c)+(label?BD.text(10,y-14,label,a+d*.85,b,c,15):'');}
+});

@@ -1,6 +1,6 @@
-// node tests/math_gens.js [N] : every generator in GEN (and every spec question) produces valid questions: right answer present once, no duplicate/empty options, no 'undefined'/'NaN'.
-const fs=require('fs');const src=fs.readFileSync(__dirname+'/../mathkit.js','utf8');
-const N=+process.argv[2]||2000;
+// node tests/kit_gens.js core,math [N] : every generator in GEN (and every spec question) produces valid questions: right answer present once, no duplicate/empty options, no 'undefined'/'NaN'.
+const fs=require('fs');const KITS=(process.argv[2]||'core,math').split(',');const src=KITS.map(k=>fs.readFileSync(__dirname+'/../kits/'+k+'.js','utf8')).join('\n');
+const N=+process.argv[3]||2000;
 const core=`const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[Math.floor(Math.random()*a.length)];const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};`
 
 ;
