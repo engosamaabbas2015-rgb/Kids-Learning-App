@@ -35,7 +35,7 @@ function learnInit(){
 }
 const NM=g=>g.map(i=>FL[i].num).join(', '),SRT=[...GR];
 const LESSON={ui:'en',child:'Champ',key:SPEC.key,flowNav:true,backT:'🗺️ Back to the map',title:SPEC.title,
- mX:'Finish the guessing game, every topic and every lab',labs:['pre',...TOPICS.map(x=>'L'+x.idx),...[...new Set(TOPICS.filter(x=>x.T.lab).map(x=>x.T.lab.name||({numLine:'line',intervalLab:'iv',intervalOpsLab:'ops'})[x.T.lab.type]))]],
+ mX:'Finish the guessing game, every topic and every lab',labs:['pre',...TOPICS.map(x=>'L'+x.idx),...[...new Set(TOPICS.filter(x=>x.T.lab).map(x=>x.T.lab.name||({numLine:'line',intervalLab:'iv',intervalOpsLab:'ops',simplifyLab:'simp',expLab:'exp'})[x.T.lab.type]))]],
  stkHint:Object.assign({},...GR.map((g,i)=>({['abc'[i]+'E']:'Finish Easy in topics '+NM(g),['abc'[i]+'H']:'Finish Medium in topics '+NM(g)})),{cE:'Finish Hard in every topic',cH:'Coming with the next unit'}),
  tabs:['🗺️ Lessons',...[0,1,2].map(i=>(SPEC.practice||[])[i]?SPEC.practice[i].short:'Practice '+(i+1))],
  secs:[0,1,2].map(i=>(SPEC.practice||[])[i]||{h:'Practice '+(i+1),short:'Practice '+(i+1),intro:'More questions from topics '+(GR[i]?NM(GR[i]):'')}),

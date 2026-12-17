@@ -190,10 +190,43 @@ const gNegExp=n=>{const b=pick([2,3,4,5,10]),e=ri(1,4),t=ri(0,2);
 const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(3,7),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
  return mk('Evaluate: <b>(√'+r+')'+sup(e)+'</b>',ans,[[String(r*e),'(√'+r+')² = '+r+'. Pairs of roots become the number.'],[String(r**e),'Each pair of √'+r+' gives '+r+', not every root.'],[e%2?String(r**((e+1)/2)):String(r**(e/2+1)),'Count the pairs: '+e+' roots → '+Math.floor(e/2)+' pairs.']].filter(x=>x[0]!==ans),['(√a)² = a','Group the roots in pairs.'],n);};
 
+
+// ---------- lesson 3-5 generators ----------
+const sq1=(k,m)=>m===1?String(k):rad(k,m);                                   // k√m, or just k when m = 1
+const gRadMix=n=>{const m=pick([2,3,5,6,7]);let k=ri(1,5),j=ri(1,5);while(j===k)j=ri(1,5);const s=pick([1,-1]),N1=k*k*m,N2=j*j*m,v=k+s*j,sym=s>0?'+':NEG;
+ if(v===0)return gRadMix(n);
+ return mk('Simplify: <b>√'+N1+' '+sym+' √'+N2+'</b>',rad(v,m),[['√'+(N1+s*N2),'Never add the numbers under the root. First simplify each root.'],[rad(k-s*j,m),'√'+N1+' = '+rad(k,m)+' and √'+N2+' = '+rad(j,m)+'. Keep the sign '+sym+'.'],[rad(v,m*m),'The radicand stays '+m+'.'],[rad(k*j,m),'Like radicals: add or subtract the coefficients, do not multiply.']].filter(x=>x[0]!==rad(v,m)),
+  ['Unlike radicals: simplify each root first, then add or subtract the like radicals.','√'+N1+' = '+rad(k,m)+' · √'+N2+' = '+rad(j,m)],n);};
+const gRootDiv=n=>{const cube=Math.random()<.35,c=cube?ri(2,4):ri(2,9),B=pick(cube?[2,3,4,5]:[2,3,5,6,7]),A=B*(cube?c**3:c*c),r=cube?'∛':'√';
+ return mk('Simplify: <b>'+r+A+' ÷ '+r+B+'</b>',String(c),[[String(cube?c**3:c*c),'Take the '+(cube?'cube':'square')+' root at the end: '+r+(cube?c**3:c*c)+' = '+c+'.'],[r+(A-B),'Never subtract under the root. The law is '+r+'a ÷ '+r+'b = '+r+'(a ÷ b).'],[String(A/B),'a ÷ b is '+(A/B)+', but the root sign is still there: '+r+(A/B)+' = '+c+'.'],[String(c+B),'Divide the numbers under the root first: '+A+' ÷ '+B+' = '+(A/B)+'.']].filter(x=>x[0]!==String(c)),
+  [r+'a ÷ '+r+'b = '+r+'(a ÷ b)',A+' ÷ '+B+' = '+(A/B)],n);};
+const gMulRad=n=>{const a=ri(2,5),b=ri(2,5),r=pick([2,3,5,6]),s=pick([2,3,5,6,7,8]),[k,m]=sqF(r*s),co=a*b*k;if(m===1)return gMulRad(n);
+ return mk('Simplify: <b>'+a+'√'+r+' × '+b+'√'+s+'</b>',sq1(co,m),[[rad(a*b,r*s),'Correct start, but √'+(r*s)+' can be simplified further.'],[sq1(a+b,r*s),'Multiply the coefficients: '+a+' × '+b+' = '+a*b+'.'],[rad(a*b*r*s,1).replace('√1',''),'The roots multiply to √'+(r*s)+', they do not disappear.'],[rad(co*k,m),'Take out only √'+(k*k)+' = '+k+' once.'],[rad(co,r+s),'Multiply the numbers under the roots ('+r+' × '+s+'), do not add them.']].filter(x=>x[0]!==sq1(co,m)),
+  ['(a√r)(b√s) = ab√(rs)',r+' × '+s+' = '+r*s+' → simplify √'+(r*s)],n);};
+const PROPS=[['Commutative','changing the ORDER does not change the result',['√2 + √3 = √3 + √2','5 × √7 = √7 × 5','2 + √5 = √5 + 2']],
+ ['Associative','changing the GROUPING does not change the result',['(2 + 3) + √5 = 2 + (3 + √5)','(√2 × 3) × 5 = √2 × (3 × 5)','(√3 + 1) + 4 = √3 + (1 + 4)']],
+ ['Additive identity','adding 0 changes nothing',['√7 + 0 = √7','0 + 4 = 4','π + 0 = π']],
+ ['Multiplicative identity','multiplying by 1 changes nothing',['√7 × 1 = √7','1 × 4 = 4','π × 1 = π']],
+ ['Additive inverse','a number plus its opposite is 0',['√3 + (−√3) = 0','5 + (−5) = 0','π + (−π) = 0']],
+ ['Multiplicative inverse','a number times its reciprocal is 1',['3 × 1/3 = 1','√2 × 1/√2 = 1','5/7 × 7/5 = 1']],
+ ['Closure','the result of the operation is always a real number',['√2 + √3 is a real number','√5 × 3 is a real number','(−2) + π is a real number']]];
+const gProp=n=>{const i=ri(0,PROPS.length-1),p=PROPS[i];return mk('Which property is shown?<br><b>'+pick(p[2])+'</b>',p[0],PROPS.filter((_,k)=>k!==i).map(q=>[q[0],q[0]+' means: '+q[1]+'.']),[p[0]+' means: '+p[1]+'.'],n);};
+const gPowEval=n=>{const t=ri(0,3);let b,e,q,ans,w;
+ if(t===0){b=ri(3,6);e=ri(2,4);q=b+sup(e);ans=String(b**e);w=[[String(b*e),'The exponent counts how many times '+b+' is multiplied: '+Array(e).fill(b).join(' × ')+'.'],[String(b**(e-1)),'Multiply '+e+' copies of '+b+', not '+(e-1)+'.'],[String(b+e),'Exponent means repeated multiplication, not addition.']];}
+ else if(t===1){b=ri(2,4);e=pick([3,4]);q='('+NEG+b+')'+sup(e);ans=sg((-b)**e);w=[[sg(-((-b)**e)),'Count the minus signs: '+e+' of them → '+(e%2?'negative':'positive')+'.'],[sg(-b*e),'Repeated multiplication, not '+b+' × '+e+'.'],[sg(b*e),'Repeated multiplication, not '+b+' × '+e+'.'],[sg(b**e*(e%2?1:-1)).replace(/^−?/,m=>m),'The sign depends on the exponent being '+(e%2?'odd → negative':'even → positive')+'.']];}
+ else if(t===2){const d=pick([2,3,4]),nn=pick([1,3,5].filter(x=>gcd(x,d)===1));e=ri(2,3);q='('+nn+'/'+d+')'+sup(e);ans=nn**e+'/'+d**e;w=[[nn+'/'+d**e,'The exponent applies to the numerator AND the denominator.'],[nn**e+'/'+d,'The exponent applies to the denominator too.'],[nn*e+'/'+d*e,'Repeated multiplication of the whole fraction, not multiplication of the parts by '+e+'.']];}
+ else{b=ri(2,5);q=b+'⁰ + '+b+'¹';ans=String(1+b);w=[[String(b),'Any non-zero number to the power 0 is 1, not 0.'],[String(b+b),'b⁰ = 1, not b.'],['1','b¹ = b, so add it: 1 + '+b+'.']];}
+ return mk('Evaluate: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),['Repeated multiplication: aⁿ = a × a × … (n times)'],n);};
+const gPowAlg=n=>{const t=ri(0,2),x=pick(['x','a','y']),a=ri(2,6),b=ri(2,5),c=ri(1,4);let q,ans,w,h;
+ if(t===0){const k=ri(2,4),e=ri(2,3);q='('+k+x+')'+sup(e);ans=k**e+x+sup(e);w=[[k+x+sup(e),'The exponent applies to the number too: '+k+sup(e)+' = '+k**e+'.'],[k*e+x+sup(e),'Not '+k+' × '+e+': repeated multiplication gives '+k+sup(e)+'.'],[k**e+x,'The exponent applies to '+x+' too.']];h=['(ab)ⁿ = aⁿ bⁿ'];}
+ else if(t===1){const tot=a+b-c;if(tot<1)return gPowAlg(n);q=pw(x,a)+' × '+pw(x,b)+' ÷ '+pw(x,c);ans=pw(x,tot);w=[[pw(x,a+b+c),'Divide → subtract the exponent: '+a+' + '+b+' − '+c+'.'],[pw(x,a*b-c),'Multiply → ADD the exponents, not multiply.'],[pw(x,a+b),'Do not forget ÷ '+pw(x,c)+': subtract '+c+'.']];h=['Multiply: add exponents. Divide: subtract.','Exponent = '+a+' + '+b+' − '+c];}
+ else{if(a*b===a+b)return gPowAlg(n);q='('+pw(x,a)+')'+sup(b)+' × '+pw(x,c);ans=pw(x,a*b+c);w=[[pw(x,a+b+c),'Power of a power: MULTIPLY the exponents ('+a+' × '+b+').'],[pw(x,a*b*c),'Multiply first, then ADD for the product: '+a*b+' + '+c+'.'],[pw(x,a**b+c),'(xᵃ)ᵇ = xᵃᵇ, not a to the power b.']];h=['(xᵃ)ᵇ = xᵃᵇ then x^m × x^n = x^(m+n)'];}
+ return mk('Simplify: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),h,n);};
+
 // ================= generator registry =================
 const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
  ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
- radAdd:gRadAdd,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
+ radAdd:gRadAdd,radMix:gRadMix,rootDiv:gRootDiv,mulRad:gMulRad,prop:gProp,powEval:gPowEval,powAlg:gPowAlg,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
 
 // ================= labs (interactive drawings) =================
 const SVGNS='http://www.w3.org/2000/svg';
@@ -263,5 +296,35 @@ const LAB={
     if(n===5&&typeof labDone==='function')labDone(cfg.name||'ops');});
    $('ioNew').onclick=draw;};
   draw();window.__labSolve=()=>{box.querySelectorAll('[data-op]').forEach(b=>b.click());};
+ },
+ simplifyLab(box,cfg){
+  const cube=!!cfg.cube,ix=cube?3:2,sym=cube?'∛':'√',F=cube?[8,27,64,125]:[4,9,16,25,36,49,64,81,100],pw_=x=>cube?Math.round(Math.cbrt(x)):Math.round(Math.sqrt(x));
+  const T=[...Array(cfg.n||3)].map(()=>{const k=ri(2,cube?4:6),m=pick(cube?[2,3,4,5,6]:[2,3,5,6,7]);return cube?k**3*m:k*k*m;});
+  let i=0;
+  const draw=()=>{const N=T[i],ok=F.filter(f=>N%f===0),dis=shuffle(F.filter(f=>N%f!==0)).slice(0,2),opts=shuffle(ok.concat(dis)),big=Math.max(...ok);
+   box.innerHTML=`<div class="nl"><h3>🧮 Simplify lab ${i+1}/${T.length}</h3><p>Simplify <b>${sym}${N}</b>. Tap a perfect ${cube?'cube':'square'} that divides ${N}.</p>
+    <div class="ilb">${opts.map(f=>`<button class="big" data-f="${f}">${f}</button>`).join('')}</div><div class="fb" id="slF"></div></div>`;
+   box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,F_=$('slF');
+    if(N%f){F_.className='fb hint';F_.innerHTML='🔁 '+f+' does not divide '+N+'. Try another.';return;}
+    const r=N/f,[k2,m2]=cube?cbF(r):sqF(r),c=pw_(f);
+    const more=k2>1;F_.className='fb '+(more?'hint':'ok');
+    F_.innerHTML=`${sym}${N} = ${sym}${f} × ${sym}${r} = <b>${c===1?'':c}${sym}${r}</b>`+(more?`<br>🔁 Not finished: ${r} still has a perfect ${cube?'cube':'square'} factor (${k2**ix}). Use the <b>largest</b> factor: ${big}.`:' ✅ Simplest form!'+(i<T.length-1?' <button class="big g" id="slN">Next ▶</button>':' 🎉 Lab done!'));
+    if(!more){if(i<T.length-1)$('slN').onclick=()=>{i++;draw();};else if(typeof labDone==='function')labDone(cfg.name||'simp');}});};
+  draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const N=T[k],big=Math.max(...F.filter(f=>N%f===0));box.querySelector('[data-f="'+big+'"]').click();if(k<T.length-1)$('slN').click();}};
+ },
+ expLab(box,cfg){
+  const T=[...Array(cfg.n||3)].map(()=>{const b=pick([2,3,5,10]),n=pick([-2,-1,0,1,3,4]);return {b,n};});let i=0,cur=1;
+  const val=(b,n)=>n>=0?String(b**n):'1/'+b**(-n),expand=(b,n)=>n===0?'= 1':n>0?'= '+Array(n).fill(b).join(' × '):'= 1 ÷ ('+Array(-n).fill(b).join(' × ')+')';
+  const draw=()=>{const t=T[i];cur=1;
+   box.innerHTML=`<div class="nl"><h3>⚡ Exponent lab ${i+1}/${T.length}</h3><p>Move the slider so that <b>${t.b}<sup>n</sup> = ${val(t.b,t.n)}</b>. Then tap Check.</p>
+    <div style="font-size:22px;margin:6px 0">${t.b}<sup id="elN">1</sup> <span id="elE"></span> = <b id="elV"></b></div>
+    <input type="range" id="elR" min="-3" max="5" step="1" value="1" aria-label="Exponent n"><div class="nlv">n = <b id="elNn">1</b></div>
+    <button class="big g" id="elC">✔ Check</button><div class="fb" id="elF"></div></div>`;
+   const up=()=>{$('elN').textContent=cur;$('elNn').textContent=cur;$('elE').textContent=expand(t.b,cur);$('elV').textContent=val(t.b,cur);};
+   $('elR').oninput=e=>{cur=+e.target.value;up();};up();
+   $('elC').onclick=()=>{const ok=cur===t.n;$('elF').className='fb '+(ok?'ok':'hint');
+    $('elF').innerHTML=ok?'✅ Right! '+t.b+sup(t.n)+' = '+val(t.b,t.n)+(t.n<0?' (a negative exponent means 1 over the power)':t.n===0?' (power 0 is always 1)':'')+(i<T.length-1?' <button class="big g" id="elX">Next ▶</button>':' 🎉 Lab done!'):'🔁 Not yet: n = '+cur+' gives '+val(t.b,cur)+'. Try again.';
+    if(ok&&i<T.length-1)$('elX').onclick=()=>{i++;draw();};if(ok&&i===T.length-1&&typeof labDone==='function')labDone(cfg.name||'exp');};};
+  draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('elR');r.value=String(T[k].n);r.oninput({target:r});$('elC').click();if(k<T.length-1)$('elX').click();}};
  }
 };

@@ -118,5 +118,149 @@
 2,
 "The complement of X is the universal set minus X. Here the universal set is R, all real numbers. The complement of one to five is minus infinity to one, union five to infinity. Two pieces, and the ends flip."
 ]
+],
+"u1_3_1": [
+[
+-1,
+"Can you add three root two plus five root two? Yes, like apples. But root two plus root three is apples and oranges. Let's learn the rule."
+],
+[
+0,
+"Like radicals have the same index, the same root sign, and the same radicand, the number under the root. Three root five and minus seven root five are like. Three root five and three root two are unlike."
+],
+[
+1,
+"Add or subtract like radicals just like algebra terms. Four x minus x is three x, so four root three minus root three is three root three. The root stays, only the coefficients change."
+],
+[
+2,
+"Unlike radicals cannot be combined. Root two plus root three stays as it is. And never add the numbers under the roots: root two plus root three is not root five."
+]
+],
+"u1_3_2": [
+[
+-1,
+"A root in the denominator is untidy. Let's learn to multiply roots, and to rationalize, which means to move the root out of the bottom."
+],
+[
+0,
+"Multiply coefficients with coefficients, and roots with roots. Three root two times two root three is six root six. And root five times root five is just five."
+],
+[
+1,
+"To rationalize, multiply top and bottom by the same root. Four over root three becomes four root three over three, because root three times root three is three."
+],
+[
+2,
+"Conjugates are a plus root b and a minus root b. Their product is a squared minus b, because the middle terms cancel. For example, three plus root two times three minus root two is nine minus two, which is seven."
+]
+],
+"u1_3_3": [
+[
+-1,
+"Real numbers follow a few reliable rules. Know their names and you can simplify with confidence."
+],
+[
+0,
+"Commutative means the order does not matter, a plus b equals b plus a, and the same for multiplication. Associative means the grouping does not matter."
+],
+[
+1,
+"The additive identity is zero, and the multiplicative identity is one. The additive inverse of a is minus a. The multiplicative inverse of a is one over a, when a is not zero."
+],
+[
+2,
+"Closure means that adding, subtracting or multiplying two real numbers always gives a real number. Careful: subtraction and division are not commutative. Five minus two is not two minus five."
+]
+],
+"u1_3_4": [
+[
+-1,
+"Two carpets, one rectangle and one square. Which is bigger? Radicals in measurements are everywhere."
+],
+[
+0,
+"For a rectangle, area is length times width, and perimeter is two times length plus width. For a square of side s, area is s squared and perimeter is four s."
+],
+[
+1,
+"Carpet one is root five plus one by root five minus one. Its area is root five plus one times root five minus one, which is five minus one, four square meters, thanks to conjugates. Its perimeter is four root five meters."
+],
+[
+2,
+"Carpet two is a square of side root five. Its area is five square meters, so it is bigger than carpet one. But the perimeter is four root five meters, exactly the same."
+]
+],
+"u1_4_1": [
+[
+-1,
+"Two cards, two roots. Are root two times root eight, and four, the same number? The laws of roots tell you."
+],
+[
+0,
+"Multiplication law: root a times root b equals root of a times b, when a and b are not negative. Root two times root eight is root sixteen, which is four. For cube roots, the same law works for any real numbers."
+],
+[
+1,
+"Division law: root a divided by root b equals the root of a divided by b. Root forty five divided by root five is root nine, which is three. Cube roots work the same way."
+],
+[
+2,
+"Warning: there is no law for addition. Root a plus root b is not root of a plus b. Test it: root nine plus root sixteen is three plus four, which is seven, but root twenty five is only five."
+]
+],
+"u1_4_2": [
+[
+-1,
+"Root seventy two looks heavy. Hidden inside is a perfect square. Let's pull it out."
+],
+[
+0,
+"Find the largest perfect square factor of the number. Thirty two is sixteen times two. So root thirty two is root sixteen times root two, which is four root two."
+],
+[
+1,
+"For cube roots, use the largest perfect cube factor. Twenty four is eight times three, so the cube root of twenty four is two times the cube root of three."
+],
+[
+2,
+"Remember the perfect squares and perfect cubes. If you pick a smaller factor, you must simplify again. Root seventy two with four gives two root eighteen, and then six root two. The largest factor gets there in one step."
+]
+],
+"u1_4_3": [
+[
+-1,
+"Root eight and root eighteen look unlike. But simplify first and a surprise appears: they are like radicals."
+],
+[
+0,
+"Root eight is two root two, and root eighteen is three root two. Now they are like radicals. Root eight plus root eighteen is five root two."
+],
+[
+1,
+"The same idea works for subtraction: root seventy five minus root twenty seven is five root three minus three root three, which is two root three. And with cube roots, the cube root of sixteen plus the cube root of fifty four is five cube root two."
+],
+[
+2,
+"If after simplifying the radicands are still different, stop. Root two plus root three stays as it is. Simplify only when it helps you find like radicals."
+]
+],
+"u1_4_4": [
+[
+-1,
+"A school seedbed is made of two squares: one of area forty eight square meters, and one of area twelve. How long are their sides?"
+],
+[
+0,
+"The side of a square is the square root of its area. The first side is root forty eight, which is four root three meters. The second is root twelve, which is two root three meters. Both are like radicals, so we can add them."
+],
+[
+1,
+"Two squares next to each other: their sides along one line add up, four root three plus two root three, which is six root three meters."
+],
+[
+2,
+"The method: write the formula, put in the radicals, simplify each root, combine the like radicals, and write the unit."
+]
 ]
 }

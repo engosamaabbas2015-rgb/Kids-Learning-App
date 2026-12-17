@@ -191,10 +191,43 @@ const gNegExp=n=>{const b=pick([2,3,4,5,10]),e=ri(1,4),t=ri(0,2);
 const gRootPow=n=>{const r=pick([2,3,5,7]),e=ri(3,7),v=e%2===0?r**(e/2):null,ans=e%2===0?String(v):(r**((e-1)/2))+'√'+r;
  return mk('Evaluate: <b>(√'+r+')'+sup(e)+'</b>',ans,[[String(r*e),'(√'+r+')² = '+r+'. Pairs of roots become the number.'],[String(r**e),'Each pair of √'+r+' gives '+r+', not every root.'],[e%2?String(r**((e+1)/2)):String(r**(e/2+1)),'Count the pairs: '+e+' roots → '+Math.floor(e/2)+' pairs.']].filter(x=>x[0]!==ans),['(√a)² = a','Group the roots in pairs.'],n);};
 
+
+// ---------- lesson 3-5 generators ----------
+const sq1=(k,m)=>m===1?String(k):rad(k,m);                                   // k√m, or just k when m = 1
+const gRadMix=n=>{const m=pick([2,3,5,6,7]);let k=ri(1,5),j=ri(1,5);while(j===k)j=ri(1,5);const s=pick([1,-1]),N1=k*k*m,N2=j*j*m,v=k+s*j,sym=s>0?'+':NEG;
+ if(v===0)return gRadMix(n);
+ return mk('Simplify: <b>√'+N1+' '+sym+' √'+N2+'</b>',rad(v,m),[['√'+(N1+s*N2),'Never add the numbers under the root. First simplify each root.'],[rad(k-s*j,m),'√'+N1+' = '+rad(k,m)+' and √'+N2+' = '+rad(j,m)+'. Keep the sign '+sym+'.'],[rad(v,m*m),'The radicand stays '+m+'.'],[rad(k*j,m),'Like radicals: add or subtract the coefficients, do not multiply.']].filter(x=>x[0]!==rad(v,m)),
+  ['Unlike radicals: simplify each root first, then add or subtract the like radicals.','√'+N1+' = '+rad(k,m)+' · √'+N2+' = '+rad(j,m)],n);};
+const gRootDiv=n=>{const cube=Math.random()<.35,c=cube?ri(2,4):ri(2,9),B=pick(cube?[2,3,4,5]:[2,3,5,6,7]),A=B*(cube?c**3:c*c),r=cube?'∛':'√';
+ return mk('Simplify: <b>'+r+A+' ÷ '+r+B+'</b>',String(c),[[String(cube?c**3:c*c),'Take the '+(cube?'cube':'square')+' root at the end: '+r+(cube?c**3:c*c)+' = '+c+'.'],[r+(A-B),'Never subtract under the root. The law is '+r+'a ÷ '+r+'b = '+r+'(a ÷ b).'],[String(A/B),'a ÷ b is '+(A/B)+', but the root sign is still there: '+r+(A/B)+' = '+c+'.'],[String(c+B),'Divide the numbers under the root first: '+A+' ÷ '+B+' = '+(A/B)+'.']].filter(x=>x[0]!==String(c)),
+  [r+'a ÷ '+r+'b = '+r+'(a ÷ b)',A+' ÷ '+B+' = '+(A/B)],n);};
+const gMulRad=n=>{const a=ri(2,5),b=ri(2,5),r=pick([2,3,5,6]),s=pick([2,3,5,6,7,8]),[k,m]=sqF(r*s),co=a*b*k;if(m===1)return gMulRad(n);
+ return mk('Simplify: <b>'+a+'√'+r+' × '+b+'√'+s+'</b>',sq1(co,m),[[rad(a*b,r*s),'Correct start, but √'+(r*s)+' can be simplified further.'],[sq1(a+b,r*s),'Multiply the coefficients: '+a+' × '+b+' = '+a*b+'.'],[rad(a*b*r*s,1).replace('√1',''),'The roots multiply to √'+(r*s)+', they do not disappear.'],[rad(co*k,m),'Take out only √'+(k*k)+' = '+k+' once.'],[rad(co,r+s),'Multiply the numbers under the roots ('+r+' × '+s+'), do not add them.']].filter(x=>x[0]!==sq1(co,m)),
+  ['(a√r)(b√s) = ab√(rs)',r+' × '+s+' = '+r*s+' → simplify √'+(r*s)],n);};
+const PROPS=[['Commutative','changing the ORDER does not change the result',['√2 + √3 = √3 + √2','5 × √7 = √7 × 5','2 + √5 = √5 + 2']],
+ ['Associative','changing the GROUPING does not change the result',['(2 + 3) + √5 = 2 + (3 + √5)','(√2 × 3) × 5 = √2 × (3 × 5)','(√3 + 1) + 4 = √3 + (1 + 4)']],
+ ['Additive identity','adding 0 changes nothing',['√7 + 0 = √7','0 + 4 = 4','π + 0 = π']],
+ ['Multiplicative identity','multiplying by 1 changes nothing',['√7 × 1 = √7','1 × 4 = 4','π × 1 = π']],
+ ['Additive inverse','a number plus its opposite is 0',['√3 + (−√3) = 0','5 + (−5) = 0','π + (−π) = 0']],
+ ['Multiplicative inverse','a number times its reciprocal is 1',['3 × 1/3 = 1','√2 × 1/√2 = 1','5/7 × 7/5 = 1']],
+ ['Closure','the result of the operation is always a real number',['√2 + √3 is a real number','√5 × 3 is a real number','(−2) + π is a real number']]];
+const gProp=n=>{const i=ri(0,PROPS.length-1),p=PROPS[i];return mk('Which property is shown?<br><b>'+pick(p[2])+'</b>',p[0],PROPS.filter((_,k)=>k!==i).map(q=>[q[0],q[0]+' means: '+q[1]+'.']),[p[0]+' means: '+p[1]+'.'],n);};
+const gPowEval=n=>{const t=ri(0,3);let b,e,q,ans,w;
+ if(t===0){b=ri(3,6);e=ri(2,4);q=b+sup(e);ans=String(b**e);w=[[String(b*e),'The exponent counts how many times '+b+' is multiplied: '+Array(e).fill(b).join(' × ')+'.'],[String(b**(e-1)),'Multiply '+e+' copies of '+b+', not '+(e-1)+'.'],[String(b+e),'Exponent means repeated multiplication, not addition.']];}
+ else if(t===1){b=ri(2,4);e=pick([3,4]);q='('+NEG+b+')'+sup(e);ans=sg((-b)**e);w=[[sg(-((-b)**e)),'Count the minus signs: '+e+' of them → '+(e%2?'negative':'positive')+'.'],[sg(-b*e),'Repeated multiplication, not '+b+' × '+e+'.'],[sg(b*e),'Repeated multiplication, not '+b+' × '+e+'.'],[sg(b**e*(e%2?1:-1)).replace(/^−?/,m=>m),'The sign depends on the exponent being '+(e%2?'odd → negative':'even → positive')+'.']];}
+ else if(t===2){const d=pick([2,3,4]),nn=pick([1,3,5].filter(x=>gcd(x,d)===1));e=ri(2,3);q='('+nn+'/'+d+')'+sup(e);ans=nn**e+'/'+d**e;w=[[nn+'/'+d**e,'The exponent applies to the numerator AND the denominator.'],[nn**e+'/'+d,'The exponent applies to the denominator too.'],[nn*e+'/'+d*e,'Repeated multiplication of the whole fraction, not multiplication of the parts by '+e+'.']];}
+ else{b=ri(2,5);q=b+'⁰ + '+b+'¹';ans=String(1+b);w=[[String(b),'Any non-zero number to the power 0 is 1, not 0.'],[String(b+b),'b⁰ = 1, not b.'],['1','b¹ = b, so add it: 1 + '+b+'.']];}
+ return mk('Evaluate: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),['Repeated multiplication: aⁿ = a × a × … (n times)'],n);};
+const gPowAlg=n=>{const t=ri(0,2),x=pick(['x','a','y']),a=ri(2,6),b=ri(2,5),c=ri(1,4);let q,ans,w,h;
+ if(t===0){const k=ri(2,4),e=ri(2,3);q='('+k+x+')'+sup(e);ans=k**e+x+sup(e);w=[[k+x+sup(e),'The exponent applies to the number too: '+k+sup(e)+' = '+k**e+'.'],[k*e+x+sup(e),'Not '+k+' × '+e+': repeated multiplication gives '+k+sup(e)+'.'],[k**e+x,'The exponent applies to '+x+' too.']];h=['(ab)ⁿ = aⁿ bⁿ'];}
+ else if(t===1){const tot=a+b-c;if(tot<1)return gPowAlg(n);q=pw(x,a)+' × '+pw(x,b)+' ÷ '+pw(x,c);ans=pw(x,tot);w=[[pw(x,a+b+c),'Divide → subtract the exponent: '+a+' + '+b+' − '+c+'.'],[pw(x,a*b-c),'Multiply → ADD the exponents, not multiply.'],[pw(x,a+b),'Do not forget ÷ '+pw(x,c)+': subtract '+c+'.']];h=['Multiply: add exponents. Divide: subtract.','Exponent = '+a+' + '+b+' − '+c];}
+ else{if(a*b===a+b)return gPowAlg(n);q='('+pw(x,a)+')'+sup(b)+' × '+pw(x,c);ans=pw(x,a*b+c);w=[[pw(x,a+b+c),'Power of a power: MULTIPLY the exponents ('+a+' × '+b+').'],[pw(x,a*b*c),'Multiply first, then ADD for the product: '+a*b+' + '+c+'.'],[pw(x,a**b+c),'(xᵃ)ᵇ = xᵃᵇ, not a to the power b.']];h=['(xᵃ)ᵇ = xᵃᵇ then x^m × x^n = x^(m+n)'];}
+ return mk('Simplify: <b>'+q+'</b>',ans,w.filter(x=>x[0]!==ans),h,n);};
+
 // ================= generator registry =================
 const GEN={classify:gClass,between:gBetween,closer:gCloser,estimate:gEst,symbol:gSym,solve2:gSolve2,solve3:gSolve3,odd:gOdd,whyNum:factWhy,whySet:factSet,
  ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
- radAdd:gRadAdd,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
+ radAdd:gRadAdd,radMix:gRadMix,rootDiv:gRootDiv,mulRad:gMulRad,prop:gProp,powEval:gPowEval,powAlg:gPowAlg,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow};
 
 // ================= labs (interactive drawings) =================
 const SVGNS='http://www.w3.org/2000/svg';
@@ -264,6 +297,36 @@ const LAB={
     if(n===5&&typeof labDone==='function')labDone(cfg.name||'ops');});
    $('ioNew').onclick=draw;};
   draw();window.__labSolve=()=>{box.querySelectorAll('[data-op]').forEach(b=>b.click());};
+ },
+ simplifyLab(box,cfg){
+  const cube=!!cfg.cube,ix=cube?3:2,sym=cube?'∛':'√',F=cube?[8,27,64,125]:[4,9,16,25,36,49,64,81,100],pw_=x=>cube?Math.round(Math.cbrt(x)):Math.round(Math.sqrt(x));
+  const T=[...Array(cfg.n||3)].map(()=>{const k=ri(2,cube?4:6),m=pick(cube?[2,3,4,5,6]:[2,3,5,6,7]);return cube?k**3*m:k*k*m;});
+  let i=0;
+  const draw=()=>{const N=T[i],ok=F.filter(f=>N%f===0),dis=shuffle(F.filter(f=>N%f!==0)).slice(0,2),opts=shuffle(ok.concat(dis)),big=Math.max(...ok);
+   box.innerHTML=`<div class="nl"><h3>🧮 Simplify lab ${i+1}/${T.length}</h3><p>Simplify <b>${sym}${N}</b>. Tap a perfect ${cube?'cube':'square'} that divides ${N}.</p>
+    <div class="ilb">${opts.map(f=>`<button class="big" data-f="${f}">${f}</button>`).join('')}</div><div class="fb" id="slF"></div></div>`;
+   box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=+b.dataset.f,F_=$('slF');
+    if(N%f){F_.className='fb hint';F_.innerHTML='🔁 '+f+' does not divide '+N+'. Try another.';return;}
+    const r=N/f,[k2,m2]=cube?cbF(r):sqF(r),c=pw_(f);
+    const more=k2>1;F_.className='fb '+(more?'hint':'ok');
+    F_.innerHTML=`${sym}${N} = ${sym}${f} × ${sym}${r} = <b>${c===1?'':c}${sym}${r}</b>`+(more?`<br>🔁 Not finished: ${r} still has a perfect ${cube?'cube':'square'} factor (${k2**ix}). Use the <b>largest</b> factor: ${big}.`:' ✅ Simplest form!'+(i<T.length-1?' <button class="big g" id="slN">Next ▶</button>':' 🎉 Lab done!'));
+    if(!more){if(i<T.length-1)$('slN').onclick=()=>{i++;draw();};else if(typeof labDone==='function')labDone(cfg.name||'simp');}});};
+  draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const N=T[k],big=Math.max(...F.filter(f=>N%f===0));box.querySelector('[data-f="'+big+'"]').click();if(k<T.length-1)$('slN').click();}};
+ },
+ expLab(box,cfg){
+  const T=[...Array(cfg.n||3)].map(()=>{const b=pick([2,3,5,10]),n=pick([-2,-1,0,1,3,4]);return {b,n};});let i=0,cur=1;
+  const val=(b,n)=>n>=0?String(b**n):'1/'+b**(-n),expand=(b,n)=>n===0?'= 1':n>0?'= '+Array(n).fill(b).join(' × '):'= 1 ÷ ('+Array(-n).fill(b).join(' × ')+')';
+  const draw=()=>{const t=T[i];cur=1;
+   box.innerHTML=`<div class="nl"><h3>⚡ Exponent lab ${i+1}/${T.length}</h3><p>Move the slider so that <b>${t.b}<sup>n</sup> = ${val(t.b,t.n)}</b>. Then tap Check.</p>
+    <div style="font-size:22px;margin:6px 0">${t.b}<sup id="elN">1</sup> <span id="elE"></span> = <b id="elV"></b></div>
+    <input type="range" id="elR" min="-3" max="5" step="1" value="1" aria-label="Exponent n"><div class="nlv">n = <b id="elNn">1</b></div>
+    <button class="big g" id="elC">✔ Check</button><div class="fb" id="elF"></div></div>`;
+   const up=()=>{$('elN').textContent=cur;$('elNn').textContent=cur;$('elE').textContent=expand(t.b,cur);$('elV').textContent=val(t.b,cur);};
+   $('elR').oninput=e=>{cur=+e.target.value;up();};up();
+   $('elC').onclick=()=>{const ok=cur===t.n;$('elF').className='fb '+(ok?'ok':'hint');
+    $('elF').innerHTML=ok?'✅ Right! '+t.b+sup(t.n)+' = '+val(t.b,t.n)+(t.n<0?' (a negative exponent means 1 over the power)':t.n===0?' (power 0 is always 1)':'')+(i<T.length-1?' <button class="big g" id="elX">Next ▶</button>':' 🎉 Lab done!'):'🔁 Not yet: n = '+cur+' gives '+val(t.b,cur)+'. Try again.';
+    if(ok&&i<T.length-1)$('elX').onclick=()=>{i++;draw();};if(ok&&i===T.length-1&&typeof labDone==='function')labDone(cfg.name||'exp');};};
+  draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('elR');r.value=String(T[k].n);r.oninput({target:r});$('elC').click();if(k<T.length-1)$('elX').click();}};
  }
 };
 
@@ -406,9 +469,195 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
    [2,"The complement of X is the universal set minus X. Here the universal set is R, all real numbers. The complement of one to five is minus infinity to one, union five to infinity. Two pieces, and the ends flip."]],
   q:{E:['ivOpsDC','ivComp'],H:['ivComp','ivOpsDC'],X:['ivComp','ivOps']}}]},
 
- {name:'Operations on real numbers',locked:1,e:'±',sub:'add · subtract · multiply roots'},
- {name:'Square & cube roots',locked:1,e:'∛',sub:'laws of √ and ∛'},
- {name:'Laws of exponents',locked:1,e:'xⁿ',sub:'powers in ℝ'}],
+ {name:'Operations on real numbers',e:'±',topics:[
+ {e:'±',t:'Like radicals: add and subtract',sub:'same index · same radicand',key:'u1_3_1',
+  story:'🧱 <b>Mission:</b> can you add <b>3√2 + 5√2</b>? Yes, like apples! But <b>√2 + √3</b>? That is apples and oranges. Learn the rule.',
+  cards:[
+   ['🍎','<b>Like radicals</b> have the <b>same index</b> (√ or ∛) and the <b>same radicand</b> (the number under the root). 3√5 and −7√5 are like. 3√5 and 3√2 are <b>unlike</b>.'],
+   ['➕','Add or subtract like radicals just like algebra terms: 4x − x = 3x, so <b>4√3 − √3 = 3√3</b>. The root stays; only the <b>coefficients</b> change.'],
+   ['🚫','<b>Unlike</b> radicals cannot be combined: √2 + √3 stays √2 + √3. And never add the numbers under the roots: <b>√2 + √3 ≠ √5</b>.']],
+  tip:'Same root, same radicand → add the coefficients only',
+  chain:[['🔍','same index and radicand?'],['➕','add the coefficients'],['🌱','keep the root']],
+  flash:[['What are <b>like radicals</b>?','Radicals with the same index and the same radicand'],['Simplify <b>5√3 − 2√3</b>','3√3: only the coefficients change'],['Is <b>√2 + √3</b> equal to √5?','No: they are unlike, so they cannot be combined'],['Are <b>3√5</b> and <b>3∛5</b> like radicals?','No: different index (√ and ∛)'],['Simplify <b>√7 + √7</b>','2√7 (like 1x + 1x = 2x)']],
+  sort:{bins:['Like the first','Unlike'],items:[['3√5 and −7√5',0,'Same index and same radicand 5.'],['√2 and 8√2',0,'Same index and same radicand 2.'],['∛4 and 5∛4',0,'Same cube root, same radicand.'],['3√5 and 3√2',1,'Different radicands: 5 and 2.'],['√3 and ∛3',1,'Different index.'],['2√7 and 2√14',1,'Different radicands.']]},
+  narr:[[-1,"Can you add three root two plus five root two? Yes, like apples. But root two plus root three is apples and oranges. Let's learn the rule."],
+   [0,"Like radicals have the same index, the same root sign, and the same radicand, the number under the root. Three root five and minus seven root five are like. Three root five and three root two are unlike."],
+   [1,"Add or subtract like radicals just like algebra terms. Four x minus x is three x, so four root three minus root three is three root three. The root stays, only the coefficients change."],
+   [2,"Unlike radicals cannot be combined. Root two plus root three stays as it is. And never add the numbers under the roots: root two plus root three is not root five."]],
+  q:{E:['radAdd'],H:['radAdd','inverse'],X:['radAdd','radMix']}},
+ {e:'×÷',t:'Multiply, divide and rationalize',sub:'a√b × c√d · k/√n',key:'u1_3_2',
+  story:'🔧 <b>Mission:</b> a root in the denominator is untidy. Learn to multiply roots, and to <b>rationalize</b>: move the root out of the bottom.',
+  cards:[
+   ['✖️','<b>Multiply</b> coefficients with coefficients, roots with roots: <b>(3√2)(2√3) = 6√6</b>. And √a × √a = a, so <b>√5 × √5 = 5</b>.'],
+   ['🎯','<b>Rationalize</b> (make the denominator an integer): multiply top and bottom by the same root. <b>4/√3 = (4 × √3)/(√3 × √3) = 4√3/3</b>.'],
+   ['⚖️','<b>Conjugates</b>: (a + √b)(a − √b) = a² − b. Example: (3 + √2)(3 − √2) = 9 − 2 = <b>7</b>. The middle terms cancel.']],
+  tip:'Rationalize: multiply top AND bottom by the same root',
+  chain:[['✖️','coefficients × coefficients'],['√','roots × roots'],['🎯','rationalize the bottom']],
+  flash:[['Simplify <b>√5 × √5</b>','5'],['Rationalize <b>6/√2</b>','6√2/2 = 3√2'],['What do we multiply by to rationalize <b>k/√n</b>?','√n on the top and the bottom'],['(2 + √3)(2 − √3) = ?','4 − 3 = 1'],['Simplify <b>(2√3)(3√3)</b>','6 × 3 = 18']],
+  sort:{bins:['Needs rationalizing','Already fine'],items:[['3/√5',0,'There is a root in the denominator.'],['√2/√7',0,'The denominator has a root.'],['5/(2√3)',0,'The denominator has a root.'],['3√5/5',1,'The denominator is the integer 5.'],['√2/3',1,'The denominator is the integer 3.'],['7/2',1,'No root at all.']]},
+  narr:[[-1,"A root in the denominator is untidy. Let's learn to multiply roots, and to rationalize, which means to move the root out of the bottom."],
+   [0,"Multiply coefficients with coefficients, and roots with roots. Three root two times two root three is six root six. And root five times root five is just five."],
+   [1,"To rationalize, multiply top and bottom by the same root. Four over root three becomes four root three over three, because root three times root three is three."],
+   [2,"Conjugates are a plus root b and a minus root b. Their product is a squared minus b, because the middle terms cancel. For example, three plus root two times three minus root two is nine minus two, which is seven."]],
+  q:{E:['ratDen','mulRad'],H:['ratDen','mulRad','conj'],X:['conj','mulRad','ratDen']}},
+ {e:'🔁',t:'Properties of the operations',sub:'closure · commutative · associative · identity · inverse',key:'u1_3_3',
+  story:'📜 <b>Mission:</b> real numbers follow a few reliable rules. Know their names and you can simplify with confidence.',
+  cards:[
+   ['🔀','<b>Commutative</b>: order does not matter: a + b = b + a and a × b = b × a. <b>Associative</b>: grouping does not matter: (a + b) + c = a + (b + c).'],
+   ['🪞','<b>Identity</b>: a + 0 = a (additive identity 0) and a × 1 = a (multiplicative identity 1). <b>Inverse</b>: a + (−a) = 0 and a × (1/a) = 1 for a ≠ 0.'],
+   ['🔒','<b>Closure</b>: adding, subtracting or multiplying two real numbers always gives a real number. And dividing too, as long as the divisor is not 0. Careful: <b>subtraction and division are NOT commutative</b>: 5 − 2 ≠ 2 − 5.']],
+  tip:'The additive inverse of a is −a · the multiplicative inverse of a is 1/a (a ≠ 0)',
+  chain:[['🔀','order'],['🧺','grouping'],['0 / 1','identity'],['↩️','inverse']],
+  flash:[['What is the <b>additive identity</b>?','0, because a + 0 = a'],['What is the <b>multiplicative inverse</b> of 5?','1/5, because 5 × 1/5 = 1'],['What is the <b>additive inverse</b> of √3?','−√3'],['Is subtraction commutative?','No: 5 − 2 ≠ 2 − 5'],['Which number has no multiplicative inverse?','0: we cannot divide by zero']],
+  sort:{bins:['Commutative / associative','Identity','Inverse'],items:[['√2 + 5 = 5 + √2',0,'Order changed: commutative.'],['(2 × 3) × √5 = 2 × (3 × √5)',0,'Grouping changed: associative.'],['√7 + 0 = √7',1,'Adding 0: additive identity.'],['π × 1 = π',1,'Multiplying by 1: multiplicative identity.'],['√3 + (−√3) = 0',2,'Opposites add to 0: additive inverse.'],['5 × 1/5 = 1',2,'Reciprocals multiply to 1: multiplicative inverse.']]},
+  narr:[[-1,"Real numbers follow a few reliable rules. Know their names and you can simplify with confidence."],
+   [0,"Commutative means the order does not matter, a plus b equals b plus a, and the same for multiplication. Associative means the grouping does not matter."],
+   [1,"The additive identity is zero, and the multiplicative identity is one. The additive inverse of a is minus a. The multiplicative inverse of a is one over a, when a is not zero."],
+   [2,"Closure means that adding, subtracting or multiplying two real numbers always gives a real number. Careful: subtraction and division are not commutative. Five minus two is not two minus five."]],
+  q:{E:['prop','inverse'],H:['prop','inverse'],X:['prop','inverse',{facts:[{q:'Which operation is <b>commutative</b>?',a:'Addition',w:[['Subtraction','5 − 2 ≠ 2 − 5'],['Division','6 ÷ 3 ≠ 3 ÷ 6'],['Taking a power','2³ ≠ 3²']],h:['Test with two different numbers.']}]}]}},
+ {e:'📐',t:'Real-life problems',sub:'areas and perimeters with radicals',key:'u1_3_4',
+  story:'🧶 <b>Mission:</b> two carpets, one rectangle and one square. Which is bigger? Radicals in measurements are everywhere.',
+  cards:[
+   ['📏','<b>Rectangle</b>: area = length × width · perimeter = 2 (length + width). <b>Square</b> of side s: area = s², perimeter = 4s.'],
+   ['🧶','Carpet 1: (√5 + 1) m by (√5 − 1) m. Area = (√5 + 1)(√5 − 1) = 5 − 1 = <b>4 m²</b> (conjugates!). Perimeter = 2 (2√5) = <b>4√5 m</b>.'],
+   ['🟩','Carpet 2: a square of side √5 m. Area = <b>5 m²</b>, perimeter = <b>4√5 m</b>. So carpet 2 has the bigger area (5 > 4), but the <b>same perimeter</b>!']],
+  tip:'Draw the shape, write the formula, then use conjugates or like radicals',
+  chain:[['✏️','draw'],['📏','formula'],['🧮','simplify the radicals']],
+  flash:[['Area of a square with side √7 m','7 m²'],['Perimeter of a square with side √7 m','4√7 m'],['(√6 + 2)(√6 − 2) = ?','6 − 4 = 2'],['A rectangle is (√3 + 1) by (√3 − 1). Its area?','3 − 1 = 2'],['Why does the carpet problem use conjugates?','The two sides are a + √b and a − √b: the product is a² − b']],
+  sort:{bins:['Area','Perimeter'],items:[['(√5 + 1)(√5 − 1)',0,'Length × width: area.'],['s²',0,'Side times side: area of a square.'],['2 (l + w)',1,'Add the sides, then double: perimeter.'],['4 × √5',1,'Four equal sides: perimeter.'],['√3 × √12',0,'Length × width: area.'],['2 (√2 + 3√2)',1,'Sum of the sides doubled: perimeter.']]},
+  narr:[[-1,"Two carpets, one rectangle and one square. Which is bigger? Radicals in measurements are everywhere."],
+   [0,"For a rectangle, area is length times width, and perimeter is two times length plus width. For a square of side s, area is s squared and perimeter is four s."],
+   [1,"Carpet one is root five plus one by root five minus one. Its area is root five plus one times root five minus one, which is five minus one, four square meters, thanks to conjugates. Its perimeter is four root five meters."],
+   [2,"Carpet two is a square of side root five. Its area is five square meters, so it is bigger than carpet one. But the perimeter is four root five meters, exactly the same."]],
+  q:{E:[{tpl:'A square has side √${r} m. Find its <b>area</b> in m².',v:{r:{pick:[2,3,5,6,7,10]}},a:'r',w:['2*r',['r*r','Area = side × side = (√${r})² = ${r}.'],'4*r'],h:['(√a)² = a']},{tpl:'A square has side √${r} m. Find its <b>perimeter</b>.',v:{r:{pick:[2,3,5,6,7]}},a:"'4√'+r",w:["'√'+(4*r)",["'2√'+r",'Perimeter = 4 × side (4 equal sides).'],"'4'+r"],h:['Perimeter of a square = 4 × side']}],H:[{tpl:'A rectangle measures (√${r} + ${a}) m by (√${r} − ${a}) m. Find its <b>area</b> in m².',v:{r:{pick:[5,6,7,10,11]},a:[1,3]},ok:'r>a*a',a:'r-a*a',w:['r+a*a',['2*a','The middle terms cancel: (√r + a)(√r − a) = r − a².'],'r*a'],h:['(x + y)(x − y) = x² − y²']},{tpl:'A rectangle measures (√${r} + ${a}) m by (√${r} − ${a}) m. Find its <b>perimeter</b>.',v:{r:{pick:[5,6,7,10,11]},a:[1,3]},ok:'r>a*a',a:"'4√'+r",w:["'2√'+r",["'4√'+r+' + '+(2*a)",'Add the two sides first: the a and −a cancel.'],"'√'+(4*r)"],h:['Perimeter = 2 × (length + width)','(√r + a) + (√r − a) = 2√r']}],X:[{tpl:'A square has area ${r} m². What is its <b>side</b>?',v:{r:{pick:[12,18,20,27,48,50,72]}},a:'sqF(r)[0]===1?"√"+r:rad(sqF(r)[0],sqF(r)[1])',w:['"√"+r',["rad(sqF(r)[0]*2,sqF(r)[1])",'Check: (side)² must equal the area.'],'sg(r/2)'],h:['side = √area, then simplify']},'conj']}}]},
+
+ {name:'Laws of square and cube roots',e:'∛',topics:[
+ {e:'×÷',t:'Multiplication and division laws',sub:'√a·√b = √ab · √a/√b = √(a/b)',key:'u1_4_1',
+  story:'🃏 <b>Mission:</b> two cards, two roots. Are <b>√2 × √8</b> and <b>4</b> the same number? The laws of roots tell you.',
+  cards:[
+   ['✖️','<b>Multiplication</b>: √a × √b = √(ab) (a, b ≥ 0). Example: √2 × √8 = √16 = <b>4</b>. For cube roots: ∛a × ∛b = ∛(ab) (any real a, b).'],
+   ['➗','<b>Division</b>: √a ÷ √b = √(a ÷ b) (a ≥ 0, b > 0). Example: √45 ÷ √5 = √9 = <b>3</b>. Cube roots: ∛a ÷ ∛b = ∛(a ÷ b), b ≠ 0.'],
+   ['⚠️','<b>Warning</b>: there is NO law for addition. <b>√a + √b ≠ √(a + b)</b>. Test it: √9 + √16 = 3 + 4 = 7, but √25 = 5.']],
+  tip:'Roots multiply and divide, but never add through the root sign',
+  chain:[['✖️','√a × √b = √ab'],['➗','√a ÷ √b = √(a÷b)'],['🚫','no law for +']],
+  flash:[['Simplify <b>√3 × √12</b>','√36 = 6'],['Simplify <b>√72 ÷ √2</b>','√36 = 6'],['Simplify <b>∛2 × ∛4</b>','∛8 = 2'],['Is <b>√9 + √16</b> equal to <b>√25</b>?','No: 3 + 4 = 7, but √25 = 5'],['What condition do we need for √a × √b = √(ab)?','a ≥ 0 and b ≥ 0']],
+  sort:{bins:['True law','False!'],items:[['√2 × √8 = √16',0,'Multiplication law.'],['√20 ÷ √5 = √4',0,'Division law.'],['∛2 × ∛4 = ∛8',0,'Cube-root multiplication law.'],['√9 + √16 = √25',1,'There is no addition law: 7 ≠ 5.'],['√25 − √9 = √16',1,'There is no subtraction law: 5 − 3 = 2, not 4.'],['√50 ÷ √2 = √48',1,'Division means ÷ under the root: √25 = 5.']]},
+  narr:[[-1,"Two cards, two roots. Are root two times root eight, and four, the same number? The laws of roots tell you."],
+   [0,"Multiplication law: root a times root b equals root of a times b, when a and b are not negative. Root two times root eight is root sixteen, which is four. For cube roots, the same law works for any real numbers."],
+   [1,"Division law: root a divided by root b equals the root of a divided by b. Root forty five divided by root five is root nine, which is three. Cube roots work the same way."],
+   [2,"Warning: there is no law for addition. Root a plus root b is not root of a plus b. Test it: root nine plus root sixteen is three plus four, which is seven, but root twenty five is only five."]],
+  q:{E:['rootMul','rootDiv'],H:['rootMul','rootDiv'],X:['rootMul','rootDiv','mulRad']}},
+ {e:'🧮',t:'Simplest form of a root',sub:'largest perfect square or cube factor',key:'u1_4_2',
+  story:'🧹 <b>Mission:</b> √72 looks heavy. Hidden inside is a perfect square. Pull it out!',
+  cards:[
+   ['🔍','Find the <b>largest perfect square factor</b> of the number: 32 = <b>16</b> × 2. Then √32 = √16 × √2 = <b>4√2</b>.'],
+   ['🧊','For cube roots use the largest perfect <b>cube</b> factor: 24 = <b>8</b> × 3, so ∛24 = ∛8 × ∛3 = <b>2∛3</b>.'],
+   ['🧠','Perfect squares: 4, 9, 16, 25, 36, 49 … Perfect cubes: 8, 27, 64, 125 … If you pick a smaller factor, you must simplify again: √72 = √4 × √18 = 2√18 = 2 × 3√2 = <b>6√2</b>.']],
+  tip:'Largest perfect square (or cube) factor first',
+  chain:[['🔍','find the biggest factor'],['✂️','split the root'],['🧹','take it out']],
+  flash:[['Simplify <b>√50</b>','5√2 (50 = 25 × 2)'],['Simplify <b>√48</b>','4√3 (48 = 16 × 3)'],['Simplify <b>∛54</b>','3∛2 (54 = 27 × 2)'],['What is the largest perfect square factor of 72?','36'],['Is <b>√15</b> in simplest form?','Yes: 15 has no perfect square factor (except 1)']],
+  sort:{bins:['Simplifies','Already simplest'],items:[['√12',0,'12 = 4 × 3, so √12 = 2√3.'],['√45',0,'45 = 9 × 5, so √45 = 3√5.'],['∛16',0,'16 = 8 × 2, so ∛16 = 2∛2.'],['√10',1,'10 = 2 × 5: no perfect square factor.'],['√21',1,'21 = 3 × 7: no perfect square factor.'],['∛9',1,'9 has no perfect cube factor except 1.']]},
+  lab:{type:'simplifyLab',n:3,name:'simp1'},
+  narr:[[-1,"Root seventy two looks heavy. Hidden inside is a perfect square. Let's pull it out."],
+   [0,"Find the largest perfect square factor of the number. Thirty two is sixteen times two. So root thirty two is root sixteen times root two, which is four root two."],
+   [1,"For cube roots, use the largest perfect cube factor. Twenty four is eight times three, so the cube root of twenty four is two times the cube root of three."],
+   [2,"Remember the perfect squares and perfect cubes. If you pick a smaller factor, you must simplify again. Root seventy two with four gives two root eighteen, and then six root two. The largest factor gets there in one step."]],
+  q:{E:['sqSimp','cbSimp'],H:['sqSimp','cbSimp'],X:['sqSimp','cbSimp','rootMul']}},
+ {e:'±',t:'Unlike radicals: simplify, then add',sub:'√8 + √18 = 5√2',key:'u1_4_3',
+  story:'🧩 <b>Mission:</b> √8 and √18 look unlike. But simplify first and a surprise appears: they are like radicals!',
+  cards:[
+   ['🪄','Simplify each root first: <b>√8 = 2√2</b> and <b>√18 = 3√2</b>. Now both are like radicals: √8 + √18 = 2√2 + 3√2 = <b>5√2</b>.'],
+   ['➖','Same idea for subtraction: √75 − √27 = 5√3 − 3√3 = <b>2√3</b>. And with cube roots: ∛16 + ∛54 = 2∛2 + 3∛2 = <b>5∛2</b>.'],
+   ['🛑','If after simplifying the radicands are still different, stop: <b>√2 + √3</b> stays as it is. Simplify only when it helps to find like radicals.']],
+  tip:'Simplify each root, then add the like radicals',
+  chain:[['🧹','simplify each root'],['🔍','like radicals now?'],['➕','add the coefficients']],
+  flash:[['Simplify <b>√8 + √18</b>','2√2 + 3√2 = 5√2'],['Simplify <b>√75 − √27</b>','5√3 − 3√3 = 2√3'],['Simplify <b>√12 + √27</b>','2√3 + 3√3 = 5√3'],['Can <b>√2 + √3</b> be combined after simplifying?','No: √2 and √3 are already simplest and unlike'],['What is the first step with unlike-looking radicals?','Simplify each root']],
+  sort:{bins:['Can be combined','Cannot be combined'],items:[['√8 + √18',0,'2√2 + 3√2: like after simplifying.'],['√12 + √27',0,'2√3 + 3√3: like after simplifying.'],['√50 − √2',0,'5√2 − √2: like after simplifying.'],['√2 + √3',1,'Different radicands, already simplest.'],['√5 + √7',1,'Different radicands, already simplest.'],['√6 + √10',1,'Different radicands, already simplest.']]},
+  narr:[[-1,"Root eight and root eighteen look unlike. But simplify first and a surprise appears: they are like radicals."],
+   [0,"Root eight is two root two, and root eighteen is three root two. Now they are like radicals. Root eight plus root eighteen is five root two."],
+   [1,"The same idea works for subtraction: root seventy five minus root twenty seven is five root three minus three root three, which is two root three. And with cube roots, the cube root of sixteen plus the cube root of fifty four is five cube root two."],
+   [2,"If after simplifying the radicands are still different, stop. Root two plus root three stays as it is. Simplify only when it helps you find like radicals."]],
+  q:{E:['radMix'],H:['radMix','sqSimp'],X:['radMix','mulRad']}},
+ {e:'🌱',t:'Real-life problems with roots',sub:'seedbed squares · fences',key:'u1_4_4',
+  story:'🌱 <b>Mission:</b> a school seedbed is made of two squares: one of area 48 m² and one of area 12 m². How long are their sides?',
+  cards:[
+   ['🟩','The <b>side of a square</b> = √area. First square: √48 = <b>4√3 m</b>. Second square: √12 = <b>2√3 m</b>. Both are like radicals, so we can add them.'],
+   ['🚧','Two squares next to each other: their sides along one line add up: 4√3 + 2√3 = <b>6√3 m</b>. The fence uses both outer sides, so we add like radicals.'],
+   ['📝','Method: (1) write the formula, (2) put in the radicals, (3) simplify each root, (4) combine the like radicals, (5) write the unit.']],
+  tip:'Simplify every root before you add the lengths',
+  chain:[['📝','formula'],['🧹','simplify roots'],['➕','add like radicals'],['📏','unit']],
+  flash:[['A square has area 50 m². Its side?','√50 = 5√2 m'],['A square has area 27 m². Its perimeter?','4 × 3√3 = 12√3 m'],['Sides 4√3 m and 2√3 m are put end to end. Total?','6√3 m'],['Why can we add 4√3 and 2√3?','They are like radicals'],['What is the last step of a word problem?','Write the unit (m, m²)']],
+  sort:{bins:['Add the sides','Multiply the sides'],items:[['Total length of two pieces end to end',0,'End to end means the lengths add.'],['Perimeter of a rectangle',0,'Perimeter adds the sides.'],['Fence around a garden',0,'A fence is a length: add.'],['Area of a rectangle',1,'Area = length × width.'],['Area of a square',1,'Area = side × side.'],['Area of a carpet',1,'Area is a product.']]},
+  narr:[[-1,"A school seedbed is made of two squares: one of area forty eight square meters, and one of area twelve. How long are their sides?"],
+   [0,"The side of a square is the square root of its area. The first side is root forty eight, which is four root three meters. The second is root twelve, which is two root three meters. Both are like radicals, so we can add them."],
+   [1,"Two squares next to each other: their sides along one line add up, four root three plus two root three, which is six root three meters."],
+   [2,"The method: write the formula, put in the radicals, simplify each root, combine the like radicals, and write the unit."]],
+  q:{E:[{tpl:'A square has area ${A} m². Find its <b>side</b>.',v:{k:[2,6],m:{pick:[2,3,5,6,7]}},pre:'var A=k*k*m',a:'rad(k,m)',w:["'√'+A",["rad(k*k,m)",'Side = √area, then simplify: √${A} = ${k}√${m}.'],'rad(m,k)'],h:['side = √area','Largest perfect square factor of ${A} is ${k*k}.']},'sqSimp'],H:[{tpl:'Two pieces of wood, <b>${j}√${m}</b> m and <b>${k}√${m}</b> m, are put end to end. What is the total length in m?',v:{j:[2,6],k:[2,6],m:{pick:[2,3,5,7]}},a:'rad(j+k,m)',w:["rad(j*k,m)",["rad(j+k,m*2)",'The radicand stays ${m}.'],"rad(j+k+1,m)"],h:['Like radicals: add the coefficients']},'radMix'],X:[{tpl:'Two squares have areas <b>${A}</b> m² and <b>${B}</b> m². What is the sum of their sides?',v:{k:[2,5],j:[2,5],m:{pick:[2,3,5]}},pre:'var A=k*k*m,B=j*j*m',ok:'k!==j',a:'rad(k+j,m)',w:["rad(k*j,m)",["'√'+(A+B)",'Never add under the root.'],"rad(k+j,m*2)"],h:['Each side = √area. Simplify, then add like radicals.']},'radMix','rootDiv']}}]},
+
+ {name:'Laws of exponents in real numbers',e:'xⁿ',topics:[
+ {e:'xⁿ',t:'Repeated multiplication and powers',sub:'base · exponent · power',key:'u1_5_1',
+  story:'📈 <b>Mission:</b> a plant doubles every day. After 5 days? Writing 2 × 2 × 2 × 2 × 2 is long. Powers make it short.',
+  cards:[
+   ['✖️','<b>Repeated multiplication</b> is written as a power: <b>aⁿ = a × a × … × a</b> (n times). <b>a</b> is the <b>base</b>, <b>n</b> is the <b>exponent</b>, and aⁿ is the <b>power</b>.'],
+   ['🌱','Example: 2⁵ = 2 × 2 × 2 × 2 × 2 = <b>32</b>. And 3⁴ = 3 × 3 × 3 × 3 = <b>81</b>. Careful: 2⁵ is <b>not</b> 2 × 5 = 10.'],
+   ['➖','<b>Negative base</b>: count the minus signs. (−2)² = (−2)(−2) = <b>4</b> (even exponent → positive). (−2)³ = <b>−8</b> (odd exponent → negative). Fractions: (2/3)² = <b>4/9</b>.']],
+  tip:'aⁿ means n copies of a, multiplied · even exponent → positive, odd exponent → keeps a negative base negative',
+  chain:[['🔢','base'],['🔼','exponent'],['✖️','multiply n copies']],
+  flash:[['What is the <b>base</b> and the <b>exponent</b> in 3⁴?','Base 3, exponent 4'],['Evaluate <b>2⁵</b>','32'],['Evaluate <b>(−2)³</b>','−8: odd exponent keeps the minus'],['Evaluate <b>(2/3)²</b>','4/9: square the top and the bottom'],['Is 2⁵ equal to 2 × 5?','No: 2⁵ = 32, but 2 × 5 = 10']],
+  sort:{bins:['Positive','Negative'],items:[['(−2)⁴',0,'Even exponent: the minus signs cancel in pairs.'],['(−3)²',0,'Even exponent: positive.'],['5³',0,'Positive base: positive.'],['(−2)³',1,'Odd exponent: negative.'],['(−1)⁵',1,'Odd exponent: negative.'],['(−4)³',1,'Odd exponent: negative.']]},
+  lab:{type:'expLab',n:3,name:'exp1'},
+  narr:[[-1,"A plant doubles every day. After five days? Writing two times two times two times two times two is long. Powers make it short."],
+   [0,"Repeated multiplication is written as a power. A to the n means a multiplied n times. A is the base, n is the exponent, and the whole thing is called the power."],
+   [1,"Two to the five is two times two, five times, which is thirty two. Careful: two to the five is not two times five."],
+   [2,"With a negative base, count the minus signs. Minus two squared is positive four. Minus two cubed is minus eight. An even exponent gives a positive result, and an odd exponent keeps the minus. For a fraction, raise the top and the bottom."]],
+  q:{E:['powEval'],H:['powEval'],X:['powEval','powMul']}},
+ {e:'⁰',t:'Zero and negative exponents',sub:'a⁰ = 1 · a⁻ⁿ = 1/aⁿ',key:'u1_5_2',
+  story:'🔬 <b>Mission:</b> what could 2⁰ or 2⁻³ mean? Follow the pattern and the answer appears.',
+  cards:[
+   ['🔍','Follow the pattern: 2³ = 8, 2² = 4, 2¹ = 2. Each time the exponent goes down by 1, the result is <b>divided by 2</b>. So 2⁰ = 2 ÷ 2 = <b>1</b>. In general <b>a⁰ = 1</b> for any a ≠ 0.'],
+   ['↩️','Keep dividing by 2: 2⁻¹ = 1/2, 2⁻² = 1/4, 2⁻³ = 1/8. So <b>a⁻ⁿ = 1/aⁿ</b> (a ≠ 0). A negative exponent means <b>the inverse</b>, not a negative number.'],
+   ['🔁','It works both ways: <b>1/aⁿ = a⁻ⁿ</b>. Examples: 5⁻² = 1/25 · (1/2)⁻³ = <b>2³ = 8</b> (flip the fraction, drop the minus).']],
+  tip:'a⁰ = 1 · a⁻ⁿ = 1/aⁿ · a negative exponent is never a negative number',
+  chain:[['0️⃣','a⁰ = 1'],['↩️','negative → inverse'],['🔁','flip and drop the minus']],
+  flash:[['Evaluate <b>7⁰</b>','1'],['Evaluate <b>2⁻³</b>','1/8'],['Write <b>1/5²</b> with a negative exponent','5⁻²'],['Evaluate <b>(1/2)⁻³</b>','8: flip the fraction, then cube'],['Is <b>3⁻²</b> negative?','No: 3⁻² = 1/9, positive']],
+  sort:{bins:['Equals 1','Between 0 and 1','Greater than 1'],items:[['5⁰',0,'Zero exponent: always 1.'],['(−3)⁰',0,'Zero exponent: 1, even with a negative base.'],['2⁻³',1,'1/8: a small positive number.'],['10⁻²',1,'1/100: a small positive number.'],['(1/2)⁻²',2,'(2/1)² = 4.'],['2⁴',2,'16.']]},
+  lab:{type:'expLab',n:3,name:'exp2'},
+  narr:[[-1,"What could two to the zero, or two to the minus three, mean? Follow the pattern and the answer appears."],
+   [0,"Two cubed is eight, two squared is four, two to the one is two. Each time the exponent goes down by one, we divide by two. So two to the zero is one. In general, a to the zero is one, for any a that is not zero."],
+   [1,"Keep dividing by two. Two to the minus one is one half, two to the minus two is one quarter, two to the minus three is one eighth. So a to the minus n is one over a to the n. A negative exponent means the inverse, not a negative number."],
+   [2,"It works both ways. One over a to the n is a to the minus n. Five to the minus two is one over twenty five. And one half to the minus three is two cubed, which is eight: flip the fraction and drop the minus."]],
+  q:{E:['negExp'],H:['negExp','powEval'],X:['negExp','powEval','powMul']}},
+ {e:'✖️',t:'Laws of exponents',sub:'product · quotient · power of a power',key:'u1_5_3',
+  story:'⚙️ <b>Mission:</b> three laws turn long expressions into short ones. Learn them once, use them everywhere.',
+  cards:[
+   ['➕','<b>Product</b>: same base → <b>add</b> the exponents: aᵐ × aⁿ = aᵐ⁺ⁿ. Example: 2³ × 2⁴ = <b>2⁷</b>. <b>Quotient</b>: same base → <b>subtract</b>: aᵐ ÷ aⁿ = aᵐ⁻ⁿ. Example: 5⁶ ÷ 5² = <b>5⁴</b>.'],
+   ['🔝','<b>Power of a power</b>: <b>multiply</b> the exponents: (aᵐ)ⁿ = aᵐⁿ. Example: (3²)³ = <b>3⁶</b>. Do not mix up: x² × x³ = x⁵ but (x²)³ = x⁶.'],
+   ['📦','<b>Power of a product</b>: (ab)ⁿ = aⁿ bⁿ, so (2x)³ = <b>8x³</b>. <b>Power of a quotient</b>: (a/b)ⁿ = aⁿ/bⁿ, so (x/3)² = <b>x²/9</b>. These laws need the <b>same base</b> (or the same exponent).']],
+  tip:'× same base → add · ÷ same base → subtract · power of a power → multiply',
+  chain:[['➕','× → add'],['➖','÷ → subtract'],['✖️','(power)ⁿ → multiply']],
+  flash:[['Simplify <b>x³ × x⁴</b>','x⁷: add the exponents'],['Simplify <b>x⁸ ÷ x³</b>','x⁵: subtract the exponents'],['Simplify <b>(x²)³</b>','x⁶: multiply the exponents'],['Simplify <b>(2x)³</b>','8x³: the exponent also applies to 2'],['Can we simplify <b>2³ × 3⁴</b> with the product law?','No: the bases are different']],
+  sort:{bins:['Add the exponents','Subtract the exponents','Multiply the exponents'],items:[['a⁵ × a²',0,'Product, same base: add.'],['x × x⁴',0,'x = x¹, so 1 + 4: add.'],['a⁷ ÷ a³',1,'Quotient, same base: subtract.'],['y⁹ ÷ y⁴',1,'Quotient: subtract.'],['(a³)⁴',2,'Power of a power: multiply.'],['(x²)⁵',2,'Power of a power: multiply.']]},
+  narr:[[-1,"Three laws turn long expressions into short ones. Learn them once, use them everywhere."],
+   [0,"Product law: with the same base, add the exponents. Two cubed times two to the four is two to the seven. Quotient law: with the same base, subtract the exponents. Five to the six divided by five squared is five to the four."],
+   [1,"Power of a power: multiply the exponents. Three squared, cubed, is three to the six. Do not mix them up: x squared times x cubed is x to the five, but x squared, cubed, is x to the six."],
+   [2,"Power of a product: two x, cubed, is eight x cubed, because the exponent also applies to the two. Power of a quotient: x over three, squared, is x squared over nine. These laws need the same base, or the same exponent."]],
+  q:{E:['powMul'],H:['powMul','powAlg'],X:['powAlg','powMul']}},
+ {e:'🧪',t:'Simplify expressions and solve problems',sub:'mixing the laws',key:'u1_5_4',
+  story:'🏁 <b>Mission:</b> real questions mix the laws. Follow a calm order and nothing can go wrong.',
+  cards:[
+   ['📋','<b>Order</b>: (1) brackets and powers of powers first, (2) then multiply / divide the same bases, (3) finish with zero and negative exponents. Example: (x²)³ × x⁻² = x⁶ × x⁻² = <b>x⁴</b>.'],
+   ['🧮','Numbers too: 2³ × 2⁻¹ = 2² = <b>4</b>. And (3²)⁻¹ = 3⁻² = <b>1/9</b>. And 5⁴ ÷ 5⁶ = 5⁻² = <b>1/25</b>.'],
+   ['🔬','<b>Real life</b>: bacteria triple every hour. Start with 5: after n hours there are 5 × 3ⁿ. After 4 hours: 5 × 3⁴ = 5 × 81 = <b>405</b>.']],
+  tip:'Powers of powers first, then same-base products and quotients, last the negative exponents',
+  chain:[['🥇','brackets and powers'],['🥈','same-base × ÷'],['🥉','zero / negative exponents']],
+  flash:[['Simplify <b>(x²)³ × x⁻²</b>','x⁶ × x⁻² = x⁴'],['Simplify <b>2³ × 2⁻¹</b>','2² = 4'],['Evaluate <b>5⁴ ÷ 5⁶</b>','5⁻² = 1/25'],['Bacteria triple every hour, start 5. After 3 hours?','5 × 3³ = 135'],['What do you do first in <b>(x⁴)² ÷ x³</b>?','The power of a power: x⁸ ÷ x³ = x⁵']],
+  sort:{bins:['Result is a whole number','Result is a fraction'],items:[['2⁵ ÷ 2²',0,'2³ = 8.'],['3² × 3⁰',0,'9 × 1 = 9.'],['(2²)³',0,'2⁶ = 64.'],['2² ÷ 2⁵',1,'2⁻³ = 1/8.'],['3⁻²',1,'1/9.'],['5³ × 5⁻⁵',1,'5⁻² = 1/25.']]},
+  narr:[[-1,"Real questions mix the laws. Follow a calm order and nothing can go wrong."],
+   [0,"First brackets and powers of powers. Then multiply or divide the same bases. Finish with zero and negative exponents. Example: x squared, cubed, times x to the minus two, is x to the six times x to the minus two, which is x to the four."],
+   [1,"It works with numbers too. Two cubed times two to the minus one is two squared, which is four. Three squared, to the minus one, is three to the minus two, which is one ninth. And five to the four divided by five to the six is one over twenty five."],
+   [2,"In real life: bacteria triple every hour. Start with five, and after n hours there are five times three to the n. After four hours: five times eighty one, which is four hundred and five."]],
+  q:{E:['powAlg','powMul'],H:['powAlg','negExp','powEval'],X:['powAlg','negExp',{tpl:'Bacteria triple every hour. You start with <b>${s}</b>. How many are there after <b>${h}</b> hours?',v:{s:[2,6],h:[2,4]},a:'s*3**h',w:['s*3*h',["(s*3)**h",'Triple each hour: start × 3ʰ, not (start × 3)ʰ.'],'s+3**h'],h:['After h hours: start × 3ʰ','3^${h} = ${3**h}']}]}}]},
+
  later:[
  {unit:'Unit 2 · Algebra',pal:['#9333ea','#6b21a8','#f3e8ff'],list:[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of two squares · perfect square'],['a³±b³','Continue factorizing special cases','sum and difference of two cubes'],['( )( )','Factorizing by grouping','group, then take out']]},
  {unit:'Unit 3 · Geometry',pal:['#16a34a','#166534','#dcfce7'],list:[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles'],['🔻','Continue the isosceles triangle','bisector · symmetry'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°']]},
@@ -451,7 +700,7 @@ function learnInit(){
 }
 const NM=g=>g.map(i=>FL[i].num).join(', '),SRT=[...GR];
 const LESSON={ui:'en',child:'Champ',key:SPEC.key,flowNav:true,backT:'🗺️ Back to the map',title:SPEC.title,
- mX:'Finish the guessing game, every topic and every lab',labs:['pre',...TOPICS.map(x=>'L'+x.idx),...[...new Set(TOPICS.filter(x=>x.T.lab).map(x=>x.T.lab.name||({numLine:'line',intervalLab:'iv',intervalOpsLab:'ops'})[x.T.lab.type]))]],
+ mX:'Finish the guessing game, every topic and every lab',labs:['pre',...TOPICS.map(x=>'L'+x.idx),...[...new Set(TOPICS.filter(x=>x.T.lab).map(x=>x.T.lab.name||({numLine:'line',intervalLab:'iv',intervalOpsLab:'ops',simplifyLab:'simp',expLab:'exp'})[x.T.lab.type]))]],
  stkHint:Object.assign({},...GR.map((g,i)=>({['abc'[i]+'E']:'Finish Easy in topics '+NM(g),['abc'[i]+'H']:'Finish Medium in topics '+NM(g)})),{cE:'Finish Hard in every topic',cH:'Coming with the next unit'}),
  tabs:['🗺️ Lessons',...[0,1,2].map(i=>(SPEC.practice||[])[i]?SPEC.practice[i].short:'Practice '+(i+1))],
  secs:[0,1,2].map(i=>(SPEC.practice||[])[i]||{h:'Practice '+(i+1),short:'Practice '+(i+1),intro:'More questions from topics '+(GR[i]?NM(GR[i]):'')}),
@@ -468,3 +717,15 @@ FLT.u1_2_1=null;
 FLT.u1_2_2=null;
 FLT.u1_2_3=null;
 FLT.u1_2_4=null;
+FLT.u1_3_1=null;
+FLT.u1_3_2=null;
+FLT.u1_3_3=null;
+FLT.u1_3_4=null;
+FLT.u1_4_1=null;
+FLT.u1_4_2=null;
+FLT.u1_4_3=null;
+FLT.u1_4_4=null;
+FLT.u1_5_1=null;
+FLT.u1_5_2=null;
+FLT.u1_5_3=null;
+FLT.u1_5_4=null;
