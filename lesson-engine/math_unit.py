@@ -24,7 +24,7 @@ if voice and need:
     for k in need:
         if os.path.exists(f'{vd}/{k}.mp3'):os.remove(f'{vd}/{k}.mp3')
     json.dump({k:txt[k] for k in need},open('/tmp/_tts_in.json','w'),ensure_ascii=False)
-    r=run(['python3','-I','tts.py','/tmp/_tts_in.json',vd],{'TTS_ENGINE':'gemini'})
+    r=run(['python3','-I','tts.py','/tmp/_tts_in.json',vd],{'TTS_ENGINE':os.environ.get('MATH_TTS','gemini'),'EDGE_VOICE':'en-US-AriaNeural'})
     done=[k for k in need if os.path.exists(f'{vd}/{k}.mp3')]
     for k in done:H[k]=sha(txt[k])
     json.dump(H,open(vd+'/texts.json','w'),indent=0)

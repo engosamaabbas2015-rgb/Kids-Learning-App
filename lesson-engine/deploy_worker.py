@@ -1,5 +1,5 @@
 #!/usr/bin/env python3 -I
-"""python3 -I deploy_worker.py WORKER_NAME SITE_DIR              open site (free demos): serves every .html in SITE_DIR
+"""python3 -I deploy_worker.py WORKER_NAME SITE_DIR              open site (free demos; add --kv-audio when the clips make it bigger than 3 MB): serves every .html in SITE_DIR
 python3 -I deploy_worker.py WORKER_NAME SITE_DIR --auth       paid course: same files behind our phone + code login (auth_worker.js)
 python3 -I deploy_worker.py --admin                           students admin page (admin_worker.js), phone + admin code login
 Course and admin settings: auth.json (WORKER_NAME = course id there). The KV namespace is created on first use and saved in auth.json.
@@ -46,8 +46,21 @@ else:
         js='const F='+json.dumps(files,ensure_ascii=False)+';\nconst CONF='+json.dumps(conf,ensure_ascii=False)+';\n'+open(os.path.join(D,'auth_worker.js'),encoding='utf8').read()
         bindings=[{'type':'kv_namespace','name':'DB','namespace_id':kv_id()}]
     else:
+        if '--kv-audio' in flags:   # open site whose audio is too big for the script (Workers free = 3 MB): clips go to KV, served publicly at /a/<hash>.mp3
+            have={k['name'] for k in call('GET',f"/storage/kv/namespaces/{kv_id()}/keys?prefix=asset:&limit=1000")};up=0
+            def swap2(m):
+                global up
+                data=base64.b64decode(m.group(1));h=hashlib.sha256(data).hexdigest()[:32]
+                if 'asset:'+h not in have:
+                    call('PUT',f"/storage/kv/namespaces/{kv_id()}/values/"+urllib.parse.quote('asset:'+h,safe=''),data,'application/octet-stream',timeout=120);have.add('asset:'+h);up+=1
+                return '/a/'+h+'.mp3'
+            files={f:re.sub(r'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)',swap2,t) for f,t in files.items()}
+            print('audio clips in KV:',len(have),'(uploaded now:',up,')')
+            bindings=[{'type':'kv_namespace','name':'DB','namespace_id':kv_id()}]
         js='const F='+json.dumps(files,ensure_ascii=False)+''';
-export default{async fetch(req){const u=new URL(req.url);let p=decodeURIComponent(u.pathname.slice(1))||'index.html';
+export default{async fetch(req,env){const u=new URL(req.url);
+ if(u.pathname.startsWith('/a/')&&env&&env.DB){const d=await env.DB.get('asset:'+u.pathname.slice(3,-4),'arrayBuffer');if(!d)return new Response('Not found',{status:404});return new Response(d,{headers:{'content-type':'audio/mpeg','cache-control':'public, max-age=86400'}});}
+ let p=decodeURIComponent(u.pathname.slice(1))||'index.html';
  if(!(p in F)&&(p+'.html') in F)p+='.html';
  if(!(p in F))return new Response('Not found',{status:404});
  return new Response(F[p],{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff'}});}};'''

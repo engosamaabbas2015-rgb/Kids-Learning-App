@@ -6,6 +6,7 @@ Reply to Osama in short Egyptian Arabic. All game code lives in `lesson-engine/`
 **Gemini only** (`TTS_ENGINE=gemini`, voice Laomedeia). Arabic narration is written in **Egyptian dialect**. Never Edge, never ElevenLabs, never convert a script to MSA.
 If Gemini returns 429 (daily quota), stop, keep the finished clips, tell Osama, and rerun the same command later (or schedule a reminder). Never fall back to another engine. One engine per lesson; engines.json must be all 'gemini'.
 (Older notes in git history say "Edge only": that decision is cancelled.)
+**Exception (Osama, 2026-12-17): Math Grade 8 course (English narration) may use Edge** (`TTS_ENGINE=edge EDGE_VOICE=en-US-AriaNeural`; `MATH_TTS=edge python3 -I math_unit.py u1`). Unit 1 is mixed on purpose (first clips Gemini, rest Edge): do not redo. Other Math units are built only when someone asks, with Edge. ElevenLabs stays banned. Unit 1 is the free trial: `math8-tagroba.fahem.workers.dev` (open, `deploy_worker.py math8-tagroba <dir with index.html built WITHOUT --course> --kv-audio`).
 
 ## Two kinds of work
 1. **Personal lesson for one child**: `lesson_<child>.js`, normal build. If Osama did not name the child, ASK in one question (the same subject can belong to several children):
