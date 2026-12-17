@@ -19,6 +19,8 @@ const flEq=(a,b)=>a===b||(a.length>2&&b.length>2&&(a==='و'+b||b==='و'+a||a==='
 function lessonFlow(cfg){
   const root=$(cfg.root),LS=cfg.lessons,NQ=cfg.n||5,STEPS=cfg.steps||['explain','hear','boxes','quiz'],LAST=STEPS.length-1;
   if(!$('flCss')){const st=document.createElement('style');st.id='flCss';st.textContent=FLOW_CSS;document.head.appendChild(st);}
+  document.documentElement.classList.add('fl-on');
+  if(cfg.theme!=='teen'&&!$('flKid')){const st=document.createElement('style');st.id='flKid';st.textContent=FLOW_KID;document.head.appendChild(st);}
   if(cfg.theme==='teen'&&!$('flTeen')){const st=document.createElement('style');st.id='flTeen';st.textContent=FLOW_TEEN;document.head.appendChild(st);document.documentElement.classList.add('fl-teen');
     document.documentElement.style.setProperty('--font',"'IBM Plex Sans Arabic'");const fl=$('fontlink');if(fl)fl.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';}
   const T=Object.assign({guessT:'🔮 Guess first!',guessP:'No hearts, no stress. Just guess!',toMap:'🗺️ Open the map',mapT:'🗺️ Your lesson map',
@@ -90,8 +92,8 @@ function lessonFlow(cfg){
       <path class="fl-ln ${F.pre?'ok':'cur'}" d="M${CX},${CY} L${CX},44" stroke="#a855f7"/><path class="fl-ln ${nd===LS.length?'ok':'lock'}" d="M${CX},${CY} L${CX},400" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}"/>
       <g class="fl-ctr"><circle cx="${CX}" cy="${CY}" r="46" fill="url(#flcg)" stroke="#fff" stroke-width="4"/><text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="24">${M.center.e}</text>
        <text x="${CX}" y="${CY+12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l1}</text><text x="${CX}" y="${CY+27}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${M.center.l2}</text></g>
-      <g class="fl-mn ${F.pre?'ok':'cur'}" id="flGuess" tabindex="0" role="button" aria-label="${T.guessT}"><circle cx="${CX}" cy="32" r="26" fill="#f3e8ff" stroke="#a855f7" stroke-width="4"/><text x="${CX}" y="41" text-anchor="middle" font-size="24">${F.pre?'✅':'🔮'}</text></g>
-      <g class="fl-mn ${nd===LS.length?'ok cur':'lock'}" id="flFinal" tabindex="0" role="button" aria-label="${T.final}"><circle cx="${CX}" cy="410" r="24" fill="#fef3c7" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}" stroke-width="4"/><text x="${CX}" y="419" text-anchor="middle" font-size="22">🏆</text></g>
+      <g class="fl-mn ${F.pre?'ok':'cur'}" id="flGuess" tabindex="0" role="button" aria-label="${T.guessT}"><circle cx="${CX}" cy="32" r="34" fill="transparent"/><circle cx="${CX}" cy="32" r="26" fill="#f3e8ff" stroke="#a855f7" stroke-width="4"/><text x="${CX}" y="41" text-anchor="middle" font-size="24">${F.pre?'✅':'🔮'}</text></g>
+      <g class="fl-mn ${nd===LS.length?'ok cur':'lock'}" id="flFinal" tabindex="0" role="button" aria-label="${T.final}"><circle cx="${CX}" cy="410" r="34" fill="transparent"/><circle cx="${CX}" cy="410" r="24" fill="#fef3c7" stroke="${nd===LS.length?'#f59e0b':'#cbd5e1'}" stroke-width="4"/><text x="${CX}" y="419" text-anchor="middle" font-size="22">🏆</text></g>
       ${LS.map((L,i)=>{const s=st(i),tl=wrap(L.t),bx=L.x-64,by=L.y-40;
         const bxc=L.x>CX?bx+112:bx+16,badge=`<circle cx="${bxc}" cy="${by+16}" r="12" fill="${s==='lock'?'#94a3b8':L.c}" stroke="#fff" stroke-width="2.5"/><text x="${bxc}" y="${by+21}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${ar(i+1)}</text>`;
         const sub=s==='ok'?(stars(i)||'✅'):s==='cur'?T.start:s==='lock'?'🔒':'';
@@ -368,6 +370,28 @@ const FLOW_CSS=`
 html.dk .fl-cmp>b{color:#a5b4fc}html.dk .fl-face small{color:#94a3b8}html.dk .fl-face{background:#111827;border-color:var(--bc);color:#e5e7eb}html.dk .fl-fcq,html.dk .fl-fcn{color:#94a3b8}html.dk .fl-gap{background:#312e81;color:#c7d2fe}
 @media (prefers-reduced-motion:reduce){.fl-fcin{transition:none}.fl-fc.fl-in{animation:none}}
 @media (prefers-reduced-motion:reduce){.fl-mn.cur,.fl-ln.cur,.fl-st.cur .fl-node,.fl-owl,.fl-banner{animation:none}}
+/* UI audit fixes (Dec 2026): contrast, readable locked steps, tap targets, compact header */
+.big.g{background:#15803d;box-shadow:0 4px 0 #14532d}.fl-stars em{background:#15803d}
+.fl-steps button:disabled{opacity:1;color:#475569;background:#f1f5f9;border-style:dashed}
+html.dk .fl-steps button:disabled{background:#1f2937;color:#94a3b8;border-color:#475569}
+html.dk .prog{color:#f59e0b}
+html.fl-on header{padding:8px 12px}
+html.fl-on h1{font-size:19px;line-height:1.5}
+html.fl-on .hud{gap:6px;margin-top:4px}
+html.fl-on .hud .pill{min-height:44px;display:inline-flex;align-items:center;padding:0 10px;font-size:15px}
+html.fl-on #thm{min-height:44px}
+.fl-back{min-height:44px}
+
+`;
+
+const FLOW_KID=`
+/* primary tier (age-tiers skill): bigger text and targets for G1-G6 */
+html.fl-on .fl-steps button{font-size:15px;min-height:52px}
+html.fl-on .hud .pill,html.fl-on #thm,html.fl-on .fl-back{min-height:48px}
+html.fl-on .fl-back{font-size:16px}
+html.fl-on .leaf,html.fl-on .fl-card,html.fl-on .story{font-size:18px}
+html.fl-on .fl-hint{font-size:16px}
+html.fl-on .play{min-height:48px}html.fl-on .fl-lab{min-height:48px}
 `;
 
 const FLOW_TEEN=`
@@ -385,7 +409,8 @@ html.fl-teen .bubble{border-width:1px;border-radius:12px}
 html.fl-teen .opts button,html.fl-teen .lv button{border-width:1px;border-radius:10px;font-weight:600}
 html.fl-teen .qbox{border-radius:12px}
 html.fl-teen .leaf{border-radius:8px;font-size:16px}
-html.fl-teen .story{background:#1c2541;border-radius:10px}
+html.fl-teen .story{background:#1c2541;border-radius:10px;font-weight:400}
+html.fl-teen .tip{font-weight:500}html.fl-teen h2{font-size:22px}
 html.fl-teen .fl-card{border:1px solid #e2e8f0;border-radius:14px}
 html.fl-teen .fl-mind{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
 html.fl-teen .fl-mind .fl-mhead{color:#1c2541;font-size:17px}
