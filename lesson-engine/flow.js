@@ -164,6 +164,8 @@ function lessonFlow(cfg){
         if(prev&&!k.classList.contains('w')&&!prev.el.classList.contains('w')){const r=document.createRange();r.setStartAfter(ks[i-1]);r.setEndBefore(k);glued=r.toString()==='';}
         if(glued){prev.g.push(k);prev._t=[nz(prev.g.map(x=>x.textContent).join(''))];}else U.push({el:k,g:[k],_t:k._t});});
       el._k=U;el._bd=[...el.querySelectorAll('.bd')];});
+    // L.play (opt-in): an explorable drawing (drag / tap, no right or wrong) placed after the last explanation card; added after the read-along split so its text is untouched
+    if(L.play){const d=document.createElement('div');d.className='fl-play';const ls=$('flBody').querySelectorAll('.leaf');(ls[ls.length-1]||$('flBody').querySelector('.fl-next')).after(d);L.play(d);}
     // which written word lights up when: script words of a segment, in order, matched to the words of that card
     const lights=[];
     TM.s.forEach(([p,t0],si)=>{const el=parts[p];if(!el)return;

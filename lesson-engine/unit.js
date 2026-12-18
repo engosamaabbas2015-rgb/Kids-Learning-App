@@ -30,8 +30,10 @@ SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.leng
  Ls.topics.forEach((T,ti)=>{const lab=T.lab,idx=TOPICS.length;
   const o=Object.assign({unit:SPEC.unit,grp,num:UAR?ar(li+1)+'.'+ar(ti+1):(li+1)+'.'+(ti+1),c:p[0],d:p[1],l:p[2]},T,{say:{key:T.key}});
   o.q={E:T.q.E.map(toGen),H:T.q.H.map(toGen),X:T.q.X.map(toGen)};
+  if(T.life)o.cards=[...T.cards,[T.life[0],`<span class="lifeT">${UAR?'🌍 في حياتك':'🌍 In your life'}</span> `+T.life[1]]];   // real-life example card, narrated as card index cards.length
+  if(T.play){const f=LAB[T.play.type];if(!f)throw new Error('unknown play '+T.play.type);o.play=box=>f(box,T.play);}
   if(lab){const f=LAB[lab.type];if(!f)throw new Error('unknown lab '+lab.type);o.extra=box=>f(box,lab);}
-  delete o.lab;delete o.narr;TOPICS.push({T,idx,li});FL.push(o);});});
+  delete o.lab;delete o.narr;delete o.life;TOPICS.push({T,idx,li});FL.push(o);});});
 (SPEC.later||[]).forEach(U=>U.list.forEach((x,k)=>FL.push({unit:U.unit,grp:(UAR?'الدرس '+ar(k+1):'Lesson '+(k+1))+' · '+x[1],e:x[0],t:x[1],sub:x[2]||'',c:U.pal[0],d:U.pal[1],l:U.pal[2],num:String(k+1),locked:LOCKED(x[1])})));
 const BUILT=TOPICS.length,G=Math.ceil(BUILT/3),GR=[0,1,2].map(g=>TOPICS.slice(g*G,g*G+G).map(x=>x.idx)).filter(a=>a.length);
 
@@ -39,6 +41,11 @@ const LEARN=`<style>
 .story{border-radius:12px;padding:8px;margin:4px 0}html.fl-teen #flow .story{background:#f0fdfa;color:#134e4a;border-left:5px solid #0d9488}html.dk.fl-teen #flow .story{background:#134e4a;color:#ccfbf1}
 .leaf{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:8px 10px;margin:6px 0;border-left:5px solid var(--bc)}.leaf .ic{font-size:22px;line-height:1.2}
 .tip{font-size:15px;margin-top:6px;font-weight:700}
+html.fl-teen #flow .leaf:has(.lifeT){background:#fffbeb;border-left-color:#d97706}html.dk.fl-teen #flow .leaf:has(.lifeT){background:#3b2a0a}
+.lifeT{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.02em;color:#92400e;background:#fde68a;border-radius:999px;padding:1px 10px;margin-bottom:4px}html.dk .lifeT{color:#fde68a;background:#78350f}
+.fl-play{margin:12px 0;border:2px solid #99f6e4;border-radius:14px;padding:10px}.fl-play h3{margin:0 0 4px}.fl-play .pv{font-size:17px;line-height:1.6;margin:6px 0}
+.fl-play svg{width:100%;max-width:460px;display:block;margin:4px auto;touch-action:pan-y;user-select:none;color:#1e293b;cursor:grab}html.dk .fl-play svg{color:#e2e8f0}
+.fl-play .hd{cursor:grab}.fl-play .ilb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fl-play .ilb .big{min-height:44px}.fl-play .ilb .big.on{outline:3px solid #f59e0b}
 .nl{margin-top:14px;border-top:2px dashed #99f6e4;padding-top:10px}.nlsvg{width:100%;max-width:420px;display:block;margin:6px auto;color:#1e293b}html.dk .nlsvg{color:#e2e8f0}
 .nl input[type=range]{width:100%;height:44px;accent-color:#0d9488}.nlv{margin:4px 0 8px}.ilb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ilb .big{min-height:44px}.ilr{display:block;margin:6px 0}
 </style>

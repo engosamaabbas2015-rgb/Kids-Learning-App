@@ -270,6 +270,52 @@ Object.assign(LAB,{
    up();};
   draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const t=T[k];S.lo=t[0]===-Infinity?0:t[0];S.hi=t[1]===Infinity?0:t[1];S.lc=t[2];S.hc=t[3];S.il=t[0]===-Infinity?1:0;S.ih=t[1]===Infinity?1:0;$('ilC').click();if(k<T.length-1)$('ilNx').click();}};
  },
+ // ivPlay: explorable number line for the explanation step (L.play). No right or wrong: drag the dots, tap a dot to fill or empty it,
+ // and the notation, the set and a real-life sentence update live. cfg={type:'ivPlay',mode:'one'|'ray'|'ops'|'diff',lo,hi,step,lab,unit,X:[lo,hi,lc,hc],Y?,t? (test point),title,say(S)->html}
+ ivPlay(box,cfg){
+  const lo=cfg.lo,hi=cfg.hi,st=cfg.step||1,lab=cfg.lab||st*2,W=340,M=26,px=v=>M+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-2*M);
+  const snap=x=>Math.min(hi,Math.max(lo,Math.round((lo+(x-M)/(W-2*M)*(hi-lo))/st)*st)),nf=v=>IV.num(Math.round(v*1000)/1000);
+  const S={X:cfg.X.slice(),Y:cfg.Y?cfg.Y.slice():null,t:cfg.t,op:cfg.mode==='diff'?'d':cfg.mode==='ops'?'n':null};
+  const two=!!S.Y,OPN={n:'X ∩ Y',u:'X ∪ Y',d:'X − Y',e:'Y − X',c:'X′'},OPS=cfg.mode==='diff'?['d','e','c']:['n','u'];
+  const res=()=>S.op==='n'?IV.inter([S.X],[S.Y]):S.op==='u'?IV.union([S.X],[S.Y]):S.op==='d'?IV.diff([S.X],[S.Y]):S.op==='e'?IV.diff([S.Y],[S.X]):S.op==='c'?IV.comp([S.X]):[S.X];
+  const rowY=r=>40+r*62,C=['#0d9488','#7c3aed','#d97706'],H=two?rowY(2)+40:rowY(0)+(S.t!==undefined?70:40);
+  const axis=y=>`<line x1="6" y1="${y}" x2="${W-6}" y2="${y}" stroke="currentColor" stroke-width="2"/>`+[...Array(Math.round((hi-lo)/st)+1)].map((_,k)=>{const v=lo+k*st,x=px(v),big=Math.abs(Math.round(v/lab)*lab-v)<1e-9;
+    return `<line x1="${x}" y1="${y-(big?6:3)}" x2="${x}" y2="${y+(big?6:3)}" stroke="currentColor"/>`+(big?`<text x="${x}" y="${y+22}" text-anchor="middle" font-size="12" fill="currentColor">${nf(v)}</text>`:'');}).join('');
+  const seg=(y,x,c,h,r)=>{const a=x[0]===-Infinity?6:px(x[0]),b=x[1]===Infinity?W-6:px(x[1]);
+    return `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${c}" stroke-width="8"/>`
+     +(x[0]===-Infinity?`<path d="M10 ${y} l11 -8 v16z" fill="${c}"/>`:`<circle ${h?`class="hd" data-r="${r}" data-e="0"`:''} cx="${a}" cy="${y}" r="${h?10:8}" fill="${x[2]?c:'#fff'}" stroke="${c}" stroke-width="3"/>`)
+     +(x[1]===Infinity?`<path d="M${W-10} ${y} l-11 -8 v16z" fill="${c}"/>`:`<circle ${h?`class="hd" data-r="${r}" data-e="1"`:''} cx="${b}" cy="${y}" r="${h?10:8}" fill="${x[3]?c:'#fff'}" stroke="${c}" stroke-width="3"/>`);};
+  const ends=x=>[x[0],x[1]];
+  box.innerHTML=`<h3>${cfg.title||'🎮 Play with it'}</h3><p style="margin:0">${cfg.how||'Drag a dot along the line. Tap a dot to fill it (included) or empty it (not included).'}</p>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="interactive number line"></svg><div class="ilb" id="pvB"></div><div class="pv" id="pvV" aria-live="polite"></div>`;
+  const svg=box.querySelector('svg'),B=box.querySelector('#pvB'),V=box.querySelector('#pvV');
+  function draw(){let h='';
+   if(two){h+=axis(rowY(0))+seg(rowY(0),S.X,C[0],1,0)+`<text x="6" y="${rowY(0)-16}" font-size="14" font-weight="700" fill="${C[0]}">${cfg.xn||'X'}</text>`;
+    h+=axis(rowY(1))+seg(rowY(1),S.Y,C[1],1,1)+`<text x="6" y="${rowY(1)-16}" font-size="14" font-weight="700" fill="${C[1]}">${cfg.yn||'Y'}</text>`;
+    h+=axis(rowY(2))+res().map(x=>seg(rowY(2),x,C[2],0)).join('')+`<text x="6" y="${rowY(2)-16}" font-size="14" font-weight="700" fill="${C[2]}">${OPN[S.op]}</text>`;}
+   else{h+=axis(rowY(0))+seg(rowY(0),S.X,C[0],1,0);
+    if(S.t!==undefined){const x=px(S.t),y=rowY(0)+34,inn=IV.inter([S.X],[[S.t,S.t,1,1]]).length>0;
+     h+=`<g class="hd" data-r="t"><rect x="${x-22}" y="${y-4}" width="44" height="30" fill="transparent"/><path d="M${x} ${y-12} l-9 14 h18z" fill="${inn?'#16a34a':'#dc2626'}"/><text x="${x}" y="${y+20}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${nf(S.t)}</text></g>`;}}
+   svg.innerHTML=h;
+   V.innerHTML=cfg.say?cfg.say(S,res(),{op:OPN[S.op],fmt:IV.fmt,setb:IV.setb,num:nf,has:(a,v)=>IV.inter(a,[[v,v,1,1]]).length>0}):'';
+   B.innerHTML=(cfg.mode==='ray'?`<button class="big" data-b="dir">${S.X[1]===Infinity?'➡️ goes right to ∞':'⬅️ goes left to −∞'} (tap to flip)</button>`:'')
+    +(two?OPS.map(k=>`<button class="big${S.op===k?' on':''}" data-b="op" data-o="${k}">${OPN[k]}</button>`).join(''):'');
+   B.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(b.dataset.b==='dir'){const a=S.X[1]===Infinity?S.X[0]:S.X[1],c=S.X[1]===Infinity?S.X[2]:S.X[3];S.X=S.X[1]===Infinity?[-Infinity,a,0,c]:[a,Infinity,c,0];}else S.op=b.dataset.o;draw();});}
+  // dragging: the nearest handle (dot or test triangle) to the finger, so small dots are easy to grab on a phone
+  let drag=null,moved=false;
+  const pt=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
+  svg.addEventListener('pointerdown',e=>{const p=pt(e);let best=null,bd=1e9;
+   svg.querySelectorAll('.hd').forEach(h=>{const r=h.dataset.r,cx=r==='t'?px(S.t):+h.getAttribute('cx'),cy=r==='t'?rowY(0)+34:+h.getAttribute('cy'),d=Math.hypot(cx-p.x,(cy-p.y)*1.4);if(d<bd){bd=d;best={r,e:+h.dataset.e};}});
+   if(!best||bd>44)return;drag=best;moved=false;svg.setPointerCapture(e.pointerId);e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const v=snap(pt(e).x);
+   if(drag.r==='t'){if(v!==S.t){S.t=v;moved=true;draw();}return;}
+   const I=drag.r==='0'?S.X:S.Y,o=I[1-drag.e];let v2=v;if(o!==Infinity&&o!==-Infinity)v2=drag.e===0?Math.min(v,o-st):Math.max(v,o+st);
+   if(I[drag.e]!==v2){I[drag.e]=v2;moved=true;draw();}});
+  const up=()=>{if(drag&&!moved&&drag.r!=='t'){const I=drag.r==='0'?S.X:S.Y;I[2+drag.e]=1-I[2+drag.e];draw();}drag=null;};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null;});
+  draw();
+  box.__set=(k,v)=>{Object.assign(S,{[k]:v});draw();return V.textContent;};   // tests: set state directly and read the sentence
+ },
  intervalOpsLab(box,cfg){
   let X,Y,seen;const names={u:'X ∪ Y',n:'X ∩ Y',d:'X − Y',e:'Y − X',c:'X′'};
   const f={u:()=>IV.union(X,Y),n:()=>IV.inter(X,Y),d:()=>IV.diff(X,Y),e:()=>IV.diff(Y,X),c:()=>IV.comp(X)};
