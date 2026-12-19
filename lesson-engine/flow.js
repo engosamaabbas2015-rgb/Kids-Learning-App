@@ -324,9 +324,9 @@ function lessonFlow(cfg){
     if(hd&&!$('homeBtn')){const a=document.createElement('a');a.id='homeBtn';a.className='pill';a.href='#';a.dataset.single='1';a.textContent=U.dir=='rtl'?'🏠 الرئيسية':'🏠 Home';hd.appendChild(a);}
     const hdr=document.querySelector('header'),setH=()=>document.documentElement.style.setProperty('--flHdr',(hdr?hdr.offsetHeight:0)+'px');setH();addEventListener('resize',setH);if(hdr&&window.ResizeObserver)new ResizeObserver(setH).observe(hdr);}
   // header 🏠 Home: inside a lesson step, the sticker book or the challenge it goes back to this lesson's map first;
-  // only from the map itself (or the opening guess) does it leave for the course page (index.html)
+  // only from the map itself does it leave for the course page (index.html); from the opening guess it opens the map
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#homeBtn');if(!a)return;
-    const sec=$(cfg.root).closest('section'),onMap=(!sec||sec.classList.contains('on'))&&root.querySelector('.fl-map,.fl-mind,#flPre');
+    const sec=$(cfg.root).closest('section'),onMap=(!sec||sec.classList.contains('on'))&&root.querySelector('.fl-map,.fl-mind');   // from the guess too, Home opens the map (Osama, Dec 19)
     if(onMap){if(a.dataset.single){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}return;}e.preventDefault();if(sec&&typeof showSec==='function')showSec(sec.id);map();top();},true);
   window.__flow={guess,map,lesson,finish,F,LS};   // test hook
   // a reload (page refreshed, app reopened, preview updated) goes back to the lesson step the student was on, not to the map
