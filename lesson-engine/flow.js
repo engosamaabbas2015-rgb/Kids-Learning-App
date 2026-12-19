@@ -276,7 +276,7 @@ function lessonFlow(cfg){
     $('flNext').onclick=()=>go(nextOf('boxes'));
   }
 
-  // 3d) questions Easy → Medium → Hard (no hearts lost; first-try answers give stars)
+  // 3d) questions Easy → Medium → Hard (every wrong answer loses a heart: Osama 2026-12-19; first-try answers give stars)
   function quiz(L){
     let lv=(F.lv&&F.lv[LI])||0;
     function level(){
@@ -300,7 +300,7 @@ function lessonFlow(cfg){
         box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done||b.classList.contains('wrong'))return;const f=box.querySelector('.fb');
           if(b.innerHTML===q.ans){done=true;b.classList.add('right');if(!tries){first++;onCorrect();}
             f.className='fb good';f.innerHTML=T.right+`<div style="margin-top:8px"><button class="big g">${T.next}</button></div>`;f.querySelector('button').onclick=()=>{i++;draw();};}
-          else{tries++;S.streak=0;save();hud();b.classList.add('wrong');f.className='fb bad';
+          else{tries++;if(typeof onWrong==='function'){onWrong();save();hud();}else{S.streak=0;save();hud();}b.classList.add('wrong');f.className='fb bad';
             f.innerHTML=T.tryIt+'<br><span style="color:#7c3aed">💡 '+(q.trap[b.innerHTML]||q.hints[Math.min(hi++,q.hints.length-1)]||'')+'</span>';}});
       }
       draw();
