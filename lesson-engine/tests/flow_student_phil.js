@@ -30,7 +30,7 @@ const [file,old,shots]=process.argv.slice(2);
  step='guess';for(let k=0;k<12;k++){const o=await pg.$('#flPre .opts button');if(!o)break;await o.tap();await tap('#flPre .fb button');}
  await over('guess');await tap('#flToMap');step='map';await over('map');await pg.screenshot({path:shots+'/s1_map.png'});
  await tap('#flGuess');step='guess again';await pg.screenshot({path:shots+'/s1b_guess_again.png'});console.log('guess again:',(await pg.locator('#flow').innerText()).slice(0,200).replace(/\n/g,' / '));if(!await pg.$('#flPre'))errs.push('guess node did not open guess');await tap('#flToMap').catch(()=>errs.push('no map button after reopening guess'));
- await pg.locator('.fl-mn[data-i="2"]').tap({force:true});await pg.waitForTimeout(200);const lm=await pg.evaluate(()=>$('flMsg').innerText);if(!lm)errs.push('locked node gave no message');
+ await pg.locator('.fl-mn[data-i="2"]').tap({force:true});await pg.waitForTimeout(300);if(!await pg.$('.fl-lhead'))errs.push('node 3 did not open (every lesson is open, any order)');await tap('#homeBtn');await pg.waitForTimeout(300);if(!await pg.$('.fl-mind'))errs.push('home did not go back to the map');
  await pg.locator('#flFinal').tap();await pg.waitForTimeout(200);
  step='node tap';await pg.locator('.fl-mn[data-i="0"]').tap();await pg.waitForTimeout(400);if(!await pg.$('.fl-lhead'))errs.push('tapping node 1 did not open the lesson');
  await tap('#homeBtn');step='home in lesson';if(!await pg.$('.fl-mind'))errs.push('home inside a lesson did not go to the map');step='go btn';await tap('#flGo');if(!await pg.$('.fl-lhead'))errs.push('start button did not open the lesson');

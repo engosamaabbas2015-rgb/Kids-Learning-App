@@ -14,8 +14,8 @@ const [file,shots]=process.argv.slice(2);
  for(let k=0;k<12;k++){const o=await pg.$('#flPre .opts button');if(!o)break;await o.click();await pg.click('#flPre .fb button');}
  await pg.click('#flToMap');await pg.waitForTimeout(400);
  await pg.locator('.fl-mind').screenshot({path:shots+'/1_map.png'});
- // a locked node must not open
- await pg.click('.fl-mn[data-i="3"]',{force:true});console.log('locked tap msg:',await pg.evaluate(()=>$('flMsg').innerText));
+ // every lesson is open in any order (Osama, Dec 19): node 4 opens straight away, then back to the map
+ await pg.click('.fl-mn[data-i="3"]',{force:true});await pg.waitForTimeout(300);console.log('node 4 opens:',!!await pg.$('.fl-lhead'));await pg.evaluate(()=>__flow.map());await pg.waitForTimeout(200);
  const nL=await pg.evaluate(()=>__flow.LS.length);
  for(let L=0;L<nL;L++){
   if(L===0)await pg.click('#flGo');

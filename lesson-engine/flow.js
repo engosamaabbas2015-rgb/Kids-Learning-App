@@ -39,7 +39,7 @@ function lessonFlow(cfg){
     next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcRep:U.dir=='rtl'?'🔁 بطاقة للمراجعة':'🔁 Try this one again',fcLater:U.dir=='rtl'?'🔁 ستعود البطاقة السابقة في آخر المجموعة.':'🔁 No problem! That card comes back at the end.',fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
   const NOPEN=()=>LS.filter(l=>!l.locked).length;
-  const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(cfg.freeOrder||i===0||isDone(i-1)||isDone(i));   // cfg.freeOrder: every unlocked stop is open (any order)
+  const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(cfg.freeOrder!==false||i===0||isDone(i-1)||isDone(i));   // every unlocked stop is open, any order (Osama, Dec 19); freeOrder:false = one after the other
   let aud=null,raf=0;
   const head=(cfg.head||[]).map(id=>$(id)).filter(Boolean),showHead=on=>head.forEach(h=>h.style.display=on?'':'none');   // intro shown on guess + map only
   function stopAud(){if(aud){aud.pause();aud=null;}cancelAnimationFrame(raf);}
