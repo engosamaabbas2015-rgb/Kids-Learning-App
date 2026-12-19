@@ -25,7 +25,7 @@ for(const L of info.filter(x=>!x.locked)){const r={t:L.num||L.i+' '+L.t};
  if(L.lab){r.lab=await pg.evaluate(()=>{try{window.__labSolve();return 'ran'}catch(e){return 'ERR '+e.message}});await pg.waitForTimeout(200);}
  if(L.i===info.find(x=>!x.locked).i)await pg.screenshot({path:shots+'/smoke_first_sort.png',fullPage:true});
  await pg.click('#flNext');await pg.waitForTimeout(450);let bad=0;
- for(let lv=0;lv<3;lv++){for(let k=0;k<5;k++){const ix=await pg.evaluate(()=>{const d=document.createElement('div');d.innerHTML=__fq.ans;const t=d.textContent.trim();return [...document.querySelectorAll('#flBody .opts button')].findIndex(x=>x.innerHTML===__fq.ans||x.textContent.trim()===t);});
+ for(let lv=0;lv<3;lv++){for(let k=0;k<8&&await pg.$('#flBody .opts button');k++){const ix=await pg.evaluate(()=>{const d=document.createElement('div');d.innerHTML=__fq.ans;const t=d.textContent.trim();return [...document.querySelectorAll('#flBody .opts button')].findIndex(x=>x.innerHTML===__fq.ans||x.textContent.trim()===t);});
    let hit=ix>=0;if(hit)await pg.locator('#flBody .opts button').nth(ix).click();
    if(!hit)bad++;const okc=await pg.evaluate(()=>{const f=document.querySelector('#flBody .fb');return f?f.className:'none'});if(/bad/.test(okc)){console.error('NOT CORRECT:',await pg.evaluate(()=>JSON.stringify([__fq.q,__fq.ans,__fq.opts])),okc);}await pg.click('#flBody .fb button');}
   if(lv<2)await pg.click('#flNext');}

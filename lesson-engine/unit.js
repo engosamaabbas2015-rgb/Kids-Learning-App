@@ -1,7 +1,7 @@
 // unit.js: the course factory's interpreter. Turns the global SPEC (courses/<course>/<unit>.spec.js) into the objects flow.js/engine.js expect.
 // Subject-independent: subject kits (kits/*.js) only add generators (GEN), labs (LAB) and helpers. SPEC.ui = 'en' (LTR, English) or 'ar' (RTL, MSA on screen, {{girl|boy}} markers, built with --course).
 // SPEC={key,unit,title,mapT,ui,pre,pool,practice?,stk?,lessons:[{name,e,pi?,locked?,topics:[{e,t,sub,key,story,cards,tip,chain,flash,sort,lab?,board?,narr,q:{E,H,X}}]}],later:[{unit,pal,list}]}
-const UAR=SPEC.ui==='ar';
+const UAR=/^ar/.test(SPEC.ui);   // build.py --course turns ui 'ar' into 'ar_f' / 'ar_m'
 const FTX={en:{right:'✅ Correct!',lessons:(d,n)=>d+' of '+n+' stops done',follow:'👀 Follow: each card lights up while it is explained',listen:'🔊 Listen',steps:['📖 Learn','🃏 Cards','📦 Sort + Lab','❓ Quiz'],recallP:'Read the question, answer it in your head, then tap the card to check.',final:'🏁 Big Challenge',allP:'Now the 🏁 Big Challenge!',finalLock:'Finish the lessons first, then the 🏁 Big Challenge opens'},
  ar:{guessT:'🔮 {{خمّني|خمّن}} أولاً!',guessP:'بلا قلوب وبلا ضغط: التخمين حتى لو كان خطأ يجهّز عقلك لتلتقط الإجابة.',toMap:'🗺️ {{افتحي|افتح}} الخريطة',
   mapT:'🗺️ خريطة الفصل',lessons:(d,t)=>`${ar(d)} من ${ar(t)} دروس`,start:'▶ البداية هنا',go:'▶ {{ابدئي|ابدأ}}',cont:'▶ {{تابعي|تابع}}:',again:'🔁 مرة أخرى',locked:'🔒 {{أنهي|أنهِ}} الدرس الذي قبله أولاً',
