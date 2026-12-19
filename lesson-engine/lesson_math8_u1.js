@@ -244,6 +244,24 @@ Object.assign(GEN,{classify:gClass,between:gBetween,closer:gCloser,estimate:gEst
  ivNotation:gIvNot,ivNotB:n=>gIvNot(n,'b'),ivNotU:n=>gIvNot(n,'u'),ivSet:gIvSet,ivSetB:n=>gIvSet(n,'b'),ivSetU:n=>gIvSet(n,'u'),ivOpsUI:n=>gIvOps(n,'ui'),ivOpsDC:n=>gIvOps(n,'dc'),ivMember:gIvMem,ivOps:gIvOps,ivComp:gIvComp,
  radAdd:gRadAdd,radMix:gRadMix,rootDiv:gRootDiv,mulRad:gMulRad,prop:gProp,powEval:gPowEval,powAlg:gPowAlg,ratDen:gRatDen,conj:gConj,inverse:gInv,sqSimp:gSqSimp,cbSimp:gCbSimp,rootMul:gRootMul,powMul:gPowMul,negExp:gNegExp,rootPow:gRootPow});
 
+// PD: small live drawings for calcPlay (svg strings, currentColor for the axis so dark mode works)
+const PD={
+ n:(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return sg(r);},
+ // number line lo..hi, pts=[[x,label,color]]
+ nl(lo,hi,pts,step=1){const W=340,M=22,px=v=>M+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-2*M);const ev=Math.max(1,Math.round((hi-lo)/10/step))*step;
+  return `<svg viewBox="0 0 ${W} 86" class="nlsvg" role="img" aria-label="number line"><line x1="6" y1="50" x2="${W-6}" y2="50" stroke="currentColor" stroke-width="2"/>`
+   +[...Array(Math.round((hi-lo)/step)+1)].map((_,k)=>{const v=lo+k*step,lab=Math.abs(Math.round(v/ev)*ev-v)<1e-9;return `<line x1="${px(v)}" y1="${50-(lab?6:3)}" x2="${px(v)}" y2="${50+(lab?6:3)}" stroke="currentColor"/>`+(lab?`<text x="${px(v)}" y="72" text-anchor="middle" font-size="12" fill="currentColor">${sg(v)}</text>`:'');}).join('')
+   +pts.map((p,i)=>`<circle cx="${px(p[0])}" cy="50" r="8" fill="${p[2]||'#d97706'}"/><text x="${px(p[0])}" y="${i%2?28:24}" text-anchor="middle" font-size="14" font-weight="700" fill="${p[2]||'#d97706'}">${p[1]}</text>`).join('')+'</svg>';},
+ // rectangles side by side: rs=[[w,h,label,color]] in the same scale
+ rects(rs,lab){const W=340,H=150,tot=rs.reduce((a,r)=>a+r[0],0)+(rs.length-1)*.15*Math.max(...rs.map(r=>r[0])),mh=Math.max(...rs.map(r=>r[1])),k=Math.min((W-20)/tot,(H-34)/mh);let x=10;
+  return `<svg viewBox="0 0 ${W} ${H}" class="nlsvg" role="img" aria-label="${lab||'shapes'}">`+rs.map(r=>{const w=r[0]*k,h=r[1]*k,s=`<rect x="${x}" y="${H-24-h}" width="${w}" height="${h}" fill="${r[3]}" fill-opacity=".25" stroke="${r[3]}" stroke-width="3"/><text x="${Math.max(60,Math.min(W-60,x+w/2))}" y="${H-6}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${r[2]}</text>`;x+=w+.15*Math.max(...rs.map(q=>q[0]))*k;return s;}).join('')+'</svg>';},
+ // horizontal bars: rows=[[label,value,color,text?]] scaled to max
+ bars(rows,max){const m=max||Math.max(...rows.map(r=>Math.abs(r[1])),1e-9);
+  return rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="min-width:4.5em;font-weight:700">${r[0]}</span><span style="flex:1;min-width:0"><span style="display:block;height:18px;border-radius:4px;background:${r[2]};width:${Math.max(1.5,Math.abs(r[1])/m*100)}%"></span></span><span style="min-width:3.5em;text-align:end">${r[3]!==undefined?r[3]:PD.n(r[1])}</span></div>`).join('');},
+ // simplest radical form text of √n (idx 2) or ∛n (idx 3)
+ simp(n,idx){const [k,m]=idx===3?cbF(n):sqF(n);return m===1?sg(k):rad(k,m,idx);},
+ frac:fr,sup,
+};
 // ================= labs (interactive drawings) =================
 const SVGNS='http://www.w3.org/2000/svg';
 function ivLine(sets,colors,lo,hi){      // number lines drawn from interval sets: sets=[[segments...],...]
@@ -298,6 +316,22 @@ Object.assign(LAB,{
     if(ok&&i<T.length-1)$('ilNx').onclick=()=>{i++;draw();};if(ok&&i===T.length-1&&typeof labDone==='function')labDone(cfg.name||'iv');};
    up();};
   draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const t=T[k];S.lo=t[0]===-Infinity?0:t[0];S.hi=t[1]===Infinity?0:t[1];S.lc=t[2];S.hc=t[3];S.il=t[0]===-Infinity?1:0;S.ih=t[1]===Infinity?1:0;$('ilC').click();if(k<T.length-1)$('ilNx').click();}};
+ },
+ // calcPlay: generic explorable for the explanation step (L.play). Sliders (cfg.s=[[id,label,min,max,step,value]]) and choice buttons
+ // (cfg.b=[[id,label,[[value,text],...],value]]); cfg.out(V,PD) returns html (text + an optional PD drawing) and is redrawn live. No right or wrong.
+ calcPlay(box,cfg){
+  const V={};(cfg.s||[]).forEach(s=>V[s[0]]=s[5]);(cfg.b||[]).forEach(b=>V[b[0]]=b[3]);
+  box.innerHTML=`<h3>${cfg.title||'🎮 Play with it'}</h3><p style="margin:0">${cfg.how||'Move the sliders and watch what changes.'}</p>`
+   +(cfg.b||[]).map(b=>`<div class="ilb" role="group" aria-label="${b[1]}"><span style="align-self:center;font-weight:700">${b[1]}</span>${b[2].map(o=>`<button class="big" data-g="${b[0]}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`).join('')
+   +(cfg.s||[]).map(s=>`<label class="ilr" style="display:block;margin:6px 0"><span>${s[1]}: <b data-o="${s[0]}"></b></span><input type="range" data-s="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}" aria-label="${s[1].replace(/<[^>]+>/g,'')}" style="width:100%;height:44px;accent-color:#0d9488"></label>`).join('')
+   +`<div class="pv" aria-live="polite"></div>`;
+  const out=box.querySelector('.pv');
+  const draw=()=>{box.querySelectorAll('[data-o]').forEach(e=>e.textContent=sg(V[e.dataset.o]));
+   box.querySelectorAll('[data-g]').forEach(e=>e.classList.toggle('on',String(V[e.dataset.g])===e.dataset.v));
+   out.innerHTML=cfg.out(V,PD);};
+  box.querySelectorAll('[data-s]').forEach(r=>r.oninput=()=>{V[r.dataset.s]=+r.value;draw();});
+  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const o=cfg.b.find(x=>x[0]===b.dataset.g)[2].find(x=>String(x[0])===b.dataset.v);V[b.dataset.g]=o[0];draw();});
+  draw();box.__set=(k,v)=>{V[k]=v;const r=box.querySelector(`[data-s="${k}"]`);if(r)r.value=v;draw();return out.textContent;};
  },
  // ivPlay: explorable number line for the explanation step (L.play). No right or wrong: drag the dots, tap a dot to fill or empty it,
  // and the notation, the set and a real-life sentence update live. cfg={type:'ivPlay',mode:'one'|'ray'|'ops'|'diff',lo,hi,step,lab,unit,X:[lo,hi,lc,hc],Y?,t? (test point),title,say(S)->html}
