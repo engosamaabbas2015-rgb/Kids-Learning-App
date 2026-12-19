@@ -525,6 +525,110 @@ Object.assign(LAB,{
 });
 Object.assign(HELP,{polySum,regInt,diagN,pName,dg});
 
+// ================= triangles: isosceles, equilateral, axis of symmetry, 30°-60°-90° (Unit 3 Lesson 5) =================
+const lin1=(a,b)=>(a===1?'':a)+'x'+(b?' + '+b:'');               // ax + b
+const uniqW=(ans,W)=>{const s=new Set([ans]);return W.filter(w=>{if(s.has(w[0])||/NaN|-|\./.test(w[0]))return false;s.add(w[0]);return true;});};
+const gIsoBase=n=>{const v=pick([2,3,4,5,7,8,9,10,11,12,13,14])*10,b=(180-v)/2;return mk('In an <b>isosceles</b> triangle the <b>vertex angle</b> measures <b>'+dg(v)+'</b>. Each <b>base angle</b> measures…',dg(b),
+  uniqW(dg(b),[[dg(180-v),'Share 180° − '+dg(v)+' between the TWO base angles: divide by 2.'],[dg(v),'The base angles are equal to EACH OTHER, not to the vertex angle.'],[dg(90-v/2+10),'Check: '+dg(v)+' + 2 × base angle must be 180°.'],[dg(180-2*v>0?180-2*v:b+5),'That rule finds the vertex from the base angle. Here: (180° − '+dg(v)+') ÷ 2.']]),
+  ['The two base angles are congruent','base angle = (180° − vertex) ÷ 2'],n);};
+const gIsoVert=n=>{const b=pick([25,30,35,40,45,50,55,65,70,75,80,85]),v=180-2*b;return mk('In an <b>isosceles</b> triangle each <b>base angle</b> measures <b>'+dg(b)+'</b>. The <b>vertex angle</b> measures…',dg(v),
+  uniqW(dg(v),[[dg(180-b),'There are TWO base angles of '+dg(b)+': subtract both.'],[dg(b),'Only the two base angles are equal.'],[dg((180-b)/2),'That would be the rule for base angles. Here: 180° − 2 × '+dg(b)+'.'],[dg(2*b),'That is the sum of the base angles. Subtract it from 180°.']]),
+  ['The two base angles are equal','vertex = 180° − 2 × '+dg(b)],n);};
+const gIsoAlg=n=>{const x=ri(2,9),a=ri(2,5),c=ri(1,a-1),b=ri(1,6),d=(a-c)*x+b,S=a*x+b;
+  return mk('In △ABC, <b>m(∠B) = m(∠C)</b>. AB = ('+lin1(a,b)+') cm and AC = ('+lin1(c,d)+') cm. Find <b>x</b>.',String(x),
+   uniqW(String(x),[[String(d-b),'Collect the x terms too: '+(a-c)+'x = '+(d-b)+'.'],[String(x+1),'Check: AB would be '+(a*(x+1)+b)+' and AC '+(c*(x+1)+d)+'.'],[String(S),'That is the length of each side, not x.'],[String(x+2),'Solve '+lin1(a,b)+' = '+lin1(c,d)+' again.']]),
+   ['Two congruent angles → the sides opposite them are congruent: AB = AC',lin1(a,b)+' = '+lin1(c,d)],n);};
+const gEquiP=n=>{const x=ri(2,8),a=ri(2,4),c=ri(1,a-1),b=ri(1,5),d=(a-c)*x+b,S=a*x+b;
+  return mk('△ABC is <b>equilateral</b>. AB = ('+lin1(a,b)+') cm and BC = ('+lin1(c,d)+') cm. Its <b>perimeter</b> is…',S*3+' cm',
+   uniqW(S*3+' cm',[[S+' cm','That is ONE side. An equilateral triangle has 3 equal sides.'],[x+' cm','That is x. Find the side, then × 3.'],[S*2+' cm','There are 3 sides, not 2.'],[(S+1)*3+' cm','Check the side: '+lin1(a,b)+' with x = '+x+' is '+S+'.']]),
+   ['Equilateral: AB = BC','Solve for x, then perimeter = 3 × side'],n);};
+const gSymSeg=n=>{const x=ri(2,9),a=ri(2,4),b=ri(1,5),L=a*x+b;
+  return mk('The straight line ℓ is the <b>axis of symmetry</b> of AB, and the point C lies on ℓ. CA = ('+lin1(a,b)+') cm and CB = '+L+' cm. Find <b>x</b>.',String(x),
+   uniqW(String(x),[[String(L-b),'Divide by '+a+' too: '+a+'x = '+(L-b)+'.'],[String(Math.round(L/a)===L/a?L/a:x+3),'Subtract '+b+' first, then divide by '+a+'.'],[String(x+1),'Check: '+a+' × '+(x+1)+' + '+b+' = '+(a*(x+1)+b)+', not '+L+'.'],[String(L),'CA = CB, so '+lin1(a,b)+' = '+L+'; solve for x.']]),
+   ['Every point on the axis of symmetry of a segment is equidistant from its ends','CA = CB'],n);};
+const gIsoMed=n=>{const k=ri(3,12),t=ri(10,40),ang=Math.random()<.5;
+  return ang?mk('In △ABC, AB = AC, <b>AD ⊥ BC</b> and m(∠BAC) = '+dg(2*t)+'. Then m(∠BAD) =',dg(t),
+    uniqW(dg(t),[[dg(2*t),'That is the whole vertex angle; AD cuts it into two equal halves.'],[dg(90-t),'That is m(∠B), the base angle.'],[dg(90),'90° is the angle at D, between AD and BC.'],[dg(180-2*t),'Use: the perpendicular from the vertex bisects the vertex angle.']]),
+    ['In an isosceles triangle, the perpendicular from the vertex to the base bisects the vertex angle'],n)
+   :mk('In △ABC, AB = AC and <b>AD bisects ∠BAC</b>, where D ∈ BC. If BC = '+2*k+' cm, then BD =',k+' cm',
+    uniqW(k+' cm',[[2*k+' cm','That is all of BC. D is its midpoint.'],[k/2+' cm','D cuts BC into 2 equal parts, not 4.'],[(k+2)+' cm','The bisector of the vertex angle bisects the base: '+2*k+' ÷ 2.'],[(2*k+2)+' cm','BD is half of BC.']]),
+    ['The bisector of the vertex angle of an isosceles triangle bisects the base and is perpendicular to it'],n);};
+const gT30=n=>{const s=ri(2,15),back=Math.random()<.5;
+  return back?mk('In △ABC, m(∠B) = 90°, m(∠A) = 30° and <b>BC = '+s+' cm</b>. The hypotenuse AC =',2*s+' cm',
+    uniqW(2*s+' cm',[[s/2+' cm','BC is HALF of the hypotenuse, so AC = 2 × BC.'],[s+' cm','The hypotenuse is the longest side.'],[3*s+' cm','Double, not triple.'],[(s+30)+' cm','Use the side lengths, not the angle.']]),
+    ['BC is opposite the 30° angle','side opposite 30° = ½ hypotenuse'],n)
+   :mk('In △ABC, m(∠B) = 90°, m(∠C) = 60° and the hypotenuse <b>AC = '+2*s+' cm</b>. Then <b>BC</b> =',s+' cm',
+    uniqW(s+' cm',[[2*s+' cm','That is the hypotenuse itself.'],[4*s+' cm','Half, not double.'],[(s+1)+' cm','Half of '+2*s+' is '+s+'.'],[(2*s-1)+' cm','The side opposite 30° is HALF the hypotenuse.']]),
+    ['m(∠A) = 180° − 90° − 60° = 30°, and BC is opposite ∠A','side opposite 30° = ½ hypotenuse'],n);};
+const gIsoFacts=factQ([
+ ['How many axes of symmetry does an <b>equilateral</b> triangle have?','3',[['1','That is an isosceles (not equilateral) triangle.'],['0','That is a scalene triangle.'],['6','A triangle has only 3 vertices; each axis passes through one.']],['One axis from each vertex, perpendicular to the opposite side']],
+ ['How many axes of symmetry does a <b>scalene</b> triangle have?','0',[['1','Only isosceles triangles have an axis.'],['3','Only equilateral triangles have 3.'],['2','No triangle has exactly 2 axes.']],['No two sides are equal']],
+ ['Each angle of an <b>equilateral</b> triangle measures…','60°',[['90°','The three angles share 180°.'],['45°','That is in a right isosceles triangle.'],['180°','180° is the SUM of the three angles.']],['Equilateral → equiangular: 180° ÷ 3']],
+ ['If two angles of a triangle are congruent, then…','the sides opposite them are congruent',[['the triangle is right-angled','Not necessarily: 50°, 50°, 80° is not right-angled.'],['the triangle is equilateral','Only if ALL THREE angles are congruent.'],['the third angle is 90°','80°, 50°, 50° shows that is false.']],['Converse of the isosceles triangle theorem']],
+ ['The axis of symmetry of a line segment is the straight line that is…','perpendicular to it through its midpoint',[['parallel to it','A parallel line never meets the segment.'],['through one of its ends','It passes through the MIDPOINT.'],['any line through its midpoint','It must also be perpendicular.']],['⊥ + midpoint']],
+ ['In an isosceles triangle, the median from the vertex to the base is also…','the bisector of the vertex angle and ⊥ to the base',[['equal to the base','No: it joins the vertex to the midpoint of the base.'],['parallel to the base','It meets the base at its midpoint.'],['equal to a leg','It is shorter than each leg.']],['It lies on the axis of symmetry']]]);
+const gTriAxes=gIsoFacts;
+Object.assign(GEN,{isoBase:gIsoBase,isoVert:gIsoVert,isoAlg:gIsoAlg,equiP:gEquiP,symSeg:gSymSeg,isoMed:gIsoMed,t30:gT30,isoFacts:gIsoFacts});
+
+// a triangle SVG: P=[[x,y]x3], opt {lab:['A','B','C'], ang:[t,t,t], tick:[[i,j,k]..] (k ticks on side i-j), axis:[[x1,y1],[x2,y2]], c}
+const triSVG=(P,o)=>{o=o||{};const c=o.c||'#16a34a',L=o.lab||['A','B','C'],G=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+ let g=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${c}22" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+ if(o.axis)g+=`<line x1="${o.axis[0][0]}" y1="${o.axis[0][1]}" x2="${o.axis[1][0]}" y2="${o.axis[1][1]}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+ (o.tick||[]).forEach(([i,j,k])=>{const m=[(P[i][0]+P[j][0])/2,(P[i][1]+P[j][1])/2],dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l;
+  for(let t=0;t<k;t++){const o2=(t-(k-1)/2)*6,cx=m[0]+ux*o2,cy=m[1]+uy*o2;g+=`<line x1="${cx-uy*8}" y1="${cy+ux*8}" x2="${cx+uy*8}" y2="${cy-ux*8}" stroke="#dc2626" stroke-width="2.5"/>`;}});
+ P.forEach((p,i)=>{const dx=p[0]-G[0],dy=p[1]-G[1],l=Math.hypot(dx,dy)||1;
+  g+=`<text x="${p[0]+dx/l*16}" y="${p[1]+dy/l*16+5}" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">${L[i]}</text>`;
+  if(o.ang&&o.ang[i]!=null)g+=`<text x="${p[0]-dx/l*30}" y="${p[1]-dy/l*30+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">${o.ang[i]}</text>`;});
+ return `<svg viewBox="0 0 300 ${o.h||230}" class="nlsvg" role="img" aria-label="${o.aria||'triangle'}">${g}</svg>`;};
+const isoPts=v=>{const r=v*Math.PI/360,L=Math.min(190,135/Math.sin(r),180/Math.cos(r)),h=L*Math.cos(r),w=L*Math.sin(r);return [[150,205-h],[150-w,205],[150+w,205]];};
+const fx1t=v=>+(+v).toFixed(1);
+
+// whiteboard: isosceles triangle (legs first, then base, then the dashed axis if axis)
+Object.assign(BD,{
+ iso(cx,top,bot,half,c,a,b,axis){const d=b-a,A=[cx,top],B=[cx-half,bot],C=[cx+half,bot];
+  let s=BD.line(A[0],A[1],B[0],B[1],a,a+d*.25,c,3)+BD.line(A[0],A[1],C[0],C[1],a+d*.25,a+d*.5,c,3)+BD.line(B[0],B[1],C[0],C[1],a+d*.5,a+d*.7,c,3);
+  if(axis)s+=BD.line(cx,top-8,cx,bot+12,a+d*.75,b,'#d97706',2);return s;}
+});
+
+// play widget (explore, no right/wrong) + lab for triangles
+Object.assign(LAB,{
+ triPlay(box,cfg){const mode=cfg.mode||'iso';
+  const R={iso:[20,160,5,cfg.v||40,'Vertex angle'],equi:[2,18,1,cfg.b||6,'Base length (cm)'],sym:[60,240,5,cfg.x||110,'Move the top vertex'],h30:[2,20,1,cfg.h||8,'Hypotenuse (cm)']}[mode];let v=R[3];
+  box.innerHTML=`<div><h3>🎮 Play: change the triangle</h3><p style="margin:0">${cfg.say||'Move the slider.'}</p><div id="tpS"></div>
+   <input type="range" id="tpR" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${v}" aria-label="${R[4]}" style="width:100%;height:44px;accent-color:#16a34a"><div class="pv" id="tpO"></div></div>`;
+  const up=()=>{let svg,o=[];
+   if(mode==='iso'){const b=(180-v)/2;svg=triSVG(isoPts(v),{ang:[dg(v),dg(b),dg(b)],tick:[[0,1,1],[0,2,1]],axis:cfg.axis?[[150,20],[150,215]]:null});
+    o.push('Vertex angle = <b>'+dg(v)+'</b>','Each base angle = (180° − '+v+'°) ÷ 2 = <b>'+dg(fx1t(b))+'</b>');if(v===60)o.push('🎉 All three angles are 60°: the triangle is <b>equilateral</b>!');}
+   else if(mode==='equi'){const L=10,t=Math.asin(v/2/L)*360/Math.PI,b=(180-t)/2,P=isoPts(t);svg=triSVG(P,{ang:[dg(Math.round(t)),dg(Math.round(b)),dg(Math.round(b))],tick:v===L?[[0,1,1],[0,2,1],[1,2,1]]:[[0,1,1],[0,2,1]]});
+    o.push('AB = AC = <b>10 cm</b>, BC = <b>'+v+' cm</b>','Angles ≈ '+[t,b,b].map(z=>dg(Math.round(z))).join(', '));
+    o.push(v===L?'🎉 Three equal sides → three equal angles of <b>60°</b>: equilateral = equiangular!':'Only two sides equal → only the two base angles are equal.');}
+   else if(mode==='sym'){const P=[[v,44],[60,200],[240,200]],ab=Math.hypot(v-60,156)/18,ac=Math.hypot(v-240,156)/18,eq=Math.abs(ab-ac)<.05;
+    svg=triSVG(P,{tick:eq?[[0,1,1],[0,2,1],[1,2,1]]:[],axis:eq?[[150,30],[150,212]]:null,h:225});
+    o.push('AB = <b>'+fx1t(ab)+' cm</b>, AC = <b>'+fx1t(ac)+' cm</b>, BC = <b>10 cm</b>');
+    o.push(eq?'🎉 AB = AC = BC: equilateral, <b>3 axes</b> of symmetry (the dashed one is through A).':'AB ≠ AC: no axis through A. Find the spot where A is equidistant from B and C.');}
+   else{const s=v/2,sc=Math.min(30,230/v),H=v*sc,B=[50,215],C=[50+H*Math.sqrt(3)/2,215],A=[50,215-H/2];
+    svg=triSVG([A,B,C],{lab:['A','B','C'],ang:[dg(60),'90°',dg(30)],aria:'30-60-90 triangle'});
+    o.push('Hypotenuse AC = <b>'+v+' cm</b>','Side AB, opposite the 30° angle = '+v+' ÷ 2 = <b>'+fx1t(s)+' cm</b>');}
+   $('tpS').innerHTML=svg;$('tpO').innerHTML=o.join('<br>');};
+  $('tpR').oninput=e=>{v=+e.target.value;up();};up();},
+ triLab(box,cfg){const mode=cfg.mode||'iso',T=(cfg.tasks||(mode==='iso'?[pick([70,65]),pick([50,40]),pick([30,25])]:[pick([3,4]),pick([6,7]),pick([9,10])])).map(Number);let i=0,cur=mode==='iso'?90:10;
+  const goal=t=>mode==='iso'?'each <b>base angle</b> is <b>'+dg(t)+'</b>':'the side opposite the 30° angle is <b>'+t+' cm</b>';
+  const want=t=>mode==='iso'?180-2*t:2*t;
+  const draw=()=>{const t=T[i];
+   box.innerHTML=`<div class="nl"><h3>🔺 Triangle lab ${i+1}/${T.length}</h3><p>Move the slider until ${goal(t)}. Then tap Check.</p>
+    <div id="tlS"></div><input type="range" id="tlR" min="${mode==='iso'?10:2}" max="${mode==='iso'?170:20}" step="${mode==='iso'?5:1}" value="${cur}" aria-label="${mode==='iso'?'Vertex angle':'Hypotenuse'}"><div class="nlv" id="tlI"></div>
+    <button class="big g" id="tlC">✔ Check</button><div class="fb" id="tlF"></div></div>`;
+   const up=()=>{if(mode==='iso'){const b=(180-cur)/2;$('tlS').innerHTML=triSVG(isoPts(cur),{ang:[dg(cur),dg(b),dg(b)],tick:[[0,1,1],[0,2,1]]});$('tlI').innerHTML='vertex = <b>'+dg(cur)+'</b> · each base angle = (180° − '+cur+'°) ÷ 2 = <b>'+dg(fx1t(b))+'</b>';}
+    else{const sc=Math.min(30,230/cur),H=cur*sc;$('tlS').innerHTML=triSVG([[50,215-H/2],[50,215],[50+H*Math.sqrt(3)/2,215]],{ang:[dg(60),'90°',dg(30)]});$('tlI').innerHTML='hypotenuse = <b>'+cur+' cm</b> · side opposite 30° = '+cur+' ÷ 2 = <b>'+fx1t(cur/2)+' cm</b>';}};
+   $('tlR').oninput=e=>{cur=+e.target.value;up();};up();
+   $('tlC').onclick=()=>{const ok=cur===want(t);$('tlF').className='fb '+(ok?'good':'hint');
+    $('tlF').innerHTML=ok?'✅ Right!'+(i<T.length-1?' <button class="big g" id="tlX">Next ▶</button>':' 🎉 Lab done!'):'🔁 Not yet: '+(mode==='iso'?'the base angle is now '+dg(fx1t((180-cur)/2))+'. Try again.':'half of '+cur+' is '+fx1t(cur/2)+' cm. Try again.');
+    if(ok&&i<T.length-1)$('tlX').onclick=()=>{i++;draw();};if(ok&&i===T.length-1&&typeof labDone==='function')labDone(cfg.name||'tri');};};
+  draw();window.__labSolve=()=>{for(let k=0;k<T.length;k++){const r=$('tlR');r.value=String(want(T[k]));r.oninput({target:r});$('tlC').click();if(k<T.length-1)$('tlX').click();}};
+ }
+});
+Object.assign(HELP,{triSVG,isoPts,lin1});
+
 // kits/stat.js: statistics kit (frequency tables with intervals: centers, mean, median, mode). Needs kits/core.js.
 // A table = {s: first lower limit, w: interval length, f:[frequencies]}. Interval k = [s + k·w, s + (k+1)·w[ ("from s to less than s + w").
 const fx1=v=>String(Math.round(v*10)/10);
@@ -997,7 +1101,7 @@ const SPEC={key:'math8_u1_v1',unit:'Unit 1 · Numbers and their operations',titl
  ],
  later:[
  {unit:'Unit 2 · Algebra',pal:['#9333ea','#6b21a8','#f3e8ff'],list:[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of squares · perfect square · cubes'],['( )( )','Factorizing by grouping','group, then take out']]},
- {unit:'Unit 3 · Geometry',pal:['#16a34a','#166534','#dcfce7'],list:[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles · bisector · symmetry'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°','u3.html']]},
+ {unit:'Unit 3 · Geometry',pal:['#16a34a','#166534','#dcfce7'],list:[['≅','Congruence','SSS · SAS · ASA · RHS'],['📐','Pythagoras\' theorem and its converse','c² = a² + b²'],['∥','Applications of parallelism','parallel lines and transversals'],['△','Medians of the triangle','centroid · 2 : 1'],['🔺','Isosceles triangle','base angles · bisector · symmetry','u3.html'],['⬠','Interior and exterior angles of polygons','(n − 2) × 180°','u3.html']]},
  {unit:'Unit 4 · Statistics',pal:['#2563eb','#1e40af','#dbeafe'],list:[['📈','Ascending cumulative frequency table','table and curve'],['📊','Measures of central tendency','mean · median · mode','u4.html']]}]};
 
 // unit.js: the course factory's interpreter. Turns the global SPEC (courses/<course>/<unit>.spec.js) into the objects flow.js/engine.js expect.

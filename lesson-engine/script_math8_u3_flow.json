@@ -86,5 +86,93 @@
 3,
 "In your life: a park has a hexagon shape with a lamp at each corner. The gardener wants a straight path between every two lamps that are not neighbours. That is six times three divided by two, so nine paths. For an octagon shaped park, it is twenty paths."
 ]
+],
+"u3_5_1": [
+[
+-1,
+"Your mission: the front of a camping tent has two equal slanted sides. If the top angle is seventy degrees, what are the two angles on the ground? One rule answers it every time."
+],
+[
+0,
+"An isosceles triangle is a triangle with two congruent sides, called the legs. The angle between the legs is the vertex angle. The third side is the base, and the two angles on it are the base angles."
+],
+[
+1,
+"Here is the theorem: the base angles of an isosceles triangle are congruent. If A B equals A C, then angle B equals angle C. So each base angle is one eighty minus the vertex angle, divided by two. Watch: a vertex of seventy gives one hundred and ten, divided by two, so fifty five degrees each."
+],
+[
+2,
+"The converse is also true: if two angles of a triangle are congruent, the sides opposite them are congruent. So if angle B equals angle C, then A B equals A C. With two x plus three and x plus eight, we solve two x plus three equals x plus eight, so x is five, and each leg is thirteen centimetres."
+],
+[
+3,
+"In your life: an A shaped roof has two equal rafters, so it is an isosceles triangle. If the top angle is one hundred and ten degrees, each rafter meets the wall at thirty five degrees. A roof with a top angle of sixty has base angles of sixty too, and then all three sides are equal."
+]
+],
+"u3_5_2": [
+[
+-1,
+"Your mission: the frame that holds the balls at the start of a billiards game has three equal sides. Can you know its angles without a protractor?"
+],
+[
+0,
+"An equilateral triangle is a triangle whose three sides are congruent. It is a special isosceles triangle: whichever two sides you take as legs, they are equal."
+],
+[
+1,
+"So, if a triangle is equilateral, it is equiangular: its three angles are congruent, and each one is one eighty divided by three, which is sixty degrees. And the other way round: if the three angles are congruent, the triangle is equilateral."
+],
+[
+2,
+"For example, triangle A B C is equilateral, and B C is extended to D. The exterior angle A C D is one eighty minus sixty, which is one hundred and twenty degrees. If A B is three x minus one, and B C is x plus seven, then x is four, each side is eleven, and the perimeter is thirty three centimetres."
+],
+[
+3,
+"In your life: a warning triangle on the road is equilateral, so every corner is sixty degrees. Six of them fit around one point, because six times sixty is three hundred and sixty. That is how triangle tiles cover a floor with no gaps."
+]
+],
+"u3_5_3": [
+[
+-1,
+"Your mission: fold an isosceles triangle so that one leg lands exactly on the other. Where is the fold line, and what does it do to the base and to the vertex angle?"
+],
+[
+0,
+"The axis of symmetry of a line segment is the straight line perpendicular to it through its midpoint. Any point on this axis is equidistant from the two ends. And any point that is equidistant from the two ends lies on the axis."
+],
+[
+1,
+"The axis of symmetry of an isosceles triangle passes through the vertex, and is perpendicular to the base. Watch it drawn down the middle. An isosceles triangle has one axis, an equilateral triangle has three, and a scalene triangle has none."
+],
+[
+2,
+"On that axis, three lines are one. In triangle A B C with A B equal to A C, the median from A, the bisector of angle A, and the perpendicular from A to B C are the same line, A D. So B D equals D C, the two halves of angle A are equal, and A D is perpendicular to B C. If angle A is fifty, each half is twenty five."
+],
+[
+3,
+"In your life: two houses stand at A and B, and the council wants a street lamp at the same distance from both. Any spot on the perpendicular through the midpoint of A B works. And a kite hung from a nail with two equal strings stays level, because the nail is on the axis of symmetry."
+]
+],
+"u3_5_4": [
+[
+-1,
+"Your mission: a six metre ladder leans on a wall and makes sixty degrees with the ground. How far is its foot from the wall? No measuring tape: one fact about a special triangle is enough."
+],
+[
+0,
+"A thirty sixty ninety triangle is a right angled triangle whose two acute angles measure thirty and sixty degrees. The longest side, opposite the right angle, is the hypotenuse."
+],
+[
+1,
+"Where does it come from? Draw the axis of symmetry of an equilateral triangle. It splits it into two congruent thirty sixty ninety triangles, and it cuts the base in half. So the short side is half of the original side, and that original side is the hypotenuse."
+],
+[
+2,
+"So the rule is: in a thirty sixty ninety triangle, the side opposite the thirty degree angle is half the hypotenuse. A hypotenuse of fourteen gives seven. Backwards: if the side opposite thirty is four and a half, the hypotenuse is nine."
+],
+[
+3,
+"In your life: the ladder makes sixty degrees with the ground, so the angle at the top, against the wall, is thirty. The ground distance is opposite that angle, so it is six divided by two, three metres from the wall. And a ramp eight metres long that rises at thirty degrees lifts you four metres."
+]
 ]
 }
