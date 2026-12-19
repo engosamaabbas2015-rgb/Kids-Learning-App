@@ -4,7 +4,7 @@ COURSE = courses/<COURSE>.json  {id, title, ui:'en'|'ar', kits:['core','math'|'a
 UNIT   = u1, u2 ...  ->  <dir>/<UNIT>.spec.js (+ //@include <dir>/<UNIT>_l<N>.js, one file per lesson)
 Steps (short printout, so a session spends few tokens):
  1. lesson_<id>_<UNIT>.js = kits + spec + unit.js + kept narration timings (GENERATED: never edit), narration script script_<id>_<UNIT>_flow.json from the topics' narr
- 2. voice only for new/changed narration (hashes in voice/<id>_<UNIT>/texts.json). English: Gemini until its quota ends, then Edge (Aria).
+ 2. voice only for new/changed narration (hashes in voice/<id>_<UNIT>/texts.json). English: Edge (Aria) ONLY (Osama 2026-12-19; existing Gemini clips stay).
     Arabic/Egyptian: Gemini only; on 429 it STOPS (finished clips kept): rerun later.
  3. align_flow.py (real word timings) for the new clips, 4. build (en: one open page OUTDIR/index.html; ar: --course, _f and _m pages)
  5. tests: generators of the kits, every spec question + full student playthrough of every topic, contrast dark/light
@@ -46,8 +46,7 @@ if need and '--no-voice' not in fl:
     def tts(keys,env):
         json.dump({k:txt[k] for k in keys},open('/tmp/_tts_in.json','w'),ensure_ascii=False);run(['python3','-I','tts.py','/tmp/_tts_in.json',vd],env)
         return [k for k in keys if not os.path.exists(f'{vd}/{k}.mp3')]
-    left=tts(need,{'TTS_ENGINE':'gemini'})
-    if left and not AR:print(f'2 gemini quota ended: {len(left)} clips with Edge');left=tts(left,{'TTS_ENGINE':'edge','EDGE_VOICE':'en-US-AriaNeural'})
+    left=tts(need,{'TTS_ENGINE':'gemini'}) if AR else tts(need,{'TTS_ENGINE':'edge','EDGE_VOICE':'en-US-AriaNeural'})   # English = Edge only (Osama 2026-12-19)
     done=[k for k in need if k not in left]
     for k in done:H[k]=sha(txt[k])
     print('2 voice: %d/%d new clips'%(len(done),len(need))+(' | STOPPED (Gemini quota, Arabic waits): rerun later'+(' for '+str(left)) if left else ''))

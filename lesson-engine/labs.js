@@ -79,7 +79,7 @@ function sortLab(id,cfg,txt){
       if(it[1]===j){placed[j].push(pickd);left=left.filter(k=>k!==pickd);pickd=-1;draw();
         const f=box.querySelector('.fb');f.className='fb good';f.innerHTML='✅ '+it[2];
         if(!left.length){f.innerHTML+='<br><b>'+txt.done+'</b>';labDone(id);}}
-      else{bn.classList.remove('shk');void bn.offsetWidth;bn.classList.add('shk');const f=box.querySelector('.fb');f.className='fb bad';f.innerHTML='🤔 '+it[2];}
+      else{if(typeof onWrong==='function')onWrong();bn.classList.remove('shk');void bn.offsetWidth;bn.classList.add('shk');const f=box.querySelector('.fb');f.className='fb bad';f.innerHTML='🤔 '+it[2];}
     });
   }
   draw();
@@ -105,7 +105,7 @@ function poeLab(id,cfg,txt){
     box.innerHTML=`<div class="prog">${txt.s3}</div><div class="stage">${old}</div>`+mcq(cfg.explain)+'<div class="fb"></div>';
     let done=false;
     box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;const ok=b.innerHTML===cfg.explain[1],f=box.querySelector('.fb');
-      if(!ok){b.classList.add('wrong');f.className='fb bad';f.textContent=txt.tryAgain;return;}
+      if(!ok){if(!b.classList.contains('wrong')&&typeof onWrong==='function')onWrong();b.classList.add('wrong');f.className='fb bad';f.textContent=txt.tryAgain;return;}
       done=true;b.classList.add('right');f.className='fb good';f.innerHTML='✅ '+cfg.explain[3]+`<div style="margin-top:8px"><button class="big gr">${U.again}</button></div>`;
       f.querySelector('button').onclick=step1;labDone(id);});
   }

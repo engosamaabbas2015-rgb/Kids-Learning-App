@@ -226,7 +226,7 @@ function lessonFlow(cfg){
       const it=order[i];window.__fh=it;const opts=shuffle([it[0]].concat(shuffle(items.map(x=>x[0]).filter(x=>x!==it[0])).slice(0,3)));
       box.innerHTML=`<p style="margin:2px 0">${T.hearP}</p><div class="prog">${T.hearN(i+1,R)}</div><div class="row" style="justify-content:center"><button class="big g fl-ear" id="flEar">🔊</button></div><div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div><div class="fb"></div>`;
       const play=()=>{stopAud();aud=new Audio(AUDIO[it[1]]);aud.play().catch(()=>{});};$('flEar').onclick=play;play();let done=false;
-      box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const r=b.textContent===it[0];if(r){ok++;onCorrect();}
+      box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const r=b.textContent===it[0];if(r){ok++;onCorrect();}else if(typeof onWrong==='function')onWrong();
         b.classList.add(r?'right':'wrong');box.querySelectorAll('.opts button').forEach(x=>{if(x.textContent===it[0])x.classList.add('right');});
         const f=box.querySelector('.fb');f.className='fb '+(r?'good':'bad');f.innerHTML=(r?T.right+' ':'🤔 <b>'+it[0]+'</b> ')+`<button class="big g" style="margin-top:6px">${T.next}</button>`;
         f.querySelector('button').onclick=()=>{i++;draw();};});

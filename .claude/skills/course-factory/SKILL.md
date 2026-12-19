@@ -24,6 +24,6 @@ description: Use when building or extending ANY sellable lesson-game course unit
 
 ## Run (the only command)
 `cd lesson-engine && python3 -I factory.py <course> <unit> [OUTDIR] [--no-voice] [--no-test] [--deploy]`
-Voices only new/changed narration. English: Gemini until quota, then Edge (Aria). Arabic/Egyptian: Gemini only; on 429 it stops, rerun later. Aligns timings, builds, tests (kit generators, every spec question, full student playthrough, contrast), `--deploy` updates the trial worker (and paid with --auth). Then publish OUTDIR/index.html to the course's preview artifact (same slug). Standing rule: every update goes live on the same links.
+Voices only new/changed narration. English: Edge (Aria) only (Osama 2026-12-19; old Gemini clips stay). Arabic/Egyptian: Gemini only; on 429 it stops, rerun later. Aligns timings, builds, tests (kit generators, every spec question, full student playthrough, contrast), `--deploy` updates the trial worker (and paid with --auth). Then publish OUTDIR/index.html to the course's preview artifact (same slug). Standing rule: every update goes live on the same links.
 New question type: add to the subject kit, then `SAMPLE=name node tests/kit_gens.js core,<kit>` prints samples with their traps: read them.
 Source books: `/mnt/project-files/<course>/book/` (OUTLINE.md + book.md, from tools/book_digitizer). Read OUTLINE + only the lesson block.

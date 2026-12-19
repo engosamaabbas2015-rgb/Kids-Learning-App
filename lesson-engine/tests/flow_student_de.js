@@ -30,8 +30,10 @@ const [file,old,shots]=process.argv.slice(2);
  step='guess';for(let k=0;k<12;k++){const o=await pg.$('#flPre .opts button');if(!o)break;await o.tap();await tap('#flPre .fb button');}
  await over('guess');await tap('#flToMap');step='map';await over('map');await pg.screenshot({path:shots+'/s1_map.png'});
  await tap('#flGuess');step='guess again';await pg.screenshot({path:shots+'/s1b_guess_again.png'});console.log('guess again:',(await pg.locator('#flow').innerText()).slice(0,200).replace(/\n/g,' / '));if(!await pg.$('#flPre'))errs.push('guess node did not open guess');await tap('#flToMap').catch(()=>errs.push('no map button after reopening guess'));
- await pg.locator('.fl-node[data-i="2"]').tap({force:true});await pg.waitForTimeout(200);const lm=await pg.evaluate(()=>$('flMsg').innerText);if(!lm)errs.push('locked node gave no message');
- await pg.locator('#flFinal').tap();await pg.waitForTimeout(200);
+ await pg.locator('.fl-node[data-i="2"]').tap({force:true});await pg.waitForTimeout(300);
+ if(await pg.$('.fl-lhead')){await pg.locator('#homeBtn').tap();await pg.waitForTimeout(400);if(!await pg.$('.fl-map'))errs.push('open node 3 + Home did not return to the map');}   // all lessons open (paid site)
+ else{const lm=await pg.evaluate(()=>$('flMsg')&&$('flMsg').innerText);if(!lm)errs.push('locked node gave no message');}                                 // demo: paid Lektion locked
+ if(await pg.$('#flFinal')){await pg.locator('#flFinal').tap();await pg.waitForTimeout(200);}
  step='node tap';await pg.locator('.fl-node[data-i="0"]').tap({force:true});await pg.waitForTimeout(400);if(!await pg.$('.fl-lhead'))errs.push('tapping node 1 did not open the lesson');
  step='home in lesson';await pg.locator('#homeBtn').tap();await pg.waitForTimeout(400);if(!await pg.$('.fl-map'))errs.push('Home inside a lesson did not go back to the map');
  await pg.locator('.fl-node[data-i="0"]').tap({force:true});await pg.waitForTimeout(400);
