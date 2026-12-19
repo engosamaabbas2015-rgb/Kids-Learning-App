@@ -1,0 +1,90 @@
+{
+"u4_2_1": [
+[
+-1,
+"Your mission: a table says that seven students spent twenty to thirty minutes on the phone, but it does not give the exact minutes. Can we still find the average? Yes, we estimate it."
+],
+[
+0,
+"The center of an interval is the lower limit plus the upper limit, divided by two. The interval twenty dash means from twenty to less than thirty, so its center is twenty five. We use the center as the value of every item in that interval."
+],
+[
+1,
+"The arithmetic mean is the sum of f times the center, divided by the sum of the frequencies. Multiply each center by its frequency, add the products, then divide by the total frequency. In this table the products add up to one thousand and twenty, and the total is thirty, so the mean is thirty four minutes."
+],
+[
+2,
+"If one frequency is missing, call it k. Write the mean times the total frequency equals the sum of f times the center, with k inside both sides, then solve. In the example, sixteen times six plus k equals one hundred and ten plus fifteen k, so k is fourteen."
+],
+[
+3,
+"In your life: a pizza shop records forty deliveries in four time intervals. Using the centers, the mean is about twenty nine point eight minutes, so the shop can promise delivery in about thirty minutes."
+]
+],
+"u4_2_2": [
+[
+-1,
+"Your mission: line up forty test marks from the lowest to the highest. The median is the mark in the middle. With a table, the ascending cumulative curve finds it for us."
+],
+[
+0,
+"The ascending cumulative frequency is a running total, less than each upper limit. Frequencies four, eight, ten, twelve and six give four, twelve, twenty two, thirty four and forty. The last one is always the total frequency."
+],
+[
+1,
+"The order of the median is the total frequency divided by two, so forty divided by two is twenty. On the curve, draw a horizontal line at twenty on the vertical axis until it meets the curve, then go straight down."
+],
+[
+2,
+"The point where you land on the horizontal axis is the median, also called the second quartile. Here it is about forty eight. Half the students scored less than forty eight, and half scored more."
+],
+[
+3,
+"In your life: sixty runners are timed in a school race. The coach draws the cumulative curve and goes across at thirty. If it lands at seven point four minutes, then half the runners finished in under seven point four minutes, a fair target for the next training."
+]
+],
+"u4_2_3": [
+[
+-1,
+"Your mission: reading a curve is quick, but a ruler can slip. Let's find the same median exactly, with the cumulative table and one short calculation."
+],
+[
+0,
+"First find the median interval. It is the first interval where the cumulative frequency reaches the order. In the marks table the cumulative frequencies are four, twelve, twenty two, and the order is twenty. Twelve is not enough, twenty two is, so the median is in forty to fifty."
+],
+[
+1,
+"The median equals L, plus the order minus F, divided by f, times the length. L is the lower limit of the median interval, forty. F is the cumulative frequency before it, twelve. f is its frequency, ten, and the length is ten. So the median is forty plus eight divided by ten times ten, which is forty eight."
+],
+[
+2,
+"The answer matches the curve, about forty eight. Always check that it makes sense: the median must lie inside its interval, between L and L plus the length. Forty eight is between forty and fifty, so it is fine."
+],
+[
+3,
+"In your life: a weather station counts thirty days by top temperature. The fifteenth day falls in thirty two to thirty four degrees, with eleven days before it and eight days inside. The median is thirty two plus four divided by eight times two, which is thirty three degrees. Half the days were cooler than that."
+]
+],
+"u4_2_4": [
+[
+-1,
+"Your mission: which value appears most often? In a table with intervals, we first find the tallest bar, and then two crossing lines point at the mode."
+],
+[
+0,
+"The modal interval is the interval with the greatest frequency, the tallest bar of the histogram. Look at the phone minutes of thirty five students. The tallest bar is two hundred to two hundred and fifty, with twelve students."
+],
+[
+1,
+"In the tallest bar, join its top left corner to the top of the next bar's side, and its top right corner to the top of the previous bar's side. The two lines cross. Drop straight down to the axis, and that is the mode."
+],
+[
+2,
+"Here the mode is about two hundred and thirty minutes. It sits nearer the taller neighbour, because eight is taller than six, so it leans to the right. You can check it: two hundred plus fifty times six, divided by six plus four, is two hundred and thirty."
+],
+[
+3,
+"In your life: a shoe shop sorts last month's sales by foot length. The tallest bar is twenty five to twenty six centimetres, and the crossing lines point at about twenty five point six. The manager orders the most pairs in that size, because the mode, not the mean, decides what to stock."
+]
+]
+}

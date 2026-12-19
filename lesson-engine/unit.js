@@ -27,7 +27,7 @@ const LOCKED=t=>`<div class="fb hint" style="text-align:center">${W8.lock(t)}</d
 const TOPICS=[],FL=[];
 SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.length],grp=(UAR?'الدرس '+ar(li+1):'Lesson '+(li+1))+' · '+Ls.name;
  if(Ls.locked){FL.push({unit:SPEC.unit,grp,e:Ls.e,t:Ls.name,sub:Ls.sub||'',c:p[0],d:p[1],l:p[2],num:String(li+1),locked:LOCKED(Ls.name)});return;}
- Ls.topics.forEach((T,ti)=>{const lab=T.lab,idx=TOPICS.length;
+ Ls.topics.forEach((T,ti)=>{const lab=T.lab,idx=FL.length;   // index in FL (the flow stops), also when locked lessons come first
   const o=Object.assign({unit:SPEC.unit,grp,num:UAR?ar(li+1)+'.'+ar(ti+1):(li+1)+'.'+(ti+1),c:p[0],d:p[1],l:p[2]},T,{say:{key:T.key}});
   o.q={E:T.q.E.map(toGen),H:T.q.H.map(toGen),X:T.q.X.map(toGen)};
   if(T.life)o.cards=[...T.cards,[T.life[0],`<span class="lifeT">${UAR?'🌍 في حياتك':'🌍 In your life'}</span> `+T.life[1]]];   // real-life example card, narrated as card index cards.length
@@ -35,7 +35,7 @@ SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.leng
   if(lab){const f=LAB[lab.type];if(!f)throw new Error('unknown lab '+lab.type);o.extra=box=>f(box,lab);}
   delete o.lab;delete o.narr;delete o.life;TOPICS.push({T,idx,li});FL.push(o);});});
 (SPEC.later||[]).forEach(U=>U.list.forEach((x,k)=>FL.push({unit:U.unit,grp:(UAR?'الدرس '+ar(k+1):'Lesson '+(k+1))+' · '+x[1],e:x[0],t:x[1],sub:x[2]||'',c:U.pal[0],d:U.pal[1],l:U.pal[2],num:String(k+1),locked:LOCKED(x[1])})));
-const BUILT=TOPICS.length,G=Math.ceil(BUILT/3),GR=[0,1,2].map(g=>TOPICS.slice(g*G,g*G+G).map(x=>x.idx)).filter(a=>a.length);
+const BUILT=TOPICS.length,G=Math.ceil(BUILT/3),GR=(BUILT<9?[0,1,2].map(g=>TOPICS.slice(Math.round(g*BUILT/3),Math.round((g+1)*BUILT/3))):[0,1,2].map(g=>TOPICS.slice(g*G,g*G+G))).map(t=>t.map(x=>x.idx)).filter(a=>a.length);   // small units (one lesson): 3 even groups for the 3 practice sections
 
 const LEARN=`<style>
 .story{border-radius:12px;padding:8px;margin:4px 0}html.fl-teen #flow .story{background:#f0fdfa;color:#134e4a;border-left:5px solid #0d9488}html.dk.fl-teen #flow .story{background:#134e4a;color:#ccfbf1}

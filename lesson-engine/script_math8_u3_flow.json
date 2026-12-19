@@ -1,0 +1,90 @@
+{
+"u3_6_1": [
+[
+-1,
+"Your mission: a triangle's angles add up to one hundred and eighty degrees, and a square's add up to three hundred and sixty. Is there one rule for every convex polygon? Let's cut it into triangles and see."
+],
+[
+0,
+"A polygon is a closed figure made of straight sides. It is convex when every interior angle is less than one hundred and eighty degrees, so no corner points inwards. A polygon with n sides has n vertices and n interior angles."
+],
+[
+1,
+"Now pick one vertex and draw every diagonal you can from it. Watch the hexagon: the diagonals cut it into four triangles. In general, a polygon with n sides splits into n minus two triangles."
+],
+[
+2,
+"Each triangle gives one hundred and eighty degrees. So the sum of the interior angles is n minus two, times one hundred and eighty. A pentagon gives five hundred and forty degrees, and an octagon gives one thousand and eighty. Backwards: a sum of twelve hundred and sixty means n minus two is seven, so n is nine."
+],
+[
+3,
+"In your life: a football is stitched from pentagons and hexagons, and one hexagon patch has seven hundred and twenty degrees inside. A carpenter making a five sided cupboard checks the angles add up to five hundred and forty. If four of them are a hundred, a hundred and twenty five, a hundred and twenty five, and a hundred, the last one is ninety degrees, so it fits the corner."
+]
+],
+"u3_6_2": [
+[
+-1,
+"Your mission: walk around a field with four corners, then around one with ten corners, turning at every corner. Which walk makes you turn more? The answer surprises everyone."
+],
+[
+0,
+"An exterior angle is made by extending one side at a vertex. It is the angle between that extension and the next side. At every vertex, the interior angle and the exterior angle add up to one hundred and eighty degrees, because they make a straight line."
+],
+[
+1,
+"The sum of the exterior angles of any convex polygon, one at each vertex, is three hundred and sixty degrees, whatever the number of sides. Why? The n pairs give one eighty times n. Take away the interior sum, n minus two times one eighty, and three hundred and sixty is left."
+],
+[
+2,
+"For example, the exterior angles of a pentagon are two a, three a, four a, five a and four a. They add up to eighteen a, which equals three sixty, so a is twenty. The exterior angle three a is sixty degrees, so the interior angle there is one hundred and twenty."
+],
+[
+3,
+"In your life: a car drives once around a block with five corners, turning at every corner. Those turns are the exterior angles, and together they make one full turn, three hundred and sixty degrees. Around a block with eight corners, it is still three sixty, each turn is just smaller."
+]
+],
+"u3_6_3": [
+[
+-1,
+"Your mission: bees build their honeycomb from regular hexagons. How big is each angle of a cell? And which regular polygon has angles of exactly one hundred and fifty degrees?"
+],
+[
+0,
+"A regular polygon has all its sides equal in length, and all its interior angles equal in measure. A square is regular. A rectangle is not, because its sides differ, and a rhombus is not, because its angles differ."
+],
+[
+1,
+"In a regular polygon with n sides, each exterior angle is three sixty divided by n, and each interior angle is n minus two, times one eighty, divided by n. That is also one eighty minus the exterior angle. A regular hexagon has exterior angles of sixty degrees, and interior angles of one hundred and twenty."
+],
+[
+2,
+"Backwards: if the interior angle is one fifty, the exterior is thirty, so n is three sixty divided by thirty, which is twelve sides. If the exterior angle is twenty four, n is three sixty divided by twenty four, which is fifteen sides."
+],
+[
+3,
+"In your life: a stop sign is a regular octagon, with exterior angles of forty five and interior angles of one hundred and thirty five. A honeycomb cell is a regular hexagon with angles of one twenty. Three cells meet at one point, because three times one twenty is three sixty, so there are no gaps."
+]
+],
+"u3_6_4": [
+[
+-1,
+"Your mission: a diagonal joins two vertices that are not neighbours, and a square has two. How many does a polygon with ten sides have? You do not need to draw them all."
+],
+[
+0,
+"From one vertex you cannot draw a diagonal to the vertex itself, or to its two neighbours, because those are sides. So each vertex starts n minus three diagonals. In a hexagon, that is three from each vertex."
+],
+[
+1,
+"Now n vertices times n minus three counts every diagonal twice, once from each end. So the number of diagonals is n times n minus three, divided by two. Watch the hexagon: six times three, divided by two, is nine diagonals."
+],
+[
+2,
+"Backwards: thirty five diagonals means n times n minus three is seventy. So n squared minus three n minus seventy is zero, which factorises to n minus ten, times n plus seven. So n is ten. Minus seven is refused, because sides cannot be negative. And an octagon has eight times five divided by two, which is twenty diagonals."
+],
+[
+3,
+"In your life: a park has a hexagon shape with a lamp at each corner. The gardener wants a straight path between every two lamps that are not neighbours. That is six times three divided by two, so nine paths. For an octagon shaped park, it is twenty paths."
+]
+]
+}
