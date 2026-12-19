@@ -27,4 +27,8 @@ const SPEC={key:'math8_u3_v1',unit:'Unit 3 · Geometry',title:'📐 Math G8 · U
  {name:'Isosceles triangle',e:'🔺',locked:true},
 //@include math8/u3_l6.js
  ],
- later:[]};
+ before:[
+ {unit:'Unit 1 · Numbers and their operations',pal:['#0d9488','#115e59','#ccfbf1'],list:[['ℝ','Real numbers','ℚ · ℚ′ · ℝ','index.html'],['[ ]','Intervals and their operations','[a, b] · ∩ ∪ −','index.html'],['±','Operations on real numbers','radicals · properties','index.html'],['∛','Laws of square and cube roots','simplify · multiply','index.html'],['xⁿ','Laws of exponents in real numbers','integer exponents','index.html']]},
+ {unit:'Unit 2 · Algebra',pal:['#9333ea','#6b21a8','#f3e8ff'],list:[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of squares · perfect square · cubes'],['( )( )','Factorizing by grouping','group, then take out']]}],
+ later:[
+ {unit:'Unit 4 · Statistics',pal:['#2563eb','#1e40af','#dbeafe'],list:[['📈','Ascending cumulative frequency table','table and curve'],['📊','Measures of central tendency','mean · median · mode','u4.html']]}]};

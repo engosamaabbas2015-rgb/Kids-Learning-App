@@ -8,9 +8,9 @@ await pg.goto('file://'+file);await pg.waitForTimeout(800);
 if(await pg.locator('#cpGate').count()&&await pg.locator('#cpGate').isVisible()){await pg.fill('#cpName','Test');await pg.click('#cpGate button[data-g="m"]');await pg.waitForTimeout(500);}
 for(let k=0;k<12;k++){const o=await pg.$('#flPre .opts button');if(!o)break;await o.click();await pg.click('#flPre .fb button');}
 await pg.click('#flToMap');await pg.waitForTimeout(300);
-const info=await pg.evaluate(()=>__flow.LS.map((l,i)=>({i,locked:!!l.locked,lab:!!l.extra,cards:(l.cards||[]).length,t:l.t})));
+const info=await pg.evaluate(()=>__flow.LS.map((l,i)=>({i,locked:!!l.locked||!!l.href,lab:!!l.extra,cards:(l.cards||[]).length,t:l.t})));
 const rep=[];
-const gbad=await pg.evaluate(()=>{const bad=[];__flow.LS.filter(l=>!l.locked).forEach(l=>['E','H','X'].forEach(lv=>l.q[lv].forEach((g,gi)=>{for(let k=0;k<400;k++){let q;try{q=g(lv==='E'?3:4);}catch(e){bad.push(l.num+lv+gi+' throws '+e.message);break;}
+const gbad=await pg.evaluate(()=>{const bad=[];__flow.LS.filter(l=>!l.locked&&!l.href).forEach(l=>['E','H','X'].forEach(lv=>l.q[lv].forEach((g,gi)=>{for(let k=0;k<400;k++){let q;try{q=g(lv==='E'?3:4);}catch(e){bad.push(l.num+lv+gi+' throws '+e.message);break;}
  const o=q.opts;if(o.length<3||!o.includes(q.ans)||new Set(o).size!==o.length||/undefined|NaN/.test(JSON.stringify(q))){bad.push(l.num+lv+gi+' '+JSON.stringify(q).slice(0,160));break;}}})));return bad;});
 console.log('spec questions:',gbad.length?'BAD '+gbad.slice(0,6).join(' || '):'ok');
 for(const L of info.filter(x=>!x.locked)){const r={t:L.num||L.i+' '+L.t};

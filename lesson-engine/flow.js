@@ -38,7 +38,7 @@ function lessonFlow(cfg){
     final:'🏆 Finish',guessDone:'✅ Guessing done!',recallP:'Try to remember each card, then tap it to check.',chainT:'🔗 The lesson in one line',
     next2:'Continue',fcWhat:'What does it mean?',fcGap:'What goes in the blanks?',fcRest:'How does it go on?',fcTap:'🔄 Tap to flip',fcKnow:'✅ I knew it',fcAgainB:'🔁 Again',fcN:(i,t)=>`Card ${i} of ${t}`,fcRep:U.dir=='rtl'?'🔁 بطاقة للمراجعة':'🔁 Try this one again',fcLater:U.dir=='rtl'?'🔁 ستعود البطاقة السابقة في آخر المجموعة.':'🔁 No problem! That card comes back at the end.',fcDone:(f,t)=>`🎉 ${f} of ${t} right on the first try!`,pre:{n:(i,t)=>`Guess ${i} of ${t}`,good:'🎯 Wow, good guess!',guess:'🤔 Nice try! Here is the answer:'}},cfg.txt||{});
   S.flow=Object.assign({pre:false,done:{},stars:{},at:null},S.flow||{});
-  const NOPEN=()=>LS.filter(l=>!l.locked).length;
+  const NOPEN=()=>LS.filter(l=>!l.locked&&!l.href).length;   // L.href: a stop that opens another page (e.g. another unit)
   const F=S.flow,isDone=i=>!!F.done[i],open=i=>!LS[i].locked&&(cfg.freeOrder!==false||i===0||isDone(i-1)||isDone(i));   // every unlocked stop is open, any order (Osama, Dec 19); freeOrder:false = one after the other
   let aud=null,raf=0;
   const head=(cfg.head||[]).map(id=>$(id)).filter(Boolean),showHead=on=>head.forEach(h=>h.style.display=on?'':'none');   // intro shown on guess + map only
@@ -60,7 +60,7 @@ function lessonFlow(cfg){
   // ---------- 2) the journey map ----------
   function map(){F.at=null;save();
     showHead(true);if(cfg.mind)return mind();
-    stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i));
+    stopAud();const nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i)&&!LS[i].href);
     const OU=F.ou!==undefined?F.ou:(LS[cur>=0?cur:0]||{}).unit;
     const OG=F.og!==undefined?F.og:(LS[cur>=0?cur:0]||{}).grp;   // cfg.grpFold: lesson headers (L.grp) are buttons too; only the open lesson shows its topic stops   // units (L.unit): only the open unit shows its stops; tap a unit bar to open or close it
     root.innerHTML=`<div class="fl-map"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
@@ -71,7 +71,7 @@ function lessonFlow(cfg){
        const gHead=L.grp&&(i===0||LS[i-1].grp!==L.grp),gOn=!cfg.grpFold||L.grp===OG,gL=LS.filter(x=>x.grp===L.grp),gD=LS.filter((x,k)=>x.grp===L.grp&&isDone(k)).length;
        const body=(gHead?(cfg.grpFold?`<button class="fl-grp fl-gbtn${gOn?' on':''}" data-g="${L.grp}" style="--c:${L.c}" aria-expanded="${gOn}"><span>${L.grp}</span><small>${gL.every(x=>x.locked)?'🔒 ':gD+' / '+gL.length+' '}${gOn?'▾':'▸'}</small></button>`:`<div class="fl-grp" style="--c:${L.c}">${L.grp}</div>`):'')+(L.grp&&!gOn?'':`<div class="fl-path ${i%2?'r':'l'}"></div><div class="fl-st ${st} ${i%2?'r':'l'}"><button class="fl-node" data-i="${i}" style="--c:${L.c};--l:${L.l}" aria-label="${L.t}">
         <span class="fl-num">${L.num||i+1}</span>${st==='lock'?'🔒':L.e}${i===cur?'<span class="fl-owl">🦉</span>':''}</button>
-        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`);
+        <div class="fl-lab"><b style="color:${L.d}">${L.t}</b><small>${L.sub||''}</small><span class="fl-stars">${L.href?'<em>'+(T.openPg||'↗ Open')+'</em>':isDone(i)?stars(i)||'✅':st==='cur'?'<em>'+T.start+'</em>':''}</span></div></div>`);
        return (uHead?`<button class="fl-unit${uOn?' on':''}" data-u="${L.unit}" style="--c:${L.d}" aria-expanded="${uOn}"><b>${L.unit}</b><span>${uL.every(x=>x.locked)?'🔒 ':uD+' / '+uL.length+' '}${uOn?'▾':'▸'}</span></button>`:'')+(L.unit&&!uOn?'':body);}).join('')}
      <div class="fl-path ${LS.length%2?'r':'l'}"></div><div class="fl-st end ${nd>=NOPEN()?'ok cur':''}"><button class="fl-node" id="flFinal" style="--c:#f59e0b;--l:#fef3c7" aria-label="${T.final}">🏆</button><div class="fl-lab"><b>${T.final}</b>${nd>=NOPEN()&&cfg.final?'<span class="fl-stars"><em>'+T.start+'</em></span>':''}</div></div></div>
      <div id="flMsg"></div>`;
@@ -80,6 +80,7 @@ function lessonFlow(cfg){
     root.querySelectorAll('.fl-unit').forEach(b=>b.onclick=()=>{F.ou=b.dataset.u===OU?'':b.dataset.u;save();map();});
     $('flFinal').onclick=()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();};
     root.querySelectorAll('.fl-node[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(LS[i].href){location.href=LS[i].href;return;}
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
       if(!open(i)){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.locked} 🙂</div>`;return;}
       lesson(i,0);top();});
@@ -90,7 +91,7 @@ function lessonFlow(cfg){
 
   // ---------- 2b) the mind map (keeps the chapter's map, made clearer: numbers, order, status, progress) ----------
   function mind(){
-    stopAud();const M=cfg.mind,nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i)),CX=180,CY=212;
+    stopAud();const M=cfg.mind,nd=LS.filter((_,i)=>isDone(i)).length,cur=LS.findIndex((_,i)=>!isDone(i)&&open(i)&&!LS[i].href),CX=180,CY=212;
     const wrap=t=>{const w=t.split(' '),a=[];w.forEach(x=>{const l=a[a.length-1];if(l&&(l+' '+x).length<=14)a[a.length-1]=l+' '+x;else a.push(x);});return a.slice(0,2);};
     const st=i=>isDone(i)?'ok':open(i)?(i===cur?'cur':'open'):'lock';
     root.innerHTML=`<div class="fl-mind"><div class="fl-mhead"><b>${T.mapT}</b><span>${T.lessons(nd,LS.length)}</span></div>
@@ -120,6 +121,7 @@ function lessonFlow(cfg){
     tap($('flFinal'),()=>{if(nd<NOPEN()){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.finalLock||T.locked} 🙂</div>`;return;}if(cfg.final)cfg.final();});
     if($('flGo'))$('flGo').onclick=()=>{lesson(cur,0);top();};
     root.querySelectorAll('.fl-mn[data-i]').forEach(g=>tap(g,()=>{const i=+g.dataset.i;
+      if(LS[i].href){location.href=LS[i].href;return;}
       if(LS[i].locked){$('flMsg').innerHTML=LS[i].locked;return;}
       if(!open(i)){$('flMsg').innerHTML=`<div class="fb hint" style="text-align:center">${T.locked} 🙂</div>`;return;}
       lesson(i,0);top();}));

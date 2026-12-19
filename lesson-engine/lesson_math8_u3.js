@@ -755,7 +755,11 @@ const SPEC={key:'math8_u3_v1',unit:'Unit 3 · Geometry',title:'📐 Math G8 · U
   q:{E:['diag'],H:['diag','diagN'],X:['diagN','polyFacts']}}]},
 
  ],
- later:[]};
+ before:[
+ {unit:'Unit 1 · Numbers and their operations',pal:['#0d9488','#115e59','#ccfbf1'],list:[['ℝ','Real numbers','ℚ · ℚ′ · ℝ','index.html'],['[ ]','Intervals and their operations','[a, b] · ∩ ∪ −','index.html'],['±','Operations on real numbers','radicals · properties','index.html'],['∛','Laws of square and cube roots','simplify · multiply','index.html'],['xⁿ','Laws of exponents in real numbers','integer exponents','index.html']]},
+ {unit:'Unit 2 · Algebra',pal:['#9333ea','#6b21a8','#f3e8ff'],list:[['GCF','Factorizing by taking out GCF','greatest common factor'],['x²','Factorizing trinomial','x² + bx + c · ax² + bx + c'],['a²−b²','Factorizing special cases','difference of squares · perfect square · cubes'],['( )( )','Factorizing by grouping','group, then take out']]}],
+ later:[
+ {unit:'Unit 4 · Statistics',pal:['#2563eb','#1e40af','#dbeafe'],list:[['📈','Ascending cumulative frequency table','table and curve'],['📊','Measures of central tendency','mean · median · mode','u4.html']]}]};
 
 // unit.js: the course factory's interpreter. Turns the global SPEC (courses/<course>/<unit>.spec.js) into the objects flow.js/engine.js expect.
 // Subject-independent: subject kits (kits/*.js) only add generators (GEN), labs (LAB) and helpers. SPEC.ui = 'en' (LTR, English) or 'ar' (RTL, MSA on screen, {{girl|boy}} markers, built with --course).
@@ -784,6 +788,8 @@ const safeQ=g=>n=>{const q=g(n),tr={};Object.keys(q.trap||{}).forEach(k=>tr[escL
 const toGen=q=>safeQ(toGen0(q)),toGen0=q=>typeof q==='function'?q:typeof q==='string'?(GEN[q]||(()=>{throw new Error('unknown generator '+q);})()):q.facts?factsGen(q.facts):q.tpl?tplGen(q):staticGen(q);
 const LOCKED=t=>`<div class="fb hint" style="text-align:center">${W8.lock(t)}</div>`;
 const TOPICS=[],FL=[];
+const pushU=L=>(L||[]).forEach(U=>U.list.forEach((x,k)=>FL.push({unit:U.unit,grp:(UAR?'الدرس '+ar(k+1):'Lesson '+(k+1))+' · '+x[1],e:x[0],t:x[1],sub:x[2]||'',c:U.pal[0],d:U.pal[1],l:U.pal[2],num:String(k+1),href:x[3],locked:x[3]?undefined:LOCKED(x[1])})));   // x[3] = page of a built lesson in another unit: the stop opens it
+pushU(SPEC.before);   // units shown BEFORE this one on the map (same shape as later)
 SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.length],grp=(UAR?'الدرس '+ar(li+1):'Lesson '+(li+1))+' · '+Ls.name;
  if(Ls.locked){FL.push({unit:SPEC.unit,grp,e:Ls.e,t:Ls.name,sub:Ls.sub||'',c:p[0],d:p[1],l:p[2],num:String(li+1),locked:LOCKED(Ls.name)});return;}
  Ls.topics.forEach((T,ti)=>{const lab=T.lab,idx=FL.length;   // index in FL (the flow stops), also when locked lessons come first
@@ -793,7 +799,7 @@ SPEC.lessons.forEach((Ls,li)=>{const p=PAL[(Ls.pi!==undefined?Ls.pi:li)%PAL.leng
   if(T.play){const f=LAB[T.play.type];if(!f)throw new Error('unknown play '+T.play.type);o.play=box=>f(box,T.play);}
   if(lab){const f=LAB[lab.type];if(!f)throw new Error('unknown lab '+lab.type);o.extra=box=>f(box,lab);}
   delete o.lab;delete o.narr;delete o.life;TOPICS.push({T,idx,li});FL.push(o);});});
-(SPEC.later||[]).forEach(U=>U.list.forEach((x,k)=>FL.push({unit:U.unit,grp:(UAR?'الدرس '+ar(k+1):'Lesson '+(k+1))+' · '+x[1],e:x[0],t:x[1],sub:x[2]||'',c:U.pal[0],d:U.pal[1],l:U.pal[2],num:String(k+1),locked:LOCKED(x[1])})));
+pushU(SPEC.later);
 const BUILT=TOPICS.length,G=Math.ceil(BUILT/3),GR=(BUILT<9?[0,1,2].map(g=>TOPICS.slice(Math.round(g*BUILT/3),Math.round((g+1)*BUILT/3))):[0,1,2].map(g=>TOPICS.slice(g*G,g*G+G))).map(t=>t.map(x=>x.idx)).filter(a=>a.length);   // small units (one lesson): 3 even groups for the 3 practice sections
 
 const LEARN=`<style>
